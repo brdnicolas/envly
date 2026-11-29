@@ -122,7 +122,7 @@ export default function CollectionScreen() {
   async function reserve(w: Wish) {
     if (!data) return;
     const owner = data.user.name ?? 'Le propriétaire';
-    const ok = await confirm('Réserver ce cadeau ?', `Les autres verront qu'il est pris. ${owner} ne le saura pas.`, 'Réserver', false);
+    const ok = await confirm('Réserver ce cadeau ?', `Les autres verront que c'est vous qui l'offrez. ${owner} ne le saura pas.`, 'Réserver', false);
     if (!ok) return;
     try {
       await reserveWish(w.id, user?.name ?? 'Un ami');

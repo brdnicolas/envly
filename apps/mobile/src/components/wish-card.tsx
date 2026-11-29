@@ -45,6 +45,8 @@ export function WishCard({
   const ratio = stored ?? measured ?? 1;
   const price = formatPrice(wish.price);
   const domain = domainOf(wish.url);
+  // The API only sends this to viewers, never to the list's owner or collaborators.
+  const reservedBy = wish.reservation?.reservedBy.trim();
 
   const card = (
     <Pressable style={StyleSheet.flatten([styles.card, reserved && { opacity: 0.55 }])}>
@@ -120,8 +122,8 @@ export function WishCard({
         {(received || reserved) && reservation?.state !== 'mine' && (
           <View style={styles.status}>
             <Icon name={received ? Icons.gift : Icons.check} size={11} color={Colors.text3} weight="semibold" />
-            <Txt variant="micro" color="text3">
-              {received ? (reservation ? 'Déjà offert' : 'Reçu') : 'Déjà réservé'}
+            <Txt variant="micro" color={reserved && !received ? 'text' : 'text3'} numberOfLines={2} style={{ flex: 1 }}>
+              {received ? (reservation ? 'Déjà offert' : 'Reçu') : reservedBy ? `Réservé par ${reservedBy}` : 'Déjà réservé'}
             </Txt>
           </View>
         )}
