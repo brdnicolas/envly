@@ -47,15 +47,20 @@ export function WishCard({
   const domain = domainOf(wish.url);
   // The API only sends this to viewers, never to the list's owner or collaborators.
   const reservedBy = wish.reservation?.reservedBy.trim();
+  const mine = reservation?.state === 'mine';
+  const taken = reserved && !mine;
+  const badge = !mine && !taken ? null : received ? 'Déjà offert' : mine ? 'Réservé par vous' : reservedBy ? `Réservé par ${reservedBy}` : 'Déjà réservé';
+  // Dim the photo and the text, not the badge: the name must stay readable.
+  const dim = reserved && styles.dim;
 
   const card = (
-    <Pressable style={StyleSheet.flatten([styles.card, reserved && { opacity: 0.55 }])}>
+    <Pressable style={styles.card}>
       {wish.imageUrl ? (
-        <View style={{ aspectRatio: ratio, backgroundColor: '#FFFFFF' }}>
+        <View style={{ aspectRatio: ratio, backgroundColor: reserved ? Colors.card : '#FFFFFF' }}>
           <Image
             alt=""
             source={thumb(wish.imageUrl, 600)}
-            style={StyleSheet.absoluteFill}
+            style={[StyleSheet.absoluteFill, dim]}
             contentFit="cover"
             transition={150}
             recyclingKey={wish.id}
@@ -64,18 +69,30 @@ export function WishCard({
               if (!stored && width && height) setMeasured(clamp(width / height));
             }}
           />
-          {wish.isPriority && (
+        </View>
+      ) : (
+        <View style={[styles.placeholder, dim]}>
+          <Icon name={Icons.photo} size={22} color={Colors.text3} />
+        </View>
+      )}
+      {((wish.isPriority && wish.imageUrl) || badge) && (
+        <View style={styles.corner} pointerEvents="none">
+          {wish.isPriority && wish.imageUrl && (
             <View style={styles.star}>
               <Icon name={Icons.starFill} size={12} color="#FFFFFF" />
             </View>
           )}
-        </View>
-      ) : (
-        <View style={styles.placeholder}>
-          <Icon name={Icons.photo} size={22} color={Colors.text3} />
+          {badge && (
+            <View style={[styles.badge, mine && !received && styles.badgeMine]}>
+              {mine && !received && <Icon name={Icons.check} size={10} color={Colors.success} weight="semibold" />}
+              <Txt variant="micro" numberOfLines={1} style={[styles.badgeLabel, mine && !received && { color: Colors.success }]}>
+                {badge}
+              </Txt>
+            </View>
+          )}
         </View>
       )}
-      <View style={styles.info}>
+      <View style={[styles.info, dim]}>
         <Txt variant="callout" numberOfLines={2} style={{ fontSize: 13, lineHeight: 17 }}>
           {wish.title}
         </Txt>
@@ -105,25 +122,22 @@ export function WishCard({
           </Pressable>
         )}
 
-        {reservation?.state === 'mine' && (
-          <View style={styles.status}>
-            <Icon name={Icons.check} size={11} color={Colors.success} weight="semibold" />
-            <Txt variant="micro" style={{ color: Colors.success, flex: 1 }}>
-              Réservé par vous
-            </Txt>
-            <Pressable onPress={reservation.onCancel} hitSlop={8} accessibilityRole="button" accessibilityLabel="Annuler ma réservation">
-              <Txt variant="micro" color="text3">
-                Annuler
-              </Txt>
-            </Pressable>
-          </View>
+        {mine && (
+          <Pressable
+            onPress={reservation.onCancel}
+            hitSlop={4}
+            accessibilityRole="button"
+            accessibilityLabel={`Annuler ma réservation de ${wish.title}`}
+            style={({ pressed }) => [styles.offer, styles.cancel, pressed && { opacity: 0.75 }]}>
+            <Txt variant="caption">Annuler</Txt>
+          </Pressable>
         )}
 
-        {(received || reserved) && reservation?.state !== 'mine' && (
+        {received && !taken && !mine && (
           <View style={styles.status}>
-            <Icon name={received ? Icons.gift : Icons.check} size={11} color={Colors.text3} weight="semibold" />
-            <Txt variant="micro" color={reserved && !received ? 'text' : 'text3'} numberOfLines={2} style={{ flex: 1 }}>
-              {received ? (reservation ? 'Déjà offert' : 'Reçu') : reservedBy ? `Réservé par ${reservedBy}` : 'Déjà réservé'}
+            <Icon name={Icons.gift} size={11} color={Colors.text3} weight="semibold" />
+            <Txt variant="micro" color="text3">
+              {reservation ? 'Déjà offert' : 'Reçu'}
             </Txt>
           </View>
         )}
@@ -186,10 +200,13 @@ const styles = StyleSheet.create({
   status: { marginTop: 2, flexDirection: 'row', alignItems: 'center', gap: 4 },
   card: { backgroundColor: Colors.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden' },
   placeholder: { aspectRatio: 4 / 3, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.muted },
+  dim: { opacity: 0.55 },
+  corner: { position: 'absolute', top: 8, left: 8, right: 8, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  badge: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: 'rgba(0,0,0,0.72)' },
+  badgeMine: { backgroundColor: 'rgba(0,0,0,0.82)' },
+  cancel: { backgroundColor: Colors.muted },
+  badgeLabel: { flexShrink: 1, color: '#FFFFFF', fontFamily: Fonts.medium },
   star: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
     width: 26,
     height: 26,
     borderRadius: 9,
