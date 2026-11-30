@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { AFFILIATE_DISCLOSURE } from "@/lib/affiliate-disclosure";
 
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
@@ -79,7 +80,9 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 md:mt-16 flex flex-col gap-3 border-t border-border/60 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <p className="mt-12 max-w-3xl text-xs leading-relaxed text-muted-foreground/80 md:mt-16">{AFFILIATE_DISCLOSURE}</p>
+
+        <div className="mt-6 flex flex-col gap-3 border-t border-border/60 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} Envly. Tous droits réservés.</p>
           <p className="tracking-wide">Conçu avec soin en France</p>
         </div>

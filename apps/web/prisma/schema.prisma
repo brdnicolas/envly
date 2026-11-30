@@ -125,6 +125,22 @@ model Wish {
   reservation      Reservation?
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
+
+  /// /api/go only redirects to product links that exist here (hash: URLs can be long).
+  @@index([url], type: Hash)
+}
+
+/// One click on a product link through /api/go: which shop and which affiliate network, to see what pays.
+/// No user id on purpose.
+model AffiliateClick {
+  id        String   @id @default(cuid())
+  domain    String
+  network   String
+  wishId    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([domain])
 }
 
 model Reservation {

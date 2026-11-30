@@ -391,6 +391,7 @@ export const ModelName = {
   User: 'User',
   Collection: 'Collection',
   Wish: 'Wish',
+  AffiliateClick: 'AffiliateClick',
   Reservation: 'Reservation',
   UserFollow: 'UserFollow',
   CollectionFollow: 'CollectionFollow',
@@ -417,7 +418,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "account" | "session" | "verificationToken" | "passwordResetToken" | "user" | "collection" | "wish" | "reservation" | "userFollow" | "collectionFollow" | "collectionCollaborator" | "notification" | "secretSanta" | "secretSantaMessage" | "secretSantaMember" | "pushToken" | "userBlock" | "report"
+    modelProps: "account" | "session" | "verificationToken" | "passwordResetToken" | "user" | "collection" | "wish" | "affiliateClick" | "reservation" | "userFollow" | "collectionFollow" | "collectionCollaborator" | "notification" | "secretSanta" | "secretSantaMessage" | "secretSantaMember" | "pushToken" | "userBlock" | "report"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -936,6 +937,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.WishCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.WishCountAggregateOutputType> | number
+        }
+      }
+    }
+    AffiliateClick: {
+      payload: Prisma.$AffiliateClickPayload<ExtArgs>
+      fields: Prisma.AffiliateClickFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AffiliateClickFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AffiliateClickPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AffiliateClickFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AffiliateClickPayload>
+        }
+        findFirst: {
+          args: Prisma.AffiliateClickFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AffiliateClickPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AffiliateClickFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AffiliateClickPayload>
+        }
+        findMany: {
+          args: Prisma.AffiliateClickFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AffiliateClickPayload>[]
+        }
+        create: {
+          args: Prisma.AffiliateClickCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AffiliateClickPayload>
+        }
+        createMany: {
+          args: Prisma.AffiliateClickCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AffiliateClickCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AffiliateClickPayload>[]
+        }
+        delete: {
+          args: Prisma.AffiliateClickDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AffiliateClickPayload>
+        }
+        update: {
+          args: Prisma.AffiliateClickUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AffiliateClickPayload>
+        }
+        deleteMany: {
+          args: Prisma.AffiliateClickDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AffiliateClickUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AffiliateClickUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AffiliateClickPayload>[]
+        }
+        upsert: {
+          args: Prisma.AffiliateClickUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AffiliateClickPayload>
+        }
+        aggregate: {
+          args: Prisma.AffiliateClickAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAffiliateClick>
+        }
+        groupBy: {
+          args: Prisma.AffiliateClickGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AffiliateClickGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AffiliateClickCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AffiliateClickCountAggregateOutputType> | number
         }
       }
     }
@@ -1895,6 +1970,17 @@ export const WishScalarFieldEnum = {
 export type WishScalarFieldEnum = (typeof WishScalarFieldEnum)[keyof typeof WishScalarFieldEnum]
 
 
+export const AffiliateClickScalarFieldEnum = {
+  id: 'id',
+  domain: 'domain',
+  network: 'network',
+  wishId: 'wishId',
+  createdAt: 'createdAt'
+} as const
+
+export type AffiliateClickScalarFieldEnum = (typeof AffiliateClickScalarFieldEnum)[keyof typeof AffiliateClickScalarFieldEnum]
+
+
 export const ReservationScalarFieldEnum = {
   id: 'id',
   wishId: 'wishId',
@@ -2309,6 +2395,7 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   collection?: Prisma.CollectionOmit
   wish?: Prisma.WishOmit
+  affiliateClick?: Prisma.AffiliateClickOmit
   reservation?: Prisma.ReservationOmit
   userFollow?: Prisma.UserFollowOmit
   collectionFollow?: Prisma.CollectionFollowOmit

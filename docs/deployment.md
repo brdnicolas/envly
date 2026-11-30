@@ -60,3 +60,29 @@ See [mobile.md](mobile.md). Release builds always talk to `https://www.envly.fr`
 ## Chrome extension
 
 See [extension.md](extension.md).
+
+## Affiliate links
+
+Every product click (website and app) goes through `/api/go?url=…`, which only redirects to URLs that exist on a wish (no open redirect), rewrites them with `apps/web/src/lib/affiliate.ts` and counts the click (`AffiliateClick`, anonymous: shop domain + network).
+
+| Variable | Network | Value |
+| --- | --- | --- |
+| `AMAZON_AFFILIATE_TAG` | Amazon Partenaires | your tag, e.g. `envly-21` |
+| `AWIN_PUBLISHER_ID` | Awin | your publisher id |
+| `AWIN_MERCHANTS` | Awin | accepted merchants, `fnac.com:12345,darty.com:6789` (domain:advertiserId) |
+| `SKIMLINKS_ID` | Skimlinks | publisher id, catch-all for every other shop |
+
+Order: Amazon, then Awin merchants, then Skimlinks, else the plain link. Change a variable in Vercel and redeploy, no code change.
+
+Clicks per shop over the last 30 days (Prisma Studio or `psql`):
+
+```sql
+select domain, network, count(*) as clicks
+from "AffiliateClick"
+where "createdAt" > now() - interval '30 days'
+group by 1, 2 order by 3 desc limit 30;
+```
+
+Shops with many clicks and `network = 'none'` are the next merchants to apply for on Awin.
+
+The legal notice (`AFFILIATE_DISCLOSURE`, same text in `apps/web/src/lib/` and `apps/mobile/src/lib/`) is shown in the website footer, on the gift-ideas pages, in the app's account screen and Discover screen, and in `privacy.html`.

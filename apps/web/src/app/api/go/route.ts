@@ -1,22 +1,34 @@
-import { NextResponse } from "next/server";
-import { buildAffiliateUrl } from "@/lib/affiliate";
+import { after, NextResponse } from "next/server";
+import { buildAffiliateUrl, domainOf } from "@/lib/affiliate";
+import { prisma } from "@/lib/prisma";
 
+/**
+ * Product link redirect (affiliate links): /api/go?url=<shop url>.
+ * Only redirects to product links that exist on a wish, so envly.fr can't be used as an open
+ * redirect (phishing links that look like they come from us). Each click is counted, anonymously.
+ */
 export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
-  const url = searchParams.get("url");
+  const raw = new URL(req.url).searchParams.get("url");
+  const home = NextResponse.redirect(new URL("/", req.url));
+  if (!raw) return home;
 
-  if (!url) {
-    return NextResponse.redirect(new URL("/", req.url));
-  }
-
-  // Validate URL
+  let url: URL;
   try {
-    new URL(url);
+    url = new URL(raw);
   } catch {
-    return NextResponse.redirect(new URL("/", req.url));
+    return home;
   }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return home;
 
-  const affiliateUrl = buildAffiliateUrl(url);
+  const wish = await prisma.wish.findFirst({ where: { url: raw }, select: { id: true } });
+  if (!wish) return home;
 
-  return NextResponse.redirect(affiliateUrl, { status: 302 });
+  const target = buildAffiliateUrl(raw);
+  after(() =>
+    prisma.affiliateClick
+      .create({ data: { domain: domainOf(raw), network: target.network, wishId: wish.id } })
+      .catch(() => {})
+  );
+
+  return NextResponse.redirect(target.url, { status: 302 });
 }

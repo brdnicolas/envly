@@ -53,6 +53,12 @@ export type Collection = Prisma.CollectionModel
  */
 export type Wish = Prisma.WishModel
 /**
+ * Model AffiliateClick
+ * One click on a product link through /api/go: which shop and which affiliate network, to see what pays.
+ * No user id on purpose.
+ */
+export type AffiliateClick = Prisma.AffiliateClickModel
+/**
  * Model Reservation
  * 
  */

@@ -12,6 +12,7 @@ import { useApi } from '@/hooks/use-api';
 import { confirm } from '@/lib/actions';
 import { API_URL, publicProfileUrl } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { AFFILIATE_DISCLOSURE } from '@/lib/affiliate-disclosure';
 import { formatBirthday } from '@/lib/format';
 import type { User } from '@/lib/types';
 
@@ -83,6 +84,9 @@ export default function AccountScreen() {
         <View style={{ alignItems: 'center', gap: Space.md, paddingTop: Space.x3 }}>
           <Txt variant="micro" color="text3" center>
             Envly {Constants.expoConfig?.version}
+          </Txt>
+          <Txt variant="micro" color="text3" center style={{ maxWidth: 320 }}>
+            {AFFILIATE_DISCLOSURE}
           </Txt>
           {/* Deliberately away from "Se déconnecter", and it opens a screen, not a one-tap confirm. */}
           <Pressable onPress={() => router.push('/delete-account')} hitSlop={8} accessibilityRole="button">

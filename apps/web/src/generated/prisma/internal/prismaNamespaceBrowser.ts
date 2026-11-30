@@ -58,6 +58,7 @@ export const ModelName = {
   User: 'User',
   Collection: 'Collection',
   Wish: 'Wish',
+  AffiliateClick: 'AffiliateClick',
   Reservation: 'Reservation',
   UserFollow: 'UserFollow',
   CollectionFollow: 'CollectionFollow',
@@ -188,6 +189,17 @@ export const WishScalarFieldEnum = {
 } as const
 
 export type WishScalarFieldEnum = (typeof WishScalarFieldEnum)[keyof typeof WishScalarFieldEnum]
+
+
+export const AffiliateClickScalarFieldEnum = {
+  id: 'id',
+  domain: 'domain',
+  network: 'network',
+  wishId: 'wishId',
+  createdAt: 'createdAt'
+} as const
+
+export type AffiliateClickScalarFieldEnum = (typeof AffiliateClickScalarFieldEnum)[keyof typeof AffiliateClickScalarFieldEnum]
 
 
 export const ReservationScalarFieldEnum = {

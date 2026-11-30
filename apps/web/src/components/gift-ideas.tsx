@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Eyebrow, SeoShell } from "@/components/seo-article";
 import { WishImage } from "@/components/wish-image";
 import { BUDGETS, type BudgetKey, type DiscoverItem } from "@/lib/discover";
+import { AFFILIATE_DISCLOSURE } from "@/lib/affiliate-disclosure";
 import { thumb } from "@/lib/image";
 
 const domain = (url: string | null) => {
@@ -69,6 +70,8 @@ export function GiftIdeas({ budget, items, h1, intro }: { budget: BudgetKey | nu
             ))}
           </ul>
         )}
+
+        <p className="max-w-3xl text-xs text-muted-foreground">{AFFILIATE_DISCLOSURE}</p>
 
         <section className="max-w-2xl space-y-3 rounded-3xl border border-border/60 bg-card p-8">
           <h2 className="text-xl font-semibold">Vous aussi, faites votre liste</h2>

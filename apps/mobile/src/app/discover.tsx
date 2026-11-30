@@ -9,6 +9,7 @@ import { NavBar } from '@/components/nav-bar';
 import { Chip, EmptyState, Skeleton, Txt } from '@/components/primitives';
 import { Colors, Radius, Space } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
+import { AFFILIATE_DISCLOSURE } from '@/lib/affiliate-disclosure';
 import { formatPrice } from '@/lib/api';
 import { domainOf } from '@/lib/format';
 import { thumb } from '@/lib/image';
@@ -83,6 +84,9 @@ export default function DiscoverScreen() {
             ))}
           </View>
         )}
+        <Txt variant="micro" color="text3" center style={{ paddingHorizontal: Space.xl }}>
+          {AFFILIATE_DISCLOSURE}
+        </Txt>
       </ScrollView>
     </View>
   );
