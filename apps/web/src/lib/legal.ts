@@ -1,13 +1,13 @@
 /**
  * Publisher identity for the legal notice (LCEN art. 6-III). Shown on /conditions.
- * ADDRESS and PHONE are required by law for a professional publisher: fill them before relying on the page.
+ * Address and phone are required by law for a professional publisher.
  */
 export const LEGAL = {
   publisher: "Nicolas Brouard",
   status: "Entrepreneur individuel",
   siren: "889 149 043",
   address: "20 rue de l'Europe, 78710 Rosny-sur-Seine, France",
-  phone: "",
+  phone: "07 67 93 92 58",
   email: "envly.contact@gmail.com",
   host: {
     name: "Vercel Inc.",
