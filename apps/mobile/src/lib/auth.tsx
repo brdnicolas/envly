@@ -63,7 +63,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function storeSession(token: string, user: User, isNew = false) {
-    if (__DEV__) console.log(`[welcome] session stored · newAccount=${isNew}`);
     if (isNew) setWelcomePending(true);
     await SecureStore.setItemAsync(TOKEN_KEY, token);
     await SecureStore.setItemAsync(USER_KEY, JSON.stringify(user));

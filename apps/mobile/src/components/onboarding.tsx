@@ -162,7 +162,7 @@ function SharePage() {
       <View style={styles.mock}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Space.md }}>
           <View style={[styles.appIcon, { backgroundColor: GOLD_SOFT }]}>
-            <Txt style={{ fontSize: 26 }}>🎄</Txt>
+            <Txt style={{ fontSize: 26, lineHeight: 34 }}>🎄</Txt>
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Txt variant="bodyMedium">Ma liste de Noël</Txt>
@@ -194,7 +194,7 @@ function ReservePage() {
           <Txt variant="micro" color="text3">
             Ce que voient tes proches
           </Txt>
-          <Txt style={{ fontSize: 40 }}>🎧</Txt>
+          <Txt style={styles.emoji}>🎧</Txt>
           <Txt variant="callout">Casque sans fil</Txt>
           <Txt variant="footnote" color="text2">
             ✓ Déjà réservé
@@ -204,7 +204,7 @@ function ReservePage() {
           <Txt variant="micro" color="text3">
             Ce que tu vois
           </Txt>
-          <Txt style={{ fontSize: 40 }}>🎧</Txt>
+          <Txt style={styles.emoji}>🎧</Txt>
           <Txt variant="callout">Casque sans fil</Txt>
           <Txt variant="footnote" style={{ color: GOLD }}>
             Surprise préservée ✨
@@ -225,6 +225,8 @@ const PAGES = [AddPage, SharePage, ReservePage];
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.bg },
+  // Explicit line height: the text style's default one is shorter than a 40 pt emoji and clips it.
+  emoji: { fontSize: 40, lineHeight: 50, paddingTop: 2 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Space.xl, paddingBottom: Space.md },
   page: { paddingHorizontal: Space.xl, paddingTop: Space.lg, paddingBottom: Space.xl },
   eyebrow: { color: GOLD, fontFamily: Fonts.semibold, letterSpacing: 1.5, textTransform: 'uppercase' },
