@@ -27,6 +27,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
     links: [
       { label: "Aide et contact", href: "/support" },
       { label: "Confidentialité", href: "/privacy.html" },
+      { label: "Conditions et mentions légales", href: "/conditions" },
     ],
   },
 ];

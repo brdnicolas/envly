@@ -75,6 +75,7 @@ export default function AccountScreen() {
           />
           <Row icon={Icons.envelope} label="Aide et contact" onPress={() => void openWeb('/support')} />
           <Row icon={Icons.hand} label="Confidentialité" onPress={() => void openWeb('/privacy.html')} />
+          <Row icon={Icons.hand} label="Conditions et mentions légales" onPress={() => void openWeb('/conditions')} />
         </Section>
 
         <Section>
