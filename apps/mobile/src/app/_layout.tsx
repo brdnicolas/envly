@@ -1,4 +1,4 @@
-import { DarkTheme, router, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, router, Stack, ThemeProvider, usePathname } from 'expo-router';
 import { ShareIntentProvider, useShareIntentContext } from 'expo-share-intent';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
@@ -40,6 +40,9 @@ export default function RootLayout() {
 
 function App() {
   const { loading, token, welcomePending, finishWelcome } = useAuth();
+  const pathname = usePathname();
+  // Dev diagnostics for the welcome tour (shown right after creating an account).
+  if (__DEV__) console.log(`[welcome] build=tour-v5 · screen=${pathname} · signedIn=${!!token} · tourPending=${welcomePending}`);
   const [fontsLoaded] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold });
   const ready = !loading && fontsLoaded;
   const navTheme = {
