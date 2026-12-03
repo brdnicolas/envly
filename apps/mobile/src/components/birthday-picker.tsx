@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Txt } from '@/components/primitives';
 import { Colors, Fonts, Radius, Space } from '@/constants/theme';
@@ -10,7 +10,17 @@ const MONTHS = ['Janv.', 'FÃ©vr.', 'Mars', 'Avril', 'Mai', 'Juin', 'Juil.', 'AoÃ
 export type DayMonth = { day: number | null; month: number | null };
 
 /** Birthday without year: tap a month, then a day. No typing, no format to guess. */
+const GAP = 6;
+/** Horizontal padding of the sheet the picker sits in (Space.xl on each side). */
+const SIDE = Space.xl * 2;
+
 export function BirthdayPicker({ value, onChange }: { value: DayMonth; onChange: (v: DayMonth) => void }) {
+  // Exact cell sizes from the screen width: percentage widths + aspectRatio don't hold in a wrapping
+  // row on Android (cells were squashed into clipped ovals).
+  const { width } = useWindowDimensions();
+  const inner = width - SIDE;
+  const monthW = Math.floor((inner - GAP * 3) / 4);
+  const dayW = Math.floor((inner - GAP * 6) / 7);
   // 2024 is a leap year: 29 February stays possible.
   const days = value.month ? new Date(2024, value.month, 0).getDate() : 31;
 
@@ -32,8 +42,8 @@ export function BirthdayPicker({ value, onChange }: { value: DayMonth; onChange:
                   const max = new Date(2024, month, 0).getDate();
                   onChange({ month, day: value.day && value.day > max ? max : value.day });
                 }}
-                style={[styles.month, on && styles.on]}>
-                <Txt variant="callout" style={{ color: on ? Colors.bg : Colors.text, fontFamily: on ? Fonts.semibold : Fonts.medium }}>
+                style={[styles.month, { width: monthW }, on && styles.on]}>
+                <Txt variant="callout" style={[styles.label, { color: on ? Colors.bg : Colors.text, fontFamily: on ? Fonts.semibold : Fonts.medium }]}>
                   {label}
                 </Txt>
               </Pressable>
@@ -55,8 +65,8 @@ export function BirthdayPicker({ value, onChange }: { value: DayMonth; onChange:
                   haptic.select();
                   onChange({ ...value, day: d });
                 }}
-                style={[styles.day, on && styles.on]}>
-                <Txt variant="callout" style={{ color: on ? Colors.bg : Colors.text, fontFamily: on ? Fonts.semibold : Fonts.medium, fontVariant: ['tabular-nums'] }}>
+                style={[styles.day, { width: dayW, height: dayW, borderRadius: dayW / 2 }, on && styles.on]}>
+                <Txt variant="callout" style={[styles.label, { color: on ? Colors.bg : Colors.text, fontFamily: on ? Fonts.semibold : Fonts.medium, fontVariant: ['tabular-nums'] }]}>
                   {d}
                 </Txt>
               </Pressable>
@@ -69,10 +79,9 @@ export function BirthdayPicker({ value, onChange }: { value: DayMonth; onChange:
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
   month: {
-    width: '23.5%',
-    height: 40,
+    height: 42,
     borderRadius: Radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -80,13 +89,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  day: {
-    width: '12.9%',
-    aspectRatio: 1,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.card,
-  },
+  day: { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.card },
+  // Centered for real on Android (no extra font padding, line height = font size + a little).
+  label: { lineHeight: 20, includeFontPadding: false, textAlignVertical: 'center', textAlign: 'center' },
   on: { backgroundColor: GOLD, borderColor: GOLD },
 });
