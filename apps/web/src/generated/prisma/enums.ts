@@ -9,6 +9,14 @@
 * 🟢 You can import this file directly.
 */
 
+export const CollaboratorRole = {
+  EDITOR: 'EDITOR',
+  VIEWER: 'VIEWER'
+} as const
+
+export type CollaboratorRole = (typeof CollaboratorRole)[keyof typeof CollaboratorRole]
+
+
 export const CollaboratorStatus = {
   PENDING: 'PENDING',
   ACCEPTED: 'ACCEPTED',

@@ -183,6 +183,11 @@ model CollectionFollow {
   @@unique([userId, collectionId])
 }
 
+enum CollaboratorRole {
+  EDITOR
+  VIEWER
+}
+
 enum CollaboratorStatus {
   PENDING
   ACCEPTED
@@ -200,6 +205,8 @@ model CollectionCollaborator {
   collectionId String
   userId       String
   status       CollaboratorStatus @default(PENDING)
+  /// EDITOR adds wishes too; VIEWER only sees the list (private lists included) and can reserve.
+  role         CollaboratorRole   @default(EDITOR)
   collection   Collection         @relation(fields: [collectionId], references: [id], onDelete: Cascade)
   user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt    DateTime           @default(now())

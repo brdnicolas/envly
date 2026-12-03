@@ -37,9 +37,10 @@ export async function GET(
     if (owner && (await isBlockedBetween(owner.userId, session.user.id))) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
-  } else {
+  } else if (access !== "member") {
     role = access;
   }
+  // "member" (shared read-only, private lists included) stays a viewer: read-only, can reserve.
 
   const collection = await prisma.collection.findUnique({
     where: { id },

@@ -25,7 +25,8 @@ export async function GET() {
       orderBy: { updatedAt: "desc" },
     }),
     prisma.collectionCollaborator.findMany({
-      where: { userId: session.user.id, status: "ACCEPTED" },
+      // Lists I can add to. Read-only shares are listed by /api/collections/shared.
+      where: { userId: session.user.id, status: "ACCEPTED", role: "EDITOR" },
       include: {
         collection: {
           include: {

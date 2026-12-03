@@ -29,6 +29,7 @@ export type CollectionCollaboratorMinAggregateOutputType = {
   collectionId: string | null
   userId: string | null
   status: $Enums.CollaboratorStatus | null
+  role: $Enums.CollaboratorRole | null
   createdAt: Date | null
 }
 
@@ -37,6 +38,7 @@ export type CollectionCollaboratorMaxAggregateOutputType = {
   collectionId: string | null
   userId: string | null
   status: $Enums.CollaboratorStatus | null
+  role: $Enums.CollaboratorRole | null
   createdAt: Date | null
 }
 
@@ -45,6 +47,7 @@ export type CollectionCollaboratorCountAggregateOutputType = {
   collectionId: number
   userId: number
   status: number
+  role: number
   createdAt: number
   _all: number
 }
@@ -55,6 +58,7 @@ export type CollectionCollaboratorMinAggregateInputType = {
   collectionId?: true
   userId?: true
   status?: true
+  role?: true
   createdAt?: true
 }
 
@@ -63,6 +67,7 @@ export type CollectionCollaboratorMaxAggregateInputType = {
   collectionId?: true
   userId?: true
   status?: true
+  role?: true
   createdAt?: true
 }
 
@@ -71,6 +76,7 @@ export type CollectionCollaboratorCountAggregateInputType = {
   collectionId?: true
   userId?: true
   status?: true
+  role?: true
   createdAt?: true
   _all?: true
 }
@@ -152,6 +158,7 @@ export type CollectionCollaboratorGroupByOutputType = {
   collectionId: string
   userId: string
   status: $Enums.CollaboratorStatus
+  role: $Enums.CollaboratorRole
   createdAt: Date
   _count: CollectionCollaboratorCountAggregateOutputType | null
   _min: CollectionCollaboratorMinAggregateOutputType | null
@@ -181,6 +188,7 @@ export type CollectionCollaboratorWhereInput = {
   collectionId?: Prisma.StringFilter<"CollectionCollaborator"> | string
   userId?: Prisma.StringFilter<"CollectionCollaborator"> | string
   status?: Prisma.EnumCollaboratorStatusFilter<"CollectionCollaborator"> | $Enums.CollaboratorStatus
+  role?: Prisma.EnumCollaboratorRoleFilter<"CollectionCollaborator"> | $Enums.CollaboratorRole
   createdAt?: Prisma.DateTimeFilter<"CollectionCollaborator"> | Date | string
   collection?: Prisma.XOR<Prisma.CollectionScalarRelationFilter, Prisma.CollectionWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -191,6 +199,7 @@ export type CollectionCollaboratorOrderByWithRelationInput = {
   collectionId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   collection?: Prisma.CollectionOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
@@ -205,6 +214,7 @@ export type CollectionCollaboratorWhereUniqueInput = Prisma.AtLeast<{
   collectionId?: Prisma.StringFilter<"CollectionCollaborator"> | string
   userId?: Prisma.StringFilter<"CollectionCollaborator"> | string
   status?: Prisma.EnumCollaboratorStatusFilter<"CollectionCollaborator"> | $Enums.CollaboratorStatus
+  role?: Prisma.EnumCollaboratorRoleFilter<"CollectionCollaborator"> | $Enums.CollaboratorRole
   createdAt?: Prisma.DateTimeFilter<"CollectionCollaborator"> | Date | string
   collection?: Prisma.XOR<Prisma.CollectionScalarRelationFilter, Prisma.CollectionWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -215,6 +225,7 @@ export type CollectionCollaboratorOrderByWithAggregationInput = {
   collectionId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.CollectionCollaboratorCountOrderByAggregateInput
   _max?: Prisma.CollectionCollaboratorMaxOrderByAggregateInput
@@ -229,12 +240,14 @@ export type CollectionCollaboratorScalarWhereWithAggregatesInput = {
   collectionId?: Prisma.StringWithAggregatesFilter<"CollectionCollaborator"> | string
   userId?: Prisma.StringWithAggregatesFilter<"CollectionCollaborator"> | string
   status?: Prisma.EnumCollaboratorStatusWithAggregatesFilter<"CollectionCollaborator"> | $Enums.CollaboratorStatus
+  role?: Prisma.EnumCollaboratorRoleWithAggregatesFilter<"CollectionCollaborator"> | $Enums.CollaboratorRole
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CollectionCollaborator"> | Date | string
 }
 
 export type CollectionCollaboratorCreateInput = {
   id?: string
   status?: $Enums.CollaboratorStatus
+  role?: $Enums.CollaboratorRole
   createdAt?: Date | string
   collection: Prisma.CollectionCreateNestedOneWithoutCollaboratorsInput
   user: Prisma.UserCreateNestedOneWithoutCollaborationsInput
@@ -245,12 +258,14 @@ export type CollectionCollaboratorUncheckedCreateInput = {
   collectionId: string
   userId: string
   status?: $Enums.CollaboratorStatus
+  role?: $Enums.CollaboratorRole
   createdAt?: Date | string
 }
 
 export type CollectionCollaboratorUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumCollaboratorStatusFieldUpdateOperationsInput | $Enums.CollaboratorStatus
+  role?: Prisma.EnumCollaboratorRoleFieldUpdateOperationsInput | $Enums.CollaboratorRole
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   collection?: Prisma.CollectionUpdateOneRequiredWithoutCollaboratorsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutCollaborationsNestedInput
@@ -261,6 +276,7 @@ export type CollectionCollaboratorUncheckedUpdateInput = {
   collectionId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumCollaboratorStatusFieldUpdateOperationsInput | $Enums.CollaboratorStatus
+  role?: Prisma.EnumCollaboratorRoleFieldUpdateOperationsInput | $Enums.CollaboratorRole
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -269,12 +285,14 @@ export type CollectionCollaboratorCreateManyInput = {
   collectionId: string
   userId: string
   status?: $Enums.CollaboratorStatus
+  role?: $Enums.CollaboratorRole
   createdAt?: Date | string
 }
 
 export type CollectionCollaboratorUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumCollaboratorStatusFieldUpdateOperationsInput | $Enums.CollaboratorStatus
+  role?: Prisma.EnumCollaboratorRoleFieldUpdateOperationsInput | $Enums.CollaboratorRole
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -283,6 +301,7 @@ export type CollectionCollaboratorUncheckedUpdateManyInput = {
   collectionId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumCollaboratorStatusFieldUpdateOperationsInput | $Enums.CollaboratorStatus
+  role?: Prisma.EnumCollaboratorRoleFieldUpdateOperationsInput | $Enums.CollaboratorRole
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -306,6 +325,7 @@ export type CollectionCollaboratorCountOrderByAggregateInput = {
   collectionId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -314,6 +334,7 @@ export type CollectionCollaboratorMaxOrderByAggregateInput = {
   collectionId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -322,6 +343,7 @@ export type CollectionCollaboratorMinOrderByAggregateInput = {
   collectionId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -413,9 +435,14 @@ export type EnumCollaboratorStatusFieldUpdateOperationsInput = {
   set?: $Enums.CollaboratorStatus
 }
 
+export type EnumCollaboratorRoleFieldUpdateOperationsInput = {
+  set?: $Enums.CollaboratorRole
+}
+
 export type CollectionCollaboratorCreateWithoutUserInput = {
   id?: string
   status?: $Enums.CollaboratorStatus
+  role?: $Enums.CollaboratorRole
   createdAt?: Date | string
   collection: Prisma.CollectionCreateNestedOneWithoutCollaboratorsInput
 }
@@ -424,6 +451,7 @@ export type CollectionCollaboratorUncheckedCreateWithoutUserInput = {
   id?: string
   collectionId: string
   status?: $Enums.CollaboratorStatus
+  role?: $Enums.CollaboratorRole
   createdAt?: Date | string
 }
 
@@ -461,12 +489,14 @@ export type CollectionCollaboratorScalarWhereInput = {
   collectionId?: Prisma.StringFilter<"CollectionCollaborator"> | string
   userId?: Prisma.StringFilter<"CollectionCollaborator"> | string
   status?: Prisma.EnumCollaboratorStatusFilter<"CollectionCollaborator"> | $Enums.CollaboratorStatus
+  role?: Prisma.EnumCollaboratorRoleFilter<"CollectionCollaborator"> | $Enums.CollaboratorRole
   createdAt?: Prisma.DateTimeFilter<"CollectionCollaborator"> | Date | string
 }
 
 export type CollectionCollaboratorCreateWithoutCollectionInput = {
   id?: string
   status?: $Enums.CollaboratorStatus
+  role?: $Enums.CollaboratorRole
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCollaborationsInput
 }
@@ -475,6 +505,7 @@ export type CollectionCollaboratorUncheckedCreateWithoutCollectionInput = {
   id?: string
   userId: string
   status?: $Enums.CollaboratorStatus
+  role?: $Enums.CollaboratorRole
   createdAt?: Date | string
 }
 
@@ -508,12 +539,14 @@ export type CollectionCollaboratorCreateManyUserInput = {
   id?: string
   collectionId: string
   status?: $Enums.CollaboratorStatus
+  role?: $Enums.CollaboratorRole
   createdAt?: Date | string
 }
 
 export type CollectionCollaboratorUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumCollaboratorStatusFieldUpdateOperationsInput | $Enums.CollaboratorStatus
+  role?: Prisma.EnumCollaboratorRoleFieldUpdateOperationsInput | $Enums.CollaboratorRole
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   collection?: Prisma.CollectionUpdateOneRequiredWithoutCollaboratorsNestedInput
 }
@@ -522,6 +555,7 @@ export type CollectionCollaboratorUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   collectionId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumCollaboratorStatusFieldUpdateOperationsInput | $Enums.CollaboratorStatus
+  role?: Prisma.EnumCollaboratorRoleFieldUpdateOperationsInput | $Enums.CollaboratorRole
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -529,6 +563,7 @@ export type CollectionCollaboratorUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   collectionId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumCollaboratorStatusFieldUpdateOperationsInput | $Enums.CollaboratorStatus
+  role?: Prisma.EnumCollaboratorRoleFieldUpdateOperationsInput | $Enums.CollaboratorRole
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -536,12 +571,14 @@ export type CollectionCollaboratorCreateManyCollectionInput = {
   id?: string
   userId: string
   status?: $Enums.CollaboratorStatus
+  role?: $Enums.CollaboratorRole
   createdAt?: Date | string
 }
 
 export type CollectionCollaboratorUpdateWithoutCollectionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumCollaboratorStatusFieldUpdateOperationsInput | $Enums.CollaboratorStatus
+  role?: Prisma.EnumCollaboratorRoleFieldUpdateOperationsInput | $Enums.CollaboratorRole
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCollaborationsNestedInput
 }
@@ -550,6 +587,7 @@ export type CollectionCollaboratorUncheckedUpdateWithoutCollectionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumCollaboratorStatusFieldUpdateOperationsInput | $Enums.CollaboratorStatus
+  role?: Prisma.EnumCollaboratorRoleFieldUpdateOperationsInput | $Enums.CollaboratorRole
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -557,6 +595,7 @@ export type CollectionCollaboratorUncheckedUpdateManyWithoutCollectionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumCollaboratorStatusFieldUpdateOperationsInput | $Enums.CollaboratorStatus
+  role?: Prisma.EnumCollaboratorRoleFieldUpdateOperationsInput | $Enums.CollaboratorRole
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -567,6 +606,7 @@ export type CollectionCollaboratorSelect<ExtArgs extends runtime.Types.Extension
   collectionId?: boolean
   userId?: boolean
   status?: boolean
+  role?: boolean
   createdAt?: boolean
   collection?: boolean | Prisma.CollectionDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -577,6 +617,7 @@ export type CollectionCollaboratorSelectCreateManyAndReturn<ExtArgs extends runt
   collectionId?: boolean
   userId?: boolean
   status?: boolean
+  role?: boolean
   createdAt?: boolean
   collection?: boolean | Prisma.CollectionDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -587,6 +628,7 @@ export type CollectionCollaboratorSelectUpdateManyAndReturn<ExtArgs extends runt
   collectionId?: boolean
   userId?: boolean
   status?: boolean
+  role?: boolean
   createdAt?: boolean
   collection?: boolean | Prisma.CollectionDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -597,10 +639,11 @@ export type CollectionCollaboratorSelectScalar = {
   collectionId?: boolean
   userId?: boolean
   status?: boolean
+  role?: boolean
   createdAt?: boolean
 }
 
-export type CollectionCollaboratorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "collectionId" | "userId" | "status" | "createdAt", ExtArgs["result"]["collectionCollaborator"]>
+export type CollectionCollaboratorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "collectionId" | "userId" | "status" | "role" | "createdAt", ExtArgs["result"]["collectionCollaborator"]>
 export type CollectionCollaboratorInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   collection?: boolean | Prisma.CollectionDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -625,6 +668,10 @@ export type $CollectionCollaboratorPayload<ExtArgs extends runtime.Types.Extensi
     collectionId: string
     userId: string
     status: $Enums.CollaboratorStatus
+    /**
+     * EDITOR adds wishes too; VIEWER only sees the list (private lists included) and can reserve.
+     */
+    role: $Enums.CollaboratorRole
     createdAt: Date
   }, ExtArgs["result"]["collectionCollaborator"]>
   composites: {}
@@ -1055,6 +1102,7 @@ export interface CollectionCollaboratorFieldRefs {
   readonly collectionId: Prisma.FieldRef<"CollectionCollaborator", 'String'>
   readonly userId: Prisma.FieldRef<"CollectionCollaborator", 'String'>
   readonly status: Prisma.FieldRef<"CollectionCollaborator", 'CollaboratorStatus'>
+  readonly role: Prisma.FieldRef<"CollectionCollaborator", 'CollaboratorRole'>
   readonly createdAt: Prisma.FieldRef<"CollectionCollaborator", 'DateTime'>
 }
     

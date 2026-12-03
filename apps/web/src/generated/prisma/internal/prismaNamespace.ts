@@ -2021,6 +2021,7 @@ export const CollectionCollaboratorScalarFieldEnum = {
   collectionId: 'collectionId',
   userId: 'userId',
   status: 'status',
+  role: 'role',
   createdAt: 'createdAt'
 } as const
 
@@ -2236,6 +2237,20 @@ export type EnumCollaboratorStatusFieldRefInput<$PrismaModel> = FieldRefInputTyp
  * Reference to a field of type 'CollaboratorStatus[]'
  */
 export type ListEnumCollaboratorStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CollaboratorStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CollaboratorRole'
+ */
+export type EnumCollaboratorRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CollaboratorRole'>
+    
+
+
+/**
+ * Reference to a field of type 'CollaboratorRole[]'
+ */
+export type ListEnumCollaboratorRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CollaboratorRole[]'>
     
 
 

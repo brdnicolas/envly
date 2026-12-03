@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { uploadToCloudinary } from "@/lib/cloudinary";
-import { getCollectionAccess } from "@/lib/collection-access";
+import { canAddTo, getCollectionAccess } from "@/lib/collection-access";
 
 /** All my wishes across my own lists (for importing into another list). */
 export async function GET() {
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
 
   const role = await getCollectionAccess(collectionId, session.user.id);
 
-  if (role === "none") {
+  if (!canAddTo(role)) {
     return NextResponse.json({ error: "Collection not found" }, { status: 404 });
   }
 

@@ -236,6 +236,13 @@ export type EnumCollaboratorStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumCollaboratorStatusFilter<$PrismaModel> | $Enums.CollaboratorStatus
 }
 
+export type EnumCollaboratorRoleFilter<$PrismaModel = never> = {
+  equals?: $Enums.CollaboratorRole | Prisma.EnumCollaboratorRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.CollaboratorRole[] | Prisma.ListEnumCollaboratorRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CollaboratorRole[] | Prisma.ListEnumCollaboratorRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCollaboratorRoleFilter<$PrismaModel> | $Enums.CollaboratorRole
+}
+
 export type EnumCollaboratorStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.CollaboratorStatus | Prisma.EnumCollaboratorStatusFieldRefInput<$PrismaModel>
   in?: $Enums.CollaboratorStatus[] | Prisma.ListEnumCollaboratorStatusFieldRefInput<$PrismaModel>
@@ -244,6 +251,16 @@ export type EnumCollaboratorStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCollaboratorStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCollaboratorStatusFilter<$PrismaModel>
+}
+
+export type EnumCollaboratorRoleWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CollaboratorRole | Prisma.EnumCollaboratorRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.CollaboratorRole[] | Prisma.ListEnumCollaboratorRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CollaboratorRole[] | Prisma.ListEnumCollaboratorRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCollaboratorRoleWithAggregatesFilter<$PrismaModel> | $Enums.CollaboratorRole
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCollaboratorRoleFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCollaboratorRoleFilter<$PrismaModel>
 }
 
 export type EnumNotificationTypeFilter<$PrismaModel = never> = {
@@ -572,6 +589,13 @@ export type NestedEnumCollaboratorStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumCollaboratorStatusFilter<$PrismaModel> | $Enums.CollaboratorStatus
 }
 
+export type NestedEnumCollaboratorRoleFilter<$PrismaModel = never> = {
+  equals?: $Enums.CollaboratorRole | Prisma.EnumCollaboratorRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.CollaboratorRole[] | Prisma.ListEnumCollaboratorRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CollaboratorRole[] | Prisma.ListEnumCollaboratorRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCollaboratorRoleFilter<$PrismaModel> | $Enums.CollaboratorRole
+}
+
 export type NestedEnumCollaboratorStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.CollaboratorStatus | Prisma.EnumCollaboratorStatusFieldRefInput<$PrismaModel>
   in?: $Enums.CollaboratorStatus[] | Prisma.ListEnumCollaboratorStatusFieldRefInput<$PrismaModel>
@@ -580,6 +604,16 @@ export type NestedEnumCollaboratorStatusWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCollaboratorStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCollaboratorStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumCollaboratorRoleWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CollaboratorRole | Prisma.EnumCollaboratorRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.CollaboratorRole[] | Prisma.ListEnumCollaboratorRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CollaboratorRole[] | Prisma.ListEnumCollaboratorRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCollaboratorRoleWithAggregatesFilter<$PrismaModel> | $Enums.CollaboratorRole
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCollaboratorRoleFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCollaboratorRoleFilter<$PrismaModel>
 }
 
 export type NestedEnumNotificationTypeFilter<$PrismaModel = never> = {

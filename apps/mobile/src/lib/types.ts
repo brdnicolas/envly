@@ -55,6 +55,19 @@ export type CollectionDetail = Omit<CollectionSummary, 'wishes' | 'role'> & {
   user: { id: string; name: string | null; image: string | null; slug?: string | null };
   wishes: Wish[];
   role: 'owner' | 'collaborator' | 'viewer';
+  /** People the list is shared with (accepted). */
+  collaborators?: { id: string; userId: string; role: ShareRole; user: Person }[];
+};
+
+/** EDITOR adds wishes too; VIEWER only sees the list (private ones included) and can reserve. */
+export type ShareRole = 'EDITOR' | 'VIEWER';
+
+export type Collaborator = {
+  id: string;
+  userId: string;
+  status: 'PENDING' | 'ACCEPTED' | 'DECLINED';
+  role: ShareRole;
+  user: Person & { slug?: string | null };
 };
 
 export type ScrapeResult = {

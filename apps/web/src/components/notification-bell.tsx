@@ -15,6 +15,8 @@ interface Notification {
     invitedBy?: string;
     invitedByName?: string;
     collaboratorId?: string;
+    added?: boolean;
+    role?: "EDITOR" | "VIEWER";
     followerId?: string;
     followerName?: string;
     fromName?: string;
@@ -154,6 +156,23 @@ function NotificationItem({
       })}
     </p>
   );
+
+  if (notification.type === "COLLABORATION_INVITE" && notification.data.added) {
+    // Newer shares are added directly (no accept step): just say so, with a link.
+    const { invitedByName, collectionName, collectionId, role } = notification.data;
+    return (
+      <div className={`px-4 py-3 border-b border-border/40 last:border-0 ${!notification.read ? "bg-accent/30" : ""}`}>
+        <p className="text-sm">
+          <span className="font-medium">{invitedByName}</span> partage{" "}
+          <a href={`/collection/${collectionId}`} className="font-medium underline-offset-4 hover:underline">
+            {collectionName}
+          </a>{" "}
+          avec vous{role === "EDITOR" ? " : vous pouvez y ajouter des envies" : ""}.
+        </p>
+        {timestamp}
+      </div>
+    );
+  }
 
   if (notification.type === "COLLABORATION_INVITE") {
     const { invitedByName, collectionName } = notification.data;

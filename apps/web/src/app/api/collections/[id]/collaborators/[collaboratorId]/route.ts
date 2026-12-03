@@ -13,7 +13,23 @@ export async function PATCH(
   }
 
   const { id, collaboratorId } = await params;
-  const { status } = await req.json();
+  const { status, role } = await req.json().catch(() => ({}));
+
+  // The owner changes someone's role (editor ↔ read-only).
+  if (role !== undefined) {
+    if (role !== "EDITOR" && role !== "VIEWER") {
+      return NextResponse.json({ error: "Invalid role" }, { status: 400 });
+    }
+    const share = await prisma.collectionCollaborator.findUnique({
+      where: { id: collaboratorId, collectionId: id },
+      include: { collection: { select: { userId: true } } },
+    });
+    if (!share || share.collection.userId !== session.user.id) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+    const updated = await prisma.collectionCollaborator.update({ where: { id: collaboratorId }, data: { role } });
+    return NextResponse.json(updated);
+  }
 
   if (!["ACCEPTED", "DECLINED"].includes(status)) {
     return NextResponse.json({ error: "Invalid status" }, { status: 400 });

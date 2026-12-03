@@ -52,7 +52,7 @@ interface Collection {
   slug: string;
   isPublic: boolean;
   wishes: Wish[];
-  role: "owner" | "collaborator";
+  role: "owner" | "collaborator" | "viewer";
   user: CollaboratorUser;
   collaborators: Collaborator[];
 }
@@ -96,7 +96,7 @@ function CollaboratorAvatars({
             onClick={onInviteClick}
             className="relative h-8 w-8 rounded-full border-2 border-dashed border-border bg-muted/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-foreground/30 hover:bg-muted transition-all duration-200 hover:scale-110"
             style={{ zIndex: 0 }}
-            title="Inviter un collaborateur"
+            title="Partager avec des amis"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
@@ -132,6 +132,11 @@ export default function CollectionPage() {
       router.push("/");
     }
   }, [error, router]);
+
+  // Shared with me read-only (or a friend's public list): the friend view, where I can reserve.
+  useEffect(() => {
+    if (collection?.role === "viewer") router.replace(`/w/${collection.slug}`);
+  }, [collection?.role, collection?.slug, router]);
 
   const togglePublic = async () => {
     if (!collection) return;
@@ -422,6 +427,7 @@ export default function CollectionPage() {
           open={showInviteDialog}
           onOpenChange={setShowInviteDialog}
           collectionId={collection.id}
+          onChanged={() => mutateCollection()}
         />
 
         <EditWishDialog

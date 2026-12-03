@@ -253,7 +253,10 @@ export default function CollectionScreen() {
                   <Avatar uri={data.user.image} name={data.user.name} size={28} />
                 </Pressable>
               ) : (
-                <Avatar uri={data.user.image} name={data.user.name} size={28} />
+                <Members
+                  people={[data.user, ...(data.collaborators ?? []).map((c) => c.user)]}
+                  onAdd={isOwner ? () => router.push({ pathname: '/collection-members', params: { collectionId: data.id } }) : undefined}
+                />
               )}
               {isViewer ? null : isOwner ? (
                 <Pressable
@@ -336,7 +339,53 @@ export default function CollectionScreen() {
   );
 }
 
+/** Overlapping avatars of the owner and the people the list is shared with, then "+" (owner) to share. */
+function Members({ people, onAdd }: { people: { id: string; name: string | null; image: string | null }[]; onAdd?: () => void }) {
+  const shown = people.slice(0, 4);
+  return (
+    <Pressable
+      onPress={onAdd}
+      disabled={!onAdd}
+      hitSlop={6}
+      accessibilityRole={onAdd ? 'button' : undefined}
+      accessibilityLabel={onAdd ? 'Partager avec des amis' : `${people.length} membre${people.length > 1 ? 's' : ''}`}
+      style={styles.members}>
+      {shown.map((p, i) => (
+        <View key={p.id} style={[styles.memberRing, i > 0 && { marginLeft: -8 }, { zIndex: shown.length - i }]}>
+          <Avatar uri={p.image} name={p.name} size={28} />
+        </View>
+      ))}
+      {people.length > shown.length && (
+        <View style={[styles.memberRing, styles.more, { marginLeft: -8 }]}>
+          <Txt variant="micro" color="text2">
+            +{people.length - shown.length}
+          </Txt>
+        </View>
+      )}
+      {onAdd && (
+        <View style={[styles.add, { marginLeft: shown.length > 1 ? 4 : 6 }]}>
+          <Icon name={Icons.plus} size={14} color={Colors.text} weight="semibold" />
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  members: { flexDirection: 'row', alignItems: 'center' },
+  memberRing: { borderRadius: 16, borderWidth: 2, borderColor: Colors.bg },
+  more: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.card },
+  add: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: Colors.borderStrong,
+    backgroundColor: Colors.card,
+  },
   actions: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   skeletons: { flexDirection: 'row', gap: Space.md },
   addTile: {

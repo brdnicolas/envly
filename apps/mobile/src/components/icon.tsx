@@ -37,6 +37,7 @@ export const Icons = {
   pencil: { ios: 'pencil', android: 'edit' },
   chevronRight: { ios: 'chevron.right', android: 'chevron_right' },
   chevronLeft: { ios: 'chevron.left', android: 'chevron_left' },
+  chevronDown: { ios: 'chevron.down', android: 'expand_more' },
   gear: { ios: 'gearshape', android: 'settings' },
   hand: { ios: 'hand.raised', android: 'privacy_tip' },
   logout: { ios: 'rectangle.portrait.and.arrow.right', android: 'logout' },

@@ -71,14 +71,13 @@ export default async function PublicWishlistPage({
     },
   });
 
-  if (!collection || !collection.isPublic) {
-    notFound();
-  }
+  if (!collection) notFound();
 
   const session = await getServerSession(authOptions);
   const isOwner = session?.user?.id === collection.userId;
 
   let isCollaborator = false;
+  let isMember = false;
   if (session?.user?.id && !isOwner) {
     const collab = await prisma.collectionCollaborator.findUnique({
       where: {
@@ -88,8 +87,14 @@ export default async function PublicWishlistPage({
         },
       },
     });
-    isCollaborator = collab?.status === "ACCEPTED";
+    const accepted = collab?.status === "ACCEPTED";
+    isCollaborator = accepted && collab?.role === "EDITOR";
+    // Shared read-only: sees the list even when private, like a friend (reservations included).
+    isMember = accepted && collab?.role === "VIEWER";
   }
+
+  // Private lists exist only for their owner, editors and the people they're shared with.
+  if (!collection.isPublic && !isOwner && !isCollaborator && !isMember) notFound();
 
   let initialFollowing = false;
   if (session?.user?.id && !isOwner) {

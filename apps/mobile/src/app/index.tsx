@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useScrollToTop } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Alert, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BOTTOM_ACTION_SPACE, BottomAction, useScrollReveal } from '@/components/bottom-action';
@@ -19,7 +19,7 @@ import { errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { shareMyProfile } from '@/lib/social';
 import { leaveSanta } from '@/lib/santa';
-import type { CollectionSummary, Santa, User } from '@/lib/types';
+import type { CollectionSummary, FriendCollection, Santa, User } from '@/lib/types';
 import appIcon from '../../assets/images/logo-mark.png';
 
 /** The birthday prompt is shown at most once per app launch. */
@@ -51,6 +51,8 @@ export default function HomeScreen() {
   const { data, error, loading, refreshing, refresh, mutate } = useApi<CollectionSummary[]>('/api/collections');
   // Secret Santas only show up while you're in (or invited to) one that isn't over (the API filters).
   const { data: santas, refresh: refreshSantas } = useApi<Santa[]>('/api/santas');
+  // Friends' lists shared with me read-only (private ones included).
+  const { data: shared, refresh: refreshShared } = useApi<FriendCollection[]>('/api/collections/shared');
   const activeSantas = santas ?? [];
   const user = profile ?? cached;
   const lists = data ?? [];
@@ -174,6 +176,25 @@ export default function HomeScreen() {
         </View>
       )}
 
+      {!!shared?.length && (
+        <View style={{ paddingTop: Space.xl, gap: Space.md }}>
+          <Txt variant="headline" style={{ paddingHorizontal: Space.lg }}>
+            Partagées avec vous
+          </Txt>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: Space.lg, gap: Space.md }}>
+            {shared.map((c) => (
+              <CollectionCard
+                key={c.id}
+                collection={c}
+                width={240}
+                subtitle={`De ${c.owner.name ?? 'un ami'}`}
+                href={{ pathname: '/collection/[id]', params: { id: c.id, name: c.name } }}
+              />
+            ))}
+          </ScrollView>
+        </View>
+      )}
+
       <View style={styles.sectionHeader}>
         <Txt variant="headline">Mes collections</Txt>
         <Button
@@ -207,6 +228,7 @@ export default function HomeScreen() {
             onRefresh={() => {
               void refresh();
               void refreshSantas();
+              void refreshShared();
             }}
             tintColor={Colors.text2}
           />

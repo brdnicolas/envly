@@ -242,6 +242,7 @@ export const CollectionCollaboratorScalarFieldEnum = {
   collectionId: 'collectionId',
   userId: 'userId',
   status: 'status',
+  role: 'role',
   createdAt: 'createdAt'
 } as const
 

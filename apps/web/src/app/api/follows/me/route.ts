@@ -21,21 +21,19 @@ export async function GET(req: Request) {
   }
 
   if (tab === "friends-collections") {
-    // Get all public collections from users I follow
+    // Public lists of people I follow, plus lists shared with me read-only (private ones included).
     const following = await prisma.userFollow.findMany({
       where: { followerId: session.user.id },
       select: { followingId: true },
     });
     const followingIds = following.map((f) => f.followingId);
 
-    if (followingIds.length === 0) {
-      return NextResponse.json([]);
-    }
-
     const collections = await prisma.collection.findMany({
       where: {
-        userId: { in: followingIds },
-        isPublic: true,
+        OR: [
+          ...(followingIds.length ? [{ userId: { in: followingIds }, isPublic: true }] : []),
+          { collaborators: { some: { userId: session.user.id, status: "ACCEPTED" as const, role: "VIEWER" as const } } },
+        ],
       },
       include: {
         user: { select: { id: true, name: true, image: true, slug: true } },

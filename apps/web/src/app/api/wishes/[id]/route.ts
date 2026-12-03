@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { deleteFromCloudinary, cloudinaryImageSize } from "@/lib/cloudinary";
-import { getCollectionAccess } from "@/lib/collection-access";
+import { canAddTo, getCollectionAccess } from "@/lib/collection-access";
 
 async function canModifyWish(wishId: string, userId: string) {
   const wish = await prisma.wish.findUnique({
@@ -44,7 +44,7 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid collection" }, { status: 400 });
   }
   const moving = body.collectionId !== undefined && body.collectionId !== wish.collectionId;
-  if (moving && (await getCollectionAccess(body.collectionId, session.user.id)) === "none") {
+  if (moving && !canAddTo(await getCollectionAccess(body.collectionId, session.user.id))) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
