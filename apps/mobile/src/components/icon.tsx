@@ -51,4 +51,5 @@ export const Icons = {
   bubble: { ios: 'bubble.left.and.bubble.right', android: 'forum' },
   calendar: { ios: 'calendar', android: 'event' },
   download: { ios: 'square.and.arrow.down', android: 'download' },
+  importFile: { ios: 'tray.and.arrow.down', android: 'upload_file' },
 } satisfies Record<string, IconName>;

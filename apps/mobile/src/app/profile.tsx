@@ -52,7 +52,6 @@ export default function AccountScreen() {
 
         <Section>
           <Row icon={Icons.share} label="Partager mon profil" onPress={() => void shareMyProfile(user?.slug)} />
-          <Row icon={Icons.people} label="Trouver des amis" onPress={() => router.push('/friends-search')} />
           <Row
             icon={Icons.calendar}
             label={user?.birthday ? `Anniversaire · ${formatBirthday(user.birthday)}` : 'Ajouter mon anniversaire'}
@@ -63,6 +62,8 @@ export default function AccountScreen() {
         <Section>
           <Row icon={Icons.gear} label="Paramètres du compte" onPress={() => void openWeb('/settings')} />
           <Row icon={Icons.hand} label="Utilisateurs bloqués" onPress={() => router.push('/blocked')} />
+          {/* Import reads a file: done on the website (no file picker in the app yet). */}
+          <Row icon={Icons.importFile} label="Importer depuis Listy" onPress={() => void openWeb('/settings#donnees')} />
           <Row
             icon={Icons.download}
             label="Exporter mes listes"

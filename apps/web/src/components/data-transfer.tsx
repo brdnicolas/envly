@@ -79,11 +79,14 @@ export function DataTransfer() {
       </div>
 
       <div className="space-y-3">
-        <h2 className="text-lg font-medium">Importer des listes</h2>
+        <h2 className="text-lg font-medium">Importer depuis Listy</h2>
         <p className="text-sm text-muted-foreground">
-          Vous venez d&apos;une autre application ? Exportez vos listes depuis celle-ci (ou demandez-lui vos données), puis
-          importez le fichier CSV ou JSON ici. Colonnes reconnues : liste, titre, lien, prix, description. Les listes sont
-          créées en privé.
+          Vous venez de Listy ou d&apos;une autre application ? Exportez vos listes depuis celle-ci (ou demandez-lui vos
+          données), puis importez le fichier CSV ou JSON ici. Colonnes reconnues : liste, titre, lien, prix, description.
+          Les listes sont créées en privé.
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Listy est une marque de son propriétaire. Envly n&apos;est ni affilié ni partenaire de Listy.
         </p>
         <input ref={input} type="file" accept=".csv,.json,text/csv,application/json" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
         <Button variant="outline" className="rounded-xl" disabled={busy} onClick={() => input.current?.click()}>
