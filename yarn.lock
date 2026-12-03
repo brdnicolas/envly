@@ -1064,6 +1064,7 @@ __metadata:
   dependencies:
     "@expo-google-fonts/geist": "npm:^0.4.2"
     "@expo/ui": "npm:~58.0.27"
+    "@react-native-google-signin/google-signin": "npm:^17.0.0"
     "@types/react": "npm:~19.3.0"
     eslint: "npm:^9.39.5"
     eslint-config-expo: "npm:^58.0.4"
@@ -4297,6 +4298,20 @@ __metadata:
   version: 1.1.1
   resolution: "@radix-ui/rect@npm:1.1.1"
   checksum: 10c0/0dac4f0f15691199abe6a0e067821ddd9d0349c0c05f39834e4eafc8403caf724106884035ae91bbc826e10367e6a5672e7bec4d4243860fa7649de246b1f60b
+  languageName: node
+  linkType: hard
+
+"@react-native-google-signin/google-signin@npm:^17.0.0":
+  version: 17.0.0
+  resolution: "@react-native-google-signin/google-signin@npm:17.0.0"
+  peerDependencies:
+    expo: ">=52.0.40"
+    react: "*"
+    react-native: "*"
+  peerDependenciesMeta:
+    expo:
+      optional: true
+  checksum: 10c0/fa8ce095708dbeefb9f3dfe5ca5ef9ef41cf924935f3746c7cdb6d72cac640bd29f4cf4785523ee72b6d70d51218c46172552aa14dd43346010e0cade99d5bcb
   languageName: node
   linkType: hard
 

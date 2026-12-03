@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -9,6 +9,7 @@ import {
   View,
   type PressableProps,
   type StyleProp,
+  type TextInputInstance,
   type TextInputProps,
   type TextProps,
   type TextStyle,
@@ -145,8 +146,9 @@ export function Field({
   style,
   containerStyle,
   right,
+  ref,
   ...props
-}: TextInputProps & { label?: string; containerStyle?: StyleProp<ViewStyle>; right?: ReactNode }) {
+}: TextInputProps & { label?: string; containerStyle?: StyleProp<ViewStyle>; right?: ReactNode; ref?: Ref<TextInputInstance> }) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={[{ gap: Space.sm }, containerStyle]}>
@@ -158,6 +160,7 @@ export function Field({
           props.multiline && { alignItems: 'flex-start' },
         ]}>
         <TextInput
+          ref={ref}
           placeholderTextColor={Colors.text3}
           selectionColor={Colors.text}
           cursorColor={Colors.text}

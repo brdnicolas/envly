@@ -1,31 +1,34 @@
+import { GoogleSignin, isErrorWithCode, statusCodes } from '@react-native-google-signin/google-signin';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as SecureStore from 'expo-secure-store';
-import * as WebBrowser from 'expo-web-browser';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
 
-import { api, API_URL, setAuthToken, setOnUnauthorized } from '@/lib/api';
+import { api, setAuthToken, setOnUnauthorized } from '@/lib/api';
 import { unregisterPush } from '@/lib/push';
 import { clearApiCache } from '@/hooks/use-api';
 import type { User } from '@/lib/types';
 
 const TOKEN_KEY = 'envly.token';
 const USER_KEY = 'envly.user';
-/** Anti-forgery value of the browser sign-in in progress (kept on disk: Android may relaunch the app). */
-const PENDING_STATE_KEY = 'envly.authState';
+// Native Google sign-in: the app asks Google for an ID token for the web client, which the server verifies.
+// The Android client is matched by Google from the package name + signing certificate (no id needed here).
+GoogleSignin.configure({
+  webClientId: '223612098881-n0mlitl1o6rshsvo7ukqaa9hiiajle3k.apps.googleusercontent.com',
+  iosClientId: '223612098881-2k5jtq00dsdfdv0t4s2m5hi19r3fm6rs.apps.googleusercontent.com',
+});
 
-/** One completion at a time: on Android both the auth session and the envly://auth route may deliver the token. */
-let completing: Promise<boolean> | null = null;
+type SessionResponse = { token: string; user: User };
 
 type AuthState = { loading: boolean; token: string | null; user: User | null };
 
 type AuthContextValue = AuthState & {
-  /** Sign in (or up) on envly.fr — Google or email — and come back with a token. Resolves false if cancelled. */
-  signInWithBrowser: (mode?: 'signin' | 'signup') => Promise<boolean>;
-  /**
-   * Finish a browser sign-in from the envly://auth redirect (Android can deliver it as a deep link
-   * instead of to the auth session). Only accepts the state of a sign-in started on this device.
-   */
-  completeBrowserSignIn: (token: string | undefined, state: string | undefined) => Promise<boolean>;
+  /** Email + password sign-in, in the app's own form. */
+  signInWithEmail: (email: string, password: string) => Promise<void>;
+  /** Account creation in the app's own form; signs in right away. */
+  signUpWithEmail: (name: string, email: string, password: string) => Promise<void>;
+  /** Native Google account picker. Resolves false if the user cancelled. */
+  signInWithGoogle: () => Promise<boolean>;
   /** Native Sign in with Apple (iOS). Resolves false if the user cancelled the Apple sheet. */
   signInWithApple: () => Promise<boolean>;
   signOut: () => Promise<void>;
@@ -39,6 +42,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function signOut() {
     await unregisterPush(); // while still authenticated
     await Promise.all([SecureStore.deleteItemAsync(TOKEN_KEY), SecureStore.deleteItemAsync(USER_KEY)]);
+    // Next Google sign-in shows the account picker again instead of reusing the last account.
+    void GoogleSignin.signOut().catch(() => {});
     setAuthToken(null);
     clearApiCache();
     setState({ loading: false, token: null, user: null });
@@ -51,35 +56,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState({ loading: false, token, user });
   }
 
-  async function signInWithBrowser(mode: 'signin' | 'signup' = 'signin') {
-    const state = randomState();
-    await SecureStore.setItemAsync(PENDING_STATE_KEY, state);
-    const result = await WebBrowser.openAuthSessionAsync(
-      `${API_URL}/api/auth/mobile/authorize?state=${state}${mode === 'signup' ? '&mode=signup' : ''}`,
-      'envly://auth'
-    );
-    if (result.type !== 'success') return false;
-    const params = new URL(result.url).searchParams;
-    const ok = await completeBrowserSignIn(params.get('token') ?? undefined, params.get('state') ?? undefined);
-    if (!ok && !(await SecureStore.getItemAsync(TOKEN_KEY))) throw new Error('Connexion interrompue, réessaie.');
-    return true;
+  async function signInWithEmail(email: string, password: string) {
+    const res = await api<SessionResponse>('/api/auth/mobile', { method: 'POST', body: { email: email.trim(), password } });
+    await storeSession(res.token, res.user);
   }
 
-  function completeBrowserSignIn(token: string | undefined, state: string | undefined) {
-    completing ??= (async () => {
-      try {
-        const pending = await SecureStore.getItemAsync(PENDING_STATE_KEY);
-        if (!token || !state || !pending || state !== pending) return false;
-        await SecureStore.deleteItemAsync(PENDING_STATE_KEY);
-        setAuthToken(token);
-        const user = await api<User>('/api/profile');
-        await storeSession(token, user);
-        return true;
-      } finally {
-        completing = null;
+  async function signUpWithEmail(name: string, email: string, password: string) {
+    const res = await api<SessionResponse>('/api/auth/mobile/register', {
+      method: 'POST',
+      body: { name: name.trim(), email: email.trim(), password },
+    });
+    await storeSession(res.token, res.user);
+  }
+
+  async function signInWithGoogle() {
+    try {
+      if (Platform.OS === 'android') await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      const res = await GoogleSignin.signIn();
+      if (res.type !== 'success') return false;
+      if (!res.data.idToken) throw new Error('Connexion Google interrompue, réessaie.');
+      const session = await api<SessionResponse>('/api/auth/mobile/google', { method: 'POST', body: { idToken: res.data.idToken } });
+      await storeSession(session.token, session.user);
+      return true;
+    } catch (e) {
+      if (isErrorWithCode(e) && (e.code === statusCodes.SIGN_IN_CANCELLED || e.code === statusCodes.IN_PROGRESS)) return false;
+      if (isErrorWithCode(e) && e.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+        throw new Error('Les services Google Play ne sont pas disponibles sur cet appareil.');
       }
-    })();
-    return completing;
+      throw e;
+    }
   }
 
   async function signInWithApple() {
@@ -125,18 +130,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setOnUnauthorized(null);
   });
 
-  return <AuthContext value={{ ...state, signInWithBrowser, completeBrowserSignIn, signInWithApple, signOut }}>{children}</AuthContext>;
+  return <AuthContext value={{ ...state, signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple, signOut }}>{children}</AuthContext>;
 }
 
 export function useAuth() {
   const ctx = use(AuthContext);
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
   return ctx;
-}
-
-function randomState() {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let out = '';
-  for (let i = 0; i < 32; i++) out += chars[Math.floor(Math.random() * chars.length)];
-  return out;
 }

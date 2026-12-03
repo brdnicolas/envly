@@ -1,5 +1,6 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
@@ -81,13 +82,13 @@ function Point({ icon, label, gold }: { icon: IconName; label: string; gold?: bo
 }
 
 /**
- * Welcome screen. Sign in with Apple is native; Google and email happen on envly.fr,
- * in a secure browser sheet that hands the session back to the app.
+ * Welcome screen. Everything stays in the app: native Sign in with Apple (iOS), native Google
+ * account picker, and an email form (sheet). Once signed in, the guard takes the user home.
  */
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
-  const { signInWithBrowser, signInWithApple } = useAuth();
-  const [loading, setLoading] = useState<'signin' | 'signup' | 'apple' | null>(null);
+  const { signInWithApple, signInWithGoogle } = useAuth();
+  const [loading, setLoading] = useState<'google' | 'apple' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [appleAvailable, setAppleAvailable] = useState(false);
 
@@ -108,17 +109,20 @@ export default function SignInScreen() {
     }
   }
 
-  async function go(mode: 'signin' | 'signup') {
-    setLoading(mode);
+  async function google() {
+    if (loading) return;
+    setLoading('google');
     setError(null);
     try {
-      await signInWithBrowser(mode);
+      await signInWithGoogle();
     } catch (e) {
       setError(errorMessage(e));
     } finally {
       setLoading(null);
     }
   }
+
+  const email = (mode: 'signup' | 'signin') => router.push({ pathname: '/email-auth', params: { mode } });
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + Space.md, paddingBottom: insets.bottom + Space.lg }]}>
@@ -177,13 +181,15 @@ export default function SignInScreen() {
           />
         )}
         <Button
-          title="Créer un compte"
+          title="Continuer avec Google"
           variant={appleAvailable ? 'secondary' : 'primary'}
-          onPress={() => void go('signup')}
-          loading={loading === 'signup'}
+          icon={{ ios: 'g.circle.fill', android: 'account_circle' }}
+          onPress={() => void google()}
+          loading={loading === 'google'}
           disabled={!!loading}
         />
-        <Button title="J’ai déjà un compte" variant="ghost" onPress={() => void go('signin')} loading={loading === 'signin'} disabled={!!loading} />
+        <Button title="Créer un compte avec un e-mail" variant="secondary" icon={Icons.envelope} onPress={() => email('signup')} disabled={!!loading} />
+        <Button title="J’ai déjà un compte" variant="ghost" onPress={() => email('signin')} disabled={!!loading} />
         <ErrorText message={error} />
         <Txt variant="micro" color="text3" center>
           {appleAvailable ? 'Apple, Google ou e-mail' : 'Google ou e-mail'} · gratuit, sans publicité

@@ -126,7 +126,13 @@
           "color": "#E8C872"
         }
       ],
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.223612098881-2k5jtq00dsdfdv0t4s2m5hi19r3fm6rs"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

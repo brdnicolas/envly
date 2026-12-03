@@ -95,3 +95,11 @@ Android-specific UI: the list "…" menu is an alert-style list, the Secret Sant
 ## Brand assets
 
 Icons, splash and the header mark are generated: `yarn brand` (source: `scripts/brand/render.mjs`).
+
+## Sign-in (all in the app, no browser)
+
+- **Email**: the app's own form (`src/app/email-auth.tsx`) calls `/api/auth/mobile/register` (sign-up, signs in at once) and `/api/auth/mobile` (sign-in). "Mot de passe oublié" opens `/forgot-password` on the website.
+- **Google**: native account picker (`@react-native-google-signin/google-signin`). The app asks for an ID token for the **web** OAuth client; `/api/auth/mobile/google` verifies it against Google's keys and accepts the web, iOS and Android client ids (`apps/web/src/app/api/auth/mobile/google/route.ts`). The iOS client's reversed id is the `iosUrlScheme` of the plugin in `app.json`. Android clients are matched by Google from the package `fr.envly.app` + SHA-1: one for the Play signing key, one for the debug key.
+- **Apple**: native Sign in with Apple on iOS (`/api/auth/mobile/apple`); hidden on Android.
+
+Adding or changing a native sign-in module needs a new native build (`yarn ios`, `yarn workspace @envly/mobile android`, EAS).
