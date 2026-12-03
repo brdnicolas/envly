@@ -2,10 +2,11 @@ import { DarkTheme, router, Stack, ThemeProvider } from 'expo-router';
 import { ShareIntentProvider, useShareIntentContext } from 'expo-share-intent';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { Appearance } from 'react-native';
+import { Appearance, BackHandler, StyleSheet, View } from 'react-native';
 import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold, useFonts } from '@expo-google-fonts/geist';
 import { StatusBar } from 'expo-status-bar';
 
+import { Onboarding } from '@/components/onboarding';
 import { ToastProvider } from '@/components/toast';
 import { Colors, Fonts } from '@/constants/theme';
 import { extractUrl } from '@/lib/api';
@@ -37,7 +38,7 @@ export default function RootLayout() {
 }
 
 function App() {
-  const { loading, token } = useAuth();
+  const { loading, token, welcomePending, finishWelcome } = useAuth();
   const [fontsLoaded] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold });
   const ready = !loading && fontsLoaded;
   const navTheme = {
@@ -55,6 +56,16 @@ function App() {
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
+
+  // Android back button leaves the welcome tour like "Passer".
+  useEffect(() => {
+    if (!welcomePending) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      finishWelcome();
+      return true;
+    });
+    return () => sub.remove();
+  }, [welcomePending, finishWelcome]);
 
   if (!ready) return null;
 
@@ -109,6 +120,12 @@ function App() {
             <Stack.Screen name="email-auth" options={SHEET} />
           </Stack.Protected>
         </Stack>
+        {/* Welcome tour right after creating an account, above all navigation. Leaving it is final. */}
+        {!!token && welcomePending && (
+          <View style={[StyleSheet.absoluteFill, { zIndex: 100 }]}>
+            <Onboarding onDone={finishWelcome} />
+          </View>
+        )}
       </ToastProvider>
     </ThemeProvider>
   );

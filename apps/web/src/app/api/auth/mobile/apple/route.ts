@@ -46,6 +46,7 @@ export async function POST(req: Request) {
     })
   )?.user;
 
+  let isNew = false;
   if (!user) {
     const existing = email ? await prisma.user.findUnique({ where: { email } }) : null;
     user =
@@ -53,6 +54,7 @@ export async function POST(req: Request) {
       (await prisma.user.create({
         data: { email, name, emailVerified: email ? new Date() : null },
       }));
+    isNew = !existing;
     await prisma.account.create({
       data: { userId: user.id, type: "oauth", provider: "apple", providerAccountId: appleId },
     });
@@ -64,6 +66,7 @@ export async function POST(req: Request) {
   return NextResponse.json({
     token: await createMobileToken(user),
     expiresIn: MOBILE_TOKEN_MAX_AGE,
+    isNew,
     user: { id: user.id, email: user.email, name: user.name, image: user.image, slug: user.slug },
   });
 }

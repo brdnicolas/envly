@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 
 import { api, setAuthToken, setOnUnauthorized } from '@/lib/api';
 import { unregisterPush } from '@/lib/push';
-import { clearApiCache } from '@/hooks/use-api';
+import { clearApiCache, invalidate } from '@/hooks/use-api';
 import type { User } from '@/lib/types';
 
 const TOKEN_KEY = 'envly.token';
@@ -18,7 +18,7 @@ GoogleSignin.configure({
   iosClientId: '223612098881-2k5jtq00dsdfdv0t4s2m5hi19r3fm6rs.apps.googleusercontent.com',
 });
 
-type SessionResponse = { token: string; user: User };
+type SessionResponse = { token: string; user: User; isNew?: boolean };
 
 type AuthState = { loading: boolean; token: string | null; user: User | null };
 
@@ -32,12 +32,25 @@ type AuthContextValue = AuthState & {
   /** Native Sign in with Apple (iOS). Resolves false if the user cancelled the Apple sheet. */
   signInWithApple: () => Promise<boolean>;
   signOut: () => Promise<void>;
+  /** True right after creating an account (email, or first Google / Apple sign-in): show the welcome tour once. */
+  welcomePending: boolean;
+  /** Leave the welcome tour; it never comes back. */
+  finishWelcome: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ loading: true, token: null, user: null });
+  const [welcomePending, setWelcomePending] = useState(false);
+
+  function finishWelcome() {
+    setWelcomePending(false);
+    // Also tell the server (the website's tour, and the birthday question that follows the tour).
+    void api('/api/profile', { method: 'PATCH', body: { onboarded: true } })
+      .then(() => invalidate('/api/profile'))
+      .catch(() => {});
+  }
 
   async function signOut() {
     await unregisterPush(); // while still authenticated
@@ -49,7 +62,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState({ loading: false, token: null, user: null });
   }
 
-  async function storeSession(token: string, user: User) {
+  async function storeSession(token: string, user: User, isNew = false) {
+    if (isNew) setWelcomePending(true);
     await SecureStore.setItemAsync(TOKEN_KEY, token);
     await SecureStore.setItemAsync(USER_KEY, JSON.stringify(user));
     setAuthToken(token);
@@ -66,7 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: 'POST',
       body: { name: name.trim(), email: email.trim(), password },
     });
-    await storeSession(res.token, res.user);
+    await storeSession(res.token, res.user, true);
   }
 
   async function signInWithGoogle() {
@@ -76,7 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (res.type !== 'success') return false;
       if (!res.data.idToken) throw new Error('Connexion Google interrompue, réessaie.');
       const session = await api<SessionResponse>('/api/auth/mobile/google', { method: 'POST', body: { idToken: res.data.idToken } });
-      await storeSession(session.token, session.user);
+      await storeSession(session.token, session.user, !!session.isNew);
       return true;
     } catch (e) {
       if (isErrorWithCode(e) && (e.code === statusCodes.SIGN_IN_CANCELLED || e.code === statusCodes.IN_PROGRESS)) return false;
@@ -102,11 +116,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     if (!credential.identityToken) throw new Error('Connexion Apple interrompue, réessaie.');
     // Apple gives the name only the first time: the server keeps it.
-    const { token, user } = await api<{ token: string; user: User }>('/api/auth/mobile/apple', {
+    const { token, user, isNew } = await api<SessionResponse>('/api/auth/mobile/apple', {
       method: 'POST',
       body: { identityToken: credential.identityToken, fullName: credential.fullName },
     });
-    await storeSession(token, user);
+    await storeSession(token, user, !!isNew);
     return true;
   }
 
@@ -130,7 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setOnUnauthorized(null);
   });
 
-  return <AuthContext value={{ ...state, signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple, signOut }}>{children}</AuthContext>;
+  return <AuthContext value={{ ...state, signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple, signOut, welcomePending, finishWelcome }}>{children}</AuthContext>;
 }
 
 export function useAuth() {
