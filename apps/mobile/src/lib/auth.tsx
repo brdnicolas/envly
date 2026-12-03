@@ -10,12 +10,22 @@ import type { User } from '@/lib/types';
 
 const TOKEN_KEY = 'envly.token';
 const USER_KEY = 'envly.user';
+/** Anti-forgery value of the browser sign-in in progress (kept on disk: Android may relaunch the app). */
+const PENDING_STATE_KEY = 'envly.authState';
+
+/** One completion at a time: on Android both the auth session and the envly://auth route may deliver the token. */
+let completing: Promise<boolean> | null = null;
 
 type AuthState = { loading: boolean; token: string | null; user: User | null };
 
 type AuthContextValue = AuthState & {
   /** Sign in (or up) on envly.fr — Google or email — and come back with a token. Resolves false if cancelled. */
   signInWithBrowser: (mode?: 'signin' | 'signup') => Promise<boolean>;
+  /**
+   * Finish a browser sign-in from the envly://auth redirect (Android can deliver it as a deep link
+   * instead of to the auth session). Only accepts the state of a sign-in started on this device.
+   */
+  completeBrowserSignIn: (token: string | undefined, state: string | undefined) => Promise<boolean>;
   /** Native Sign in with Apple (iOS). Resolves false if the user cancelled the Apple sheet. */
   signInWithApple: () => Promise<boolean>;
   signOut: () => Promise<void>;
@@ -43,18 +53,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signInWithBrowser(mode: 'signin' | 'signup' = 'signin') {
     const state = randomState();
+    await SecureStore.setItemAsync(PENDING_STATE_KEY, state);
     const result = await WebBrowser.openAuthSessionAsync(
       `${API_URL}/api/auth/mobile/authorize?state=${state}${mode === 'signup' ? '&mode=signup' : ''}`,
       'envly://auth'
     );
     if (result.type !== 'success') return false;
     const params = new URL(result.url).searchParams;
-    const token = params.get('token');
-    if (!token || params.get('state') !== state) throw new Error('Connexion interrompue, réessaie.');
-    setAuthToken(token);
-    const user = await api<User>('/api/profile');
-    await storeSession(token, user);
+    const ok = await completeBrowserSignIn(params.get('token') ?? undefined, params.get('state') ?? undefined);
+    if (!ok && !(await SecureStore.getItemAsync(TOKEN_KEY))) throw new Error('Connexion interrompue, réessaie.');
     return true;
+  }
+
+  function completeBrowserSignIn(token: string | undefined, state: string | undefined) {
+    completing ??= (async () => {
+      try {
+        const pending = await SecureStore.getItemAsync(PENDING_STATE_KEY);
+        if (!token || !state || !pending || state !== pending) return false;
+        await SecureStore.deleteItemAsync(PENDING_STATE_KEY);
+        setAuthToken(token);
+        const user = await api<User>('/api/profile');
+        await storeSession(token, user);
+        return true;
+      } finally {
+        completing = null;
+      }
+    })();
+    return completing;
   }
 
   async function signInWithApple() {
@@ -100,7 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setOnUnauthorized(null);
   });
 
-  return <AuthContext value={{ ...state, signInWithBrowser, signInWithApple, signOut }}>{children}</AuthContext>;
+  return <AuthContext value={{ ...state, signInWithBrowser, completeBrowserSignIn, signInWithApple, signOut }}>{children}</AuthContext>;
 }
 
 export function useAuth() {

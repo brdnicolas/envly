@@ -106,6 +106,8 @@ function App() {
           <Stack.Protected guard={!token}>
             <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
           </Stack.Protected>
+          {/* Browser sign-in redirect (Android may deliver it as a deep link): reachable signed in or not. */}
+          <Stack.Screen name="auth" options={{ animation: 'none' }} />
         </Stack>
       </ToastProvider>
     </ThemeProvider>
