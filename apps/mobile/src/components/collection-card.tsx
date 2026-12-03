@@ -1,12 +1,14 @@
 import { Image } from "expo-image";
 import { Link, type Href } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { CollectionMenu, type MenuItem } from "@/components/collection-menu";
 import { Icon, Icons } from "@/components/icon";
 import { IconButton, Txt } from "@/components/primitives";
 import { Colors, Radius, Space } from "@/constants/theme";
+import { haptic } from "@/lib/haptics";
 import { thumb } from "@/lib/image";
+import { openOptions } from "@/lib/options";
 import type { CollectionSummary } from "@/lib/types";
 
 /** Web-style collection card: 3×2 photo grid, name, count and visibility. */
@@ -38,6 +40,15 @@ export function CollectionCard({
   const card = (
     <Pressable
       onPress={onPress}
+      onLongPress={
+        // Link.Menu is iOS-only: Android opens the house options sheet on long-press.
+        Platform.OS === "android" && actions
+          ? () => {
+              haptic.select();
+              openOptions(collection.name, actions.flat().map((a) => ({ label: a.label, destructive: a.destructive, onPress: a.onPress })));
+            }
+          : undefined
+      }
       style={StyleSheet.flatten([styles.card, width ? { width } : null])}
     >
       <View style={styles.grid}>

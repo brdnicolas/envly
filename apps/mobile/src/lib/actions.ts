@@ -4,6 +4,7 @@ import { ActionSheetIOS, Alert, Linking, Platform, Share } from 'react-native';
 import { invalidate } from '@/hooks/use-api';
 import { API_URL, api, authHeaders, errorMessage, productLink, publicCollectionUrl } from '@/lib/api';
 import { haptic } from '@/lib/haptics';
+import { openOptions } from '@/lib/options';
 
 /**
  * Share a link so it is copied/sent exactly once: on iOS passing both a message containing the link and
@@ -26,7 +27,7 @@ export function confirm(title: string, message: string, confirmLabel: string, de
 
 export type SheetOption = { label: string; destructive?: boolean; onPress: () => void };
 
-/** Native action sheet on iOS, alert-style list on Android. */
+/** Native action sheet on iOS, the house bottom sheet on Android. */
 export function actionSheet(title: string | undefined, options: SheetOption[]) {
   if (Platform.OS === 'ios') {
     const destructiveIndex = options.findIndex((o) => o.destructive);
@@ -40,10 +41,7 @@ export function actionSheet(title: string | undefined, options: SheetOption[]) {
       (i) => options[i]?.onPress()
     );
   } else {
-    Alert.alert(title ?? '', undefined, [
-      ...options.map((o) => ({ text: o.label, style: o.destructive ? ('destructive' as const) : ('default' as const), onPress: o.onPress })),
-      { text: 'Annuler', style: 'cancel' as const },
-    ]);
+    openOptions(title, options);
   }
 }
 

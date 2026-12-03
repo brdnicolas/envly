@@ -1,0 +1,60 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Txt } from '@/components/primitives';
+import { Sheet, useSheet } from '@/components/sheet';
+import { Colors, Radius, Space } from '@/constants/theme';
+import { haptic } from '@/lib/haptics';
+import { readOptions } from '@/lib/options';
+
+/** House action sheet: a list of choices (long-press menus and "…" menus on Android). */
+function OptionsContent() {
+  const { close } = useSheet();
+  const data = readOptions();
+  const options = data?.options ?? [];
+
+  return (
+    <View style={styles.container}>
+      {data?.title ? (
+        <Txt variant="headline" numberOfLines={2} style={{ paddingHorizontal: Space.xs }}>
+          {data.title}
+        </Txt>
+      ) : null}
+      <View style={styles.group}>
+        {options.map((o, i) => (
+          <Pressable
+            key={o.label}
+            accessibilityRole="button"
+            onPress={() => {
+              haptic.select();
+              close(o.onPress);
+            }}
+            style={({ pressed }) => [styles.row, i > 0 && styles.divider, pressed && { backgroundColor: Colors.border }]}>
+            <Txt variant="body" style={{ color: o.destructive ? Colors.danger : Colors.text }}>
+              {o.label}
+            </Txt>
+          </Pressable>
+        ))}
+      </View>
+      <Pressable accessibilityRole="button" onPress={() => close()} style={({ pressed }) => [styles.group, styles.row, pressed && { opacity: 0.7 }]}>
+        <Txt variant="body" color="text2" center>
+          Annuler
+        </Txt>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: Space.md, gap: Space.md },
+  group: { backgroundColor: Colors.card, borderRadius: Radius.lg, overflow: 'hidden' },
+  row: { paddingHorizontal: Space.lg, paddingVertical: 15, alignItems: 'center' },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border },
+});
+
+export default function OptionsScreen() {
+  return (
+    <Sheet>
+      <OptionsContent />
+    </Sheet>
+  );
+}

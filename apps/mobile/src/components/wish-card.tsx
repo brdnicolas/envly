@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Link, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, Icons } from '@/components/icon';
 import { Txt } from '@/components/primitives';
@@ -9,6 +9,7 @@ import { Colors, Fonts, Radius, Space, Type } from '@/constants/theme';
 import { formatPrice } from '@/lib/api';
 import { domainOf } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
+import { openOptions } from '@/lib/options';
 import { thumb } from '@/lib/image';
 import type { Wish } from '@/lib/types';
 
@@ -53,8 +54,17 @@ export function WishCard({
   // Dim the photo and the text, not the badge: the name must stay readable.
   const dim = reserved && styles.dim;
 
+  // Link.Menu (the long-press menu) is iOS-only: Android opens the house options sheet instead.
+  const onLongPress =
+    Platform.OS === 'android' && actions.length > 0
+      ? () => {
+          haptic.select();
+          openOptions(wish.title, actions.map((a) => ({ label: a.title, destructive: a.destructive, onPress: a.onPress })));
+        }
+      : undefined;
+
   const card = (
-    <Pressable style={styles.card}>
+    <Pressable style={styles.card} onLongPress={onLongPress}>
       {wish.imageUrl ? (
         <View style={{ aspectRatio: ratio, backgroundColor: reserved ? Colors.card : '#FFFFFF' }}>
           <Image
