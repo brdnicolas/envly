@@ -2,7 +2,8 @@ import { DarkTheme, router, Stack, ThemeProvider } from 'expo-router';
 import { ShareIntentProvider, useShareIntentContext } from 'expo-share-intent';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { Appearance, BackHandler, StyleSheet, View } from 'react-native';
+import { Appearance, Modal } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold, useFonts } from '@expo-google-fonts/geist';
 import { StatusBar } from 'expo-status-bar';
 
@@ -57,15 +58,6 @@ function App() {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
 
-  // Android back button leaves the welcome tour like "Passer".
-  useEffect(() => {
-    if (!welcomePending) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      finishWelcome();
-      return true;
-    });
-    return () => sub.remove();
-  }, [welcomePending, finishWelcome]);
 
   if (!ready) return null;
 
@@ -120,12 +112,19 @@ function App() {
             <Stack.Screen name="email-auth" options={SHEET} />
           </Stack.Protected>
         </Stack>
-        {/* Welcome tour right after creating an account, above all navigation. Leaving it is final. */}
-        {!!token && welcomePending && (
-          <View style={[StyleSheet.absoluteFill, { zIndex: 100 }]}>
+        {/* Welcome tour right after creating an account. A native Modal is its own window, above every
+            screen (an overlay view can end up under Android's elevated native screens). Leaving it is final;
+            the Android back button counts as "Passer". */}
+        <Modal
+          visible={!!token && welcomePending}
+          animationType="fade"
+          statusBarTranslucent
+          navigationBarTranslucent
+          onRequestClose={finishWelcome}>
+          <SafeAreaProvider>
             <Onboarding onDone={finishWelcome} />
-          </View>
-        )}
+          </SafeAreaProvider>
+        </Modal>
       </ToastProvider>
     </ThemeProvider>
   );
