@@ -42,6 +42,7 @@ interface Collaborator {
   id: string;
   userId: string;
   status: string;
+  role?: "EDITOR" | "VIEWER";
   user: CollaboratorUser;
 }
 
@@ -57,6 +58,7 @@ interface Collection {
   collaborators: Collaborator[];
 }
 
+/** Owner's photo (Instagram-style "+" badge for the owner) followed by the people with access. */
 function CollaboratorAvatars({
   owner,
   collaborators,
@@ -68,41 +70,38 @@ function CollaboratorAvatars({
   isOwner: boolean;
   onInviteClick: () => void;
 }) {
-  const people = [
-    owner,
-    ...collaborators.map((c) => c.user),
-  ];
-
-  return (
-    <div className="flex items-center">
-      <div className="flex -space-x-2">
-        {people.map((person, i) => (
-          <Avatar
-            key={person.id}
-            className="h-8 w-8 border-2 border-background ring-0 transition-transform hover:scale-110 hover:z-10"
-            style={{ zIndex: people.length - i }}
-            title={person.name || "Anonyme"}
-          >
-            {person.image ? (
-              <AvatarImage src={person.image} alt={person.name || ""} />
-            ) : null}
-            <AvatarFallback className="text-[10px] font-medium">
-              {person.name?.[0]?.toUpperCase() || "?"}
-            </AvatarFallback>
-          </Avatar>
-        ))}
+  const others = collaborators.map((c) => c.user);
+  const shown = others.slice(0, 3);
+  const face = (person: CollaboratorUser, className = "") => (
+    <Avatar key={person.id} className={`h-8 w-8 border-2 border-background ${className}`} title={person.name || "Anonyme"}>
+      {person.image ? <AvatarImage src={person.image} alt={person.name || ""} /> : null}
+      <AvatarFallback className="text-[10px] font-medium">{person.name?.[0]?.toUpperCase() || "?"}</AvatarFallback>
+    </Avatar>
+  );
+  const content = (
+    <>
+      <span className="relative">
+        {face(owner)}
         {isOwner && (
-          <button
-            onClick={onInviteClick}
-            className="relative h-8 w-8 rounded-full border-2 border-dashed border-border bg-muted/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-foreground/30 hover:bg-muted transition-all duration-200 hover:scale-110"
-            style={{ zIndex: 0 }}
-            title="Partager avec des amis"
-          >
-            <Plus className="h-3.5 w-3.5" />
-          </button>
+          <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-background bg-foreground text-background">
+            <Plus className="h-2.5 w-2.5" strokeWidth={3} />
+          </span>
         )}
-      </div>
-    </div>
+      </span>
+      {shown.length > 0 && <span className="ml-1 flex -space-x-2">{shown.map((p) => face(p))}</span>}
+      {others.length > shown.length && (
+        <span className="-ml-2 flex h-8 w-8 items-center justify-center rounded-full border-2 border-background bg-muted text-[10px] font-medium">
+          +{others.length - shown.length}
+        </span>
+      )}
+    </>
+  );
+  return isOwner ? (
+    <button onClick={onInviteClick} className="flex items-center transition-opacity hover:opacity-80" title="Partager la liste">
+      {content}
+    </button>
+  ) : (
+    <div className="flex items-center">{content}</div>
   );
 }
 
@@ -427,6 +426,8 @@ export default function CollectionPage() {
           open={showInviteDialog}
           onOpenChange={setShowInviteDialog}
           collectionId={collection.id}
+          collectionName={collection.name}
+          owner={collection.user}
           onChanged={() => mutateCollection()}
         />
 

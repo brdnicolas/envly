@@ -339,32 +339,39 @@ export default function CollectionScreen() {
   );
 }
 
-/** Overlapping avatars of the owner and the people the list is shared with, then "+" (owner) to share. */
+/**
+ * Owner's photo (Instagram-style "+" badge when I can share) followed by the people with access.
+ * Tapping opens who has access / what they can do.
+ */
 function Members({ people, onAdd }: { people: { id: string; name: string | null; image: string | null }[]; onAdd?: () => void }) {
-  const shown = people.slice(0, 4);
+  const [owner, ...others] = people;
+  const shown = others.slice(0, 3);
   return (
     <Pressable
       onPress={onAdd}
       disabled={!onAdd}
       hitSlop={6}
       accessibilityRole={onAdd ? 'button' : undefined}
-      accessibilityLabel={onAdd ? 'Partager avec des amis' : `${people.length} membre${people.length > 1 ? 's' : ''}`}
-      style={styles.members}>
+      accessibilityLabel={onAdd ? 'Partager la liste' : `${people.length} personne${people.length > 1 ? 's' : ''} ont accès`}
+      style={({ pressed }) => [styles.members, pressed && { opacity: 0.7 }]}>
+      <View>
+        <Avatar uri={owner?.image} name={owner?.name} size={30} />
+        {onAdd && (
+          <View style={styles.plusBadge}>
+            <Icon name={Icons.plus} size={10} color={Colors.bg} weight="bold" />
+          </View>
+        )}
+      </View>
       {shown.map((p, i) => (
-        <View key={p.id} style={[styles.memberRing, i > 0 && { marginLeft: -8 }, { zIndex: shown.length - i }]}>
-          <Avatar uri={p.image} name={p.name} size={28} />
+        <View key={p.id} style={[styles.memberRing, { marginLeft: i === 0 ? 4 : -10, zIndex: shown.length - i }]}>
+          <Avatar uri={p.image} name={p.name} size={30} />
         </View>
       ))}
-      {people.length > shown.length && (
-        <View style={[styles.memberRing, styles.more, { marginLeft: -8 }]}>
+      {others.length > shown.length && (
+        <View style={[styles.memberRing, styles.more, { marginLeft: -10 }]}>
           <Txt variant="micro" color="text2">
-            +{people.length - shown.length}
+            +{others.length - shown.length}
           </Txt>
-        </View>
-      )}
-      {onAdd && (
-        <View style={[styles.add, { marginLeft: shown.length > 1 ? 4 : 6 }]}>
-          <Icon name={Icons.plus} size={14} color={Colors.text} weight="semibold" />
         </View>
       )}
     </Pressable>
@@ -373,18 +380,21 @@ function Members({ people, onAdd }: { people: { id: string; name: string | null;
 
 const styles = StyleSheet.create({
   members: { flexDirection: 'row', alignItems: 'center' },
-  memberRing: { borderRadius: 16, borderWidth: 2, borderColor: Colors.bg },
-  more: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.card },
-  add: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+  memberRing: { borderRadius: 17, borderWidth: 2, borderColor: Colors.bg },
+  more: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.card },
+  // Instagram-style "+" on the owner's photo.
+  plusBadge: {
+    position: 'absolute',
+    right: -3,
+    bottom: -3,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: Colors.borderStrong,
-    backgroundColor: Colors.card,
+    backgroundColor: Colors.text,
+    borderWidth: 2,
+    borderColor: Colors.bg,
   },
   actions: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   skeletons: { flexDirection: 'row', gap: Space.md },
