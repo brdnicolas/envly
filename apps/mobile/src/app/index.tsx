@@ -7,16 +7,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BOTTOM_ACTION_SPACE, BottomAction, useScrollReveal } from '@/components/bottom-action';
 import { CollectionCard } from '@/components/collection-card';
 import { collectionActions, editCollection } from '@/components/collection-menu';
-import { Icons } from '@/components/icon';
+import { Icon, Icons } from '@/components/icon';
 import { Avatar, Button, Divider, EmptyState, IconButton, Skeleton, Txt } from '@/components/primitives';
 import { NotifyCard } from '@/components/notify-card';
 import { SantaCard } from '@/components/santa';
 import { useToast } from '@/components/toast';
-import { Colors, Radius, Space } from '@/constants/theme';
+import { Colors, Fonts, Radius, Space } from '@/constants/theme';
 import { prefetch, useApi } from '@/hooks/use-api';
 import { confirm, deleteCollection, setCollectionPublic, shareCollection } from '@/lib/actions';
 import { errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { shareMyProfile } from '@/lib/social';
 import { leaveSanta } from '@/lib/santa';
 import type { CollectionSummary, Santa, User } from '@/lib/types';
 import appIcon from '../../assets/images/logo-mark.png';
@@ -140,6 +141,12 @@ export default function HomeScreen() {
           </Txt>
         </View>
       </Pressable>
+      <Pressable onPress={() => void shareMyProfile(user?.slug)} accessibilityRole="button" style={({ pressed }) => [styles.shareProfile, pressed && { opacity: 0.7 }]}>
+        <Icon name={Icons.share} size={15} color={Colors.text} />
+        <Txt variant="callout" style={{ fontFamily: Fonts.medium }}>
+          Partager mon profil
+        </Txt>
+      </Pressable>
       <Divider style={{ marginHorizontal: Space.lg }} />
 
       <NotifyCard />
@@ -244,6 +251,19 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  shareProfile: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Space.sm,
+    height: 40,
+    marginHorizontal: Space.lg,
+    marginBottom: Space.lg,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.card,
+  },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',

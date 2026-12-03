@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CollectionCard } from '@/components/collection-card';
@@ -12,6 +12,7 @@ import { Colors, Radius, Space } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
 import { errorMessage, publicProfileUrl } from '@/lib/api';
 import { formatBirthday, firstName } from '@/lib/format';
+import { shareLink } from '@/lib/actions';
 import { haptic } from '@/lib/haptics';
 import { blockUser, reportUser, setFollowing, unblockUser } from '@/lib/social';
 import type { PublicProfile } from '@/lib/types';
@@ -55,7 +56,7 @@ export default function UserScreen() {
   }
 
   const share = data?.slug
-    ? () => void Share.share({ url: publicProfileUrl(data.slug!), message: `Les envies de ${first} sur Envly` })
+    ? () => void shareLink(publicProfileUrl(data.slug!))
     : undefined;
 
   async function unblock() {

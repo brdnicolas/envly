@@ -11,6 +11,7 @@ import { CollectionCard, ImageMosaic } from "@/components/collection-card";
 import { BirthdayPrompt } from "@/components/birthday-prompt";
 import { CollectionForm } from "@/components/collection-form";
 import { FriendsFeed } from "@/components/friends-feed";
+import { InviteFriendsButton } from "@/components/invite-friends-button";
 import { Plus, Puzzle, X, Copy, Check, Settings, Users } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -300,10 +301,7 @@ export function DashboardView() {
                   </Button>
                 </>
               ) : (
-                <Link href="/settings" className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
-                  <Settings className="h-3.5 w-3.5" />
-                  Configurez votre pseudo pour partager votre profil
-                </Link>
+                <InviteFriendsButton label="Partager mon profil" className="h-8 rounded-xl text-xs" />
               )}
             </div>
           </div>

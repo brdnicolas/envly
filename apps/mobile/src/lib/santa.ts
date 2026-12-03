@@ -1,6 +1,5 @@
-import { Share } from 'react-native';
-
 import { invalidate } from '@/hooks/use-api';
+import { shareLink } from '@/lib/actions';
 import { api, API_URL } from '@/lib/api';
 import type { Santa, SantaMessage } from '@/lib/types';
 
@@ -27,7 +26,7 @@ export const joinByCode = (code: string, collectionId: string | null) => call(`/
 
 export function shareSantaLink(s: Pick<Santa, 'name' | 'inviteCode'>) {
   const url = santaLink(s.inviteCode);
-  return Share.share({ message: `Rejoins le Secret Santa « ${s.name} » sur Envly 🎁 ${url}`, url });
+  return shareLink(url, `Rejoins le Secret Santa « ${s.name} » sur Envly 🎁`);
 }
 
 export function santaMeta(s: Pick<Santa, 'budget' | 'date'>) {

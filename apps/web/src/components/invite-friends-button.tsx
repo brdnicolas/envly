@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SITE_URL } from "@/lib/site";
 
-/** Invite friends with a link to my profile; creates the profile handle (slug) on first use. */
-export function InviteFriendsButton() {
+/** Share the link to my profile (and only that link); creates the profile handle (slug) on first use. */
+export function InviteFriendsButton({ label = "Inviter des amis", className }: { label?: string; className?: string }) {
   const [done, setDone] = useState(false);
 
   async function invite() {
@@ -20,11 +20,10 @@ export function InviteFriendsButton() {
       const { slug } = await res.json();
       if (!res.ok || !slug) throw new Error();
       const url = `${SITE_URL}/u/${slug}`;
-      const text = "Je partage mes envies sur Envly, rejoins-moi pour voir ma liste (et faire la tienne) :";
-      if (navigator.share) {
-        await navigator.share({ title: "Envly", text, url }).catch(() => {});
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+        await navigator.share({ url }).catch(() => {});
       } else {
-        await navigator.clipboard.writeText(`${text} ${url}`);
+        await navigator.clipboard.writeText(url);
         toast.success("Lien de votre profil copié");
       }
       setDone(true);
@@ -35,8 +34,8 @@ export function InviteFriendsButton() {
   }
 
   return (
-    <Button variant="outline" className="rounded-xl" onClick={invite}>
-      {done ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />} Inviter des amis
+    <Button variant="outline" className={className ?? "rounded-xl"} onClick={invite}>
+      {done ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />} {label}
     </Button>
   );
 }

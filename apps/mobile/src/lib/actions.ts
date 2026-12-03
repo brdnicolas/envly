@@ -5,6 +5,15 @@ import { invalidate } from '@/hooks/use-api';
 import { API_URL, api, authHeaders, errorMessage, productLink, publicCollectionUrl } from '@/lib/api';
 import { haptic } from '@/lib/haptics';
 
+/**
+ * Share a link so it is copied/sent exactly once: on iOS passing both a message containing the link and
+ * `url` produces two links (e.g. "Copier" copies both). iOS gets `url` (rich preview), Android the text.
+ */
+export function shareLink(url: string, text?: string) {
+  if (Platform.OS === 'ios') return Share.share(text ? { message: `${text} ${url}` } : { url });
+  return Share.share({ message: text ? `${text} ${url}` : url });
+}
+
 export function confirm(title: string, message: string, confirmLabel: string, destructive = true, cancelLabel = 'Annuler'): Promise<boolean> {
   return new Promise((resolve) => {
     haptic.warning();
@@ -60,7 +69,7 @@ export async function deleteCollection(id: string) {
  */
 export async function shareCollection(c: { id: string; name: string; slug: string; isPublic: boolean }, canPublish: boolean) {
   const share = () =>
-    Share.share({ message: `Ma collection « ${c.name} » sur Envly : ${publicCollectionUrl(c.slug)}`, url: publicCollectionUrl(c.slug) });
+    shareLink(publicCollectionUrl(c.slug));
   if (c.isPublic) {
     await share();
     return false;
@@ -107,7 +116,7 @@ export async function shareCollectionStory(c: { name: string; slug: string; isPu
     if (dest.exists) dest.delete();
     const file = await File.downloadFileAsync(`${API_URL}/w/${c.slug}/story`, dest);
     if (Platform.OS === 'ios') await Share.share({ url: file.uri });
-    else await Share.share({ message: `Ma liste « ${c.name} » sur Envly : ${publicCollectionUrl(c.slug)}` });
+    else await shareLink(publicCollectionUrl(c.slug));
   } catch (e) {
     Alert.alert('Erreur', errorMessage(e));
   }

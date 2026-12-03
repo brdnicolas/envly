@@ -1,7 +1,7 @@
-import { Alert, Share } from 'react-native';
+import { Alert } from 'react-native';
 
 import { invalidate } from '@/hooks/use-api';
-import { actionSheet, confirm } from '@/lib/actions';
+import { actionSheet, confirm, shareLink } from '@/lib/actions';
 import { api, errorMessage, publicProfileUrl } from '@/lib/api';
 import { firstName } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
@@ -90,14 +90,10 @@ export async function myProfileUrl(currentSlug?: string | null) {
   return publicProfileUrl(slug);
 }
 
-/**
- * Invite friends with a link to my profile. The link is inside the message: Android ignores
- * `url`, and iOS apps like WhatsApp only keep the text.
- */
+/** Share the link to my profile (all my public lists), and only that link. */
 export async function shareMyProfile(currentSlug?: string | null) {
   try {
-    const url = await myProfileUrl(currentSlug);
-    await Share.share({ message: `Je partage mes envies sur Envly, rejoins-moi pour voir ma liste (et faire la tienne) : ${url}` });
+    await shareLink(await myProfileUrl(currentSlug));
   } catch (e) {
     Alert.alert('Erreur', errorMessage(e));
   }
