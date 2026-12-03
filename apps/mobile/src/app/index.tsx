@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { router, useScrollToTop } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, FlatList, Modal, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Alert, BackHandler, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BOTTOM_ACTION_SPACE, BottomAction, useScrollReveal } from '@/components/bottom-action';
@@ -37,6 +38,16 @@ export default function HomeScreen() {
   // so it can't be lost while the sign-in screens are being replaced; the birthday question follows.
   const [tourDone, setTourDone] = useState(false);
   const showTour = !!profile?.showOnboarding && !tourDone;
+  if (__DEV__) console.log(`[tour] profile loaded: ${!!profile} · showOnboarding: ${profile?.showOnboarding} · shown: ${showTour}`);
+  // Android back button closes the tour like "Passer".
+  useEffect(() => {
+    if (!showTour) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      finishTour();
+      return true;
+    });
+    return () => sub.remove();
+  });
   function finishTour() {
     setTourDone(true);
     void api('/api/profile', { method: 'PATCH', body: { onboarded: true } })
@@ -258,9 +269,11 @@ export default function HomeScreen() {
       />
       <View pointerEvents="none" style={[styles.statusBackdrop, { height: insets.top }]} />
       <BottomAction title="Ajouter" visible={reveal.visible} onPress={() => router.push('/add')} />
-      <Modal visible={showTour} animationType="slide" presentationStyle="fullScreen" onRequestClose={finishTour}>
-        <Onboarding onDone={finishTour} />
-      </Modal>
+      {showTour && (
+        <Animated.View entering={FadeIn.duration(250)} style={[StyleSheet.absoluteFill, { zIndex: 10 }]}>
+            <Onboarding onDone={finishTour} />
+        </Animated.View>
+      )}
     </View>
   );
 }
