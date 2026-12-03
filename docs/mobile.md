@@ -103,3 +103,19 @@ Icons, splash and the header mark are generated: `yarn brand` (source: `scripts/
 - **Apple**: native Sign in with Apple on iOS (`/api/auth/mobile/apple`); hidden on Android.
 
 Adding or changing a native sign-in module needs a new native build (`yarn ios`, `yarn workspace @envly/mobile android`, EAS).
+
+## Over-the-air updates (EAS Update)
+
+JavaScript-only changes (screens, copy, fixes) go to the store apps without a new build or review:
+
+```bash
+yarn update "fix: birthday picker"
+```
+
+- Store builds check for an update when the app opens and apply it on the next launch.
+- An update only reaches builds with the same native code (`runtimeVersion: fingerprint` in `app.json`).
+  After a native change (new native library, `app.json` plugin, permission, icon…), ship a new build
+  (`yarn release:ios`, `yarn deploy:android`); updates then target that build.
+- Builds made before expo-updates was added (≤ 1.2.0 build 3) never receive updates.
+- Free EAS plan: about 1,000 monthly active updated users; beyond that, apps keep working, they just
+  stop receiving updates until the next month (see expo.dev/pricing).

@@ -20,6 +20,7 @@
     "deploy:ios": "sh apps/mobile/scripts/deploy-ios.sh",
     "deploy:android": "sh apps/mobile/scripts/deploy-android.sh",
     "release:ios": "sh apps/mobile/scripts/release-ios.sh",
+    "update": "sh apps/mobile/scripts/update.sh",
     "build": "yarn workspace @envly/web build",
     "start": "yarn workspace @envly/web start",
     "lint": "yarn lint:web && yarn lint:mobile",
