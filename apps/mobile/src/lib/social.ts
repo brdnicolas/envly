@@ -98,3 +98,9 @@ export async function shareMyProfile(currentSlug?: string | null) {
     Alert.alert('Erreur', errorMessage(e));
   }
 }
+
+/** Remove someone from my followers (not notified; they can follow again unless blocked). */
+export async function removeFollower(userId: string) {
+  await api('/api/follows/followers', { method: 'DELETE', body: { userId } });
+  refreshSocial();
+}

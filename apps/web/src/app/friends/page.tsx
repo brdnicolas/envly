@@ -185,7 +185,15 @@ function FriendsPageContent() {
             ) : (
               <div className="space-y-2">
                 {users.map((user) => (
-                  <UserCard key={user.id} user={user} />
+                  <UserCard
+                    key={user.id}
+                    user={user}
+                    onRemove={
+                      activeTab === "followers"
+                        ? () => setUsers((list) => list.filter((u) => u.id !== user.id))
+                        : undefined
+                    }
+                  />
                 ))}
               </div>
             )}

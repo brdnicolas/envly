@@ -131,13 +131,19 @@ export default function HomeScreen() {
             </Txt>
           )}
           <Txt variant="footnote" color="text3" numberOfLines={1}>
-            {[
-              stats ? `${stats.followingCount} abonnements` : null,
-              stats ? `${stats.followersCount} abonnés` : null,
-              data ? `${data.length} collections` : null,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
+            {stats && (
+              <>
+                <Txt variant="footnote" color="text2" onPress={() => router.push({ pathname: '/followers', params: { tab: 'following' } })}>
+                  {stats.followingCount} abonnements
+                </Txt>
+                {' · '}
+                <Txt variant="footnote" color="text2" onPress={() => router.push({ pathname: '/followers', params: { tab: 'followers' } })}>
+                  {stats.followersCount} abonnés
+                </Txt>
+              </>
+            )}
+            {stats && data ? ' · ' : null}
+            {data ? `${data.length} collections` : null}
           </Txt>
         </View>
       </Pressable>

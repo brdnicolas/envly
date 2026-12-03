@@ -100,6 +100,7 @@ function App() {
             <Stack.Screen name="discover-add" options={SHEET} />
             <Stack.Screen name="export" options={SHEET} />
             <Stack.Screen name="options" options={SHEET} />
+            <Stack.Screen name="followers" options={SHEET} />
             <Stack.Screen name="santa/exclusion" options={SHEET} />
             <Stack.Screen name="wish/[id]" options={{ headerShown: false, presentation: 'modal' }} />
             <Stack.Screen name="add" options={{ presentation: 'modal', headerShown: false }} />
