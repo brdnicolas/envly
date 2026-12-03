@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Platform, ScrollView, type ScrollViewInstance, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, ScrollView, type ScrollViewInstance, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Icons, type IconName } from '@/components/icon';
@@ -194,7 +194,9 @@ function ReservePage() {
           <Txt variant="micro" color="text3">
             Ce que voient tes proches
           </Txt>
-          <Txt style={styles.emoji}>🎧</Txt>
+          <View style={styles.thumb}>
+            <Text style={styles.thumbEmoji}>🎧</Text>
+          </View>
           <Txt variant="callout">Casque sans fil</Txt>
           <Txt variant="footnote" color="text2">
             ✓ Déjà réservé
@@ -204,7 +206,9 @@ function ReservePage() {
           <Txt variant="micro" color="text3">
             Ce que tu vois
           </Txt>
-          <Txt style={styles.emoji}>🎧</Txt>
+          <View style={styles.thumb}>
+            <Text style={styles.thumbEmoji}>🎧</Text>
+          </View>
           <Txt variant="callout">Casque sans fil</Txt>
           <Txt variant="footnote" style={{ color: GOLD }}>
             Surprise préservée ✨
@@ -233,6 +237,9 @@ const styles = StyleSheet.create({
   title: { fontFamily: Fonts.bold, fontSize: 30, lineHeight: 35, letterSpacing: -0.6, color: Colors.text },
   step: { flexDirection: 'row', alignItems: 'flex-start', gap: Space.md },
   stepN: { width: 26, height: 26, borderRadius: 13, backgroundColor: GOLD_SOFT, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  // Light tile like a product photo: Android's 🎧 has a black headband that vanishes on the dark card.
+  thumb: { width: 56, height: 56, borderRadius: Radius.md, backgroundColor: '#F4F1EA', alignItems: 'center', justifyContent: 'center' },
+  thumbEmoji: { fontSize: 32, lineHeight: 40, textAlign: 'center' },
   mock: { padding: Space.lg, gap: Space.md, borderRadius: Radius.xl, backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.border },
   apps: { flexDirection: 'row', justifyContent: 'space-between' },
   appIcon: { width: 56, height: 56, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.muted },
