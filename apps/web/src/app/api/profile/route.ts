@@ -13,7 +13,7 @@ export async function GET() {
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, name: true, email: true, image: true, description: true, slug: true, birthdayDay: true, birthdayMonth: true, birthdayAskedAt: true },
+    select: { id: true, name: true, email: true, image: true, description: true, slug: true, birthdayDay: true, birthdayMonth: true, birthdayAskedAt: true, onboardedAt: true },
   });
   if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json(shapeProfile(user));
@@ -91,18 +91,24 @@ export async function PATCH(req: Request) {
   }
   // The one-time birthday prompt was shown (answered or skipped): never ask again.
   if (body.birthdayAsked === true) data.birthdayAskedAt = new Date();
+  // The welcome tour was seen (finished or skipped): never shown again, on any device.
+  if (body.onboarded === true) data.onboardedAt = new Date();
 
   const updated = await prisma.user.update({
     where: { id: session.user.id },
     data,
-    select: { id: true, name: true, email: true, image: true, description: true, slug: true, birthdayDay: true, birthdayMonth: true, birthdayAskedAt: true },
+    select: { id: true, name: true, email: true, image: true, description: true, slug: true, birthdayDay: true, birthdayMonth: true, birthdayAskedAt: true, onboardedAt: true },
   });
   return NextResponse.json(shapeProfile(updated));
 }
 
 /** Profile as sent to its owner: birthday as { day, month }, and whether to show the one-time birthday prompt. */
-function shapeProfile<T extends { birthdayDay: number | null; birthdayMonth: number | null; birthdayAskedAt: Date | null }>(u: T) {
-  const { birthdayDay, birthdayMonth, birthdayAskedAt, ...rest } = u;
+function shapeProfile<
+  T extends { birthdayDay: number | null; birthdayMonth: number | null; birthdayAskedAt: Date | null; onboardedAt: Date | null },
+>(u: T) {
+  const { birthdayDay, birthdayMonth, birthdayAskedAt, onboardedAt, ...rest } = u;
   const birthday = serializeBirthday({ birthdayDay, birthdayMonth });
-  return { ...rest, birthday, askBirthday: !birthday && !birthdayAskedAt };
+  const showOnboarding = !onboardedAt;
+  // The birthday question comes after the welcome tour, never on top of it.
+  return { ...rest, birthday, showOnboarding, askBirthday: !showOnboarding && !birthday && !birthdayAskedAt };
 }

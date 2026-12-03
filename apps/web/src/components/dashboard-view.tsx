@@ -8,7 +8,7 @@ import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CollectionCard, ImageMosaic } from "@/components/collection-card";
-import { BirthdayPrompt } from "@/components/birthday-prompt";
+import { WelcomeTour } from "@/components/welcome-tour";
 import { CollectionForm } from "@/components/collection-form";
 import { FriendsFeed } from "@/components/friends-feed";
 import { InviteFriendsButton } from "@/components/invite-friends-button";
@@ -437,7 +437,7 @@ export function DashboardView() {
           </div>
         )}
 
-        <BirthdayPrompt />
+        <WelcomeTour />
         <CollectionForm
           open={showForm}
           onOpenChange={setShowForm}

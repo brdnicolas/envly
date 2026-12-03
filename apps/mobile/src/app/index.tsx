@@ -24,6 +24,8 @@ import appIcon from '../../assets/images/logo-mark.png';
 
 /** The birthday prompt is shown at most once per app launch. */
 let birthdayPromptShown = false;
+/** Same for the welcome tour. */
+let onboardingShown = false;
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -31,6 +33,17 @@ export default function HomeScreen() {
   const toast = useToast();
   const { user: cached } = useAuth();
   const { data: profile } = useApi<User>('/api/profile');
+
+  // Welcome tour once after sign-up (the server says when); the birthday question comes after it.
+  useEffect(() => {
+    if (!profile?.showOnboarding || onboardingShown) return;
+    const t = setTimeout(() => {
+      if (onboardingShown) return;
+      onboardingShown = true;
+      router.push('/onboarding');
+    }, 400);
+    return () => clearTimeout(t);
+  }, [profile?.showOnboarding]);
 
   // Ask once for the birthday (friends' reminders). Skippable; the server remembers it was asked.
   useEffect(() => {

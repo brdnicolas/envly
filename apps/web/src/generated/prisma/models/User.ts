@@ -48,6 +48,7 @@ export type UserMinAggregateOutputType = {
   birthdayDay: number | null
   birthdayMonth: number | null
   birthdayAskedAt: Date | null
+  onboardedAt: Date | null
   createdAt: Date | null
 }
 
@@ -63,6 +64,7 @@ export type UserMaxAggregateOutputType = {
   birthdayDay: number | null
   birthdayMonth: number | null
   birthdayAskedAt: Date | null
+  onboardedAt: Date | null
   createdAt: Date | null
 }
 
@@ -78,6 +80,7 @@ export type UserCountAggregateOutputType = {
   birthdayDay: number
   birthdayMonth: number
   birthdayAskedAt: number
+  onboardedAt: number
   createdAt: number
   _all: number
 }
@@ -105,6 +108,7 @@ export type UserMinAggregateInputType = {
   birthdayDay?: true
   birthdayMonth?: true
   birthdayAskedAt?: true
+  onboardedAt?: true
   createdAt?: true
 }
 
@@ -120,6 +124,7 @@ export type UserMaxAggregateInputType = {
   birthdayDay?: true
   birthdayMonth?: true
   birthdayAskedAt?: true
+  onboardedAt?: true
   createdAt?: true
 }
 
@@ -135,6 +140,7 @@ export type UserCountAggregateInputType = {
   birthdayDay?: true
   birthdayMonth?: true
   birthdayAskedAt?: true
+  onboardedAt?: true
   createdAt?: true
   _all?: true
 }
@@ -237,6 +243,7 @@ export type UserGroupByOutputType = {
   birthdayDay: number | null
   birthdayMonth: number | null
   birthdayAskedAt: Date | null
+  onboardedAt: Date | null
   createdAt: Date
   _count: UserCountAggregateOutputType | null
   _avg: UserAvgAggregateOutputType | null
@@ -275,6 +282,7 @@ export type UserWhereInput = {
   birthdayDay?: Prisma.IntNullableFilter<"User"> | number | null
   birthdayMonth?: Prisma.IntNullableFilter<"User"> | number | null
   birthdayAskedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  onboardedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   accounts?: Prisma.AccountListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
@@ -307,6 +315,7 @@ export type UserOrderByWithRelationInput = {
   birthdayDay?: Prisma.SortOrderInput | Prisma.SortOrder
   birthdayMonth?: Prisma.SortOrderInput | Prisma.SortOrder
   birthdayAskedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  onboardedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   accounts?: Prisma.AccountOrderByRelationAggregateInput
   sessions?: Prisma.SessionOrderByRelationAggregateInput
@@ -342,6 +351,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   birthdayDay?: Prisma.IntNullableFilter<"User"> | number | null
   birthdayMonth?: Prisma.IntNullableFilter<"User"> | number | null
   birthdayAskedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  onboardedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   accounts?: Prisma.AccountListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
@@ -374,6 +384,7 @@ export type UserOrderByWithAggregationInput = {
   birthdayDay?: Prisma.SortOrderInput | Prisma.SortOrder
   birthdayMonth?: Prisma.SortOrderInput | Prisma.SortOrder
   birthdayAskedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  onboardedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _avg?: Prisma.UserAvgOrderByAggregateInput
@@ -397,6 +408,7 @@ export type UserScalarWhereWithAggregatesInput = {
   birthdayDay?: Prisma.IntNullableWithAggregatesFilter<"User"> | number | null
   birthdayMonth?: Prisma.IntNullableWithAggregatesFilter<"User"> | number | null
   birthdayAskedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  onboardedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
 
@@ -412,6 +424,7 @@ export type UserCreateInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -444,6 +457,7 @@ export type UserUncheckedCreateInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -476,6 +490,7 @@ export type UserUpdateInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -508,6 +523,7 @@ export type UserUncheckedUpdateInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -540,6 +556,7 @@ export type UserCreateManyInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -555,6 +572,7 @@ export type UserUpdateManyMutationInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -570,6 +588,7 @@ export type UserUncheckedUpdateManyInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -590,6 +609,7 @@ export type UserCountOrderByAggregateInput = {
   birthdayDay?: Prisma.SortOrder
   birthdayMonth?: Prisma.SortOrder
   birthdayAskedAt?: Prisma.SortOrder
+  onboardedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -610,6 +630,7 @@ export type UserMaxOrderByAggregateInput = {
   birthdayDay?: Prisma.SortOrder
   birthdayMonth?: Prisma.SortOrder
   birthdayAskedAt?: Prisma.SortOrder
+  onboardedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -625,6 +646,7 @@ export type UserMinOrderByAggregateInput = {
   birthdayDay?: Prisma.SortOrder
   birthdayMonth?: Prisma.SortOrder
   birthdayAskedAt?: Prisma.SortOrder
+  onboardedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -896,6 +918,7 @@ export type UserCreateWithoutAccountsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
@@ -927,6 +950,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
@@ -974,6 +998,7 @@ export type UserUpdateWithoutAccountsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
@@ -1005,6 +1030,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
@@ -1036,6 +1062,7 @@ export type UserCreateWithoutSessionsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
@@ -1067,6 +1094,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
@@ -1114,6 +1142,7 @@ export type UserUpdateWithoutSessionsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
@@ -1145,6 +1174,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
@@ -1176,6 +1206,7 @@ export type UserCreateWithoutCollectionsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -1207,6 +1238,7 @@ export type UserUncheckedCreateWithoutCollectionsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -1254,6 +1286,7 @@ export type UserUpdateWithoutCollectionsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -1285,6 +1318,7 @@ export type UserUncheckedUpdateWithoutCollectionsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1316,6 +1350,7 @@ export type UserCreateWithoutCreatedWishesInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -1347,6 +1382,7 @@ export type UserUncheckedCreateWithoutCreatedWishesInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -1394,6 +1430,7 @@ export type UserUpdateWithoutCreatedWishesInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -1425,6 +1462,7 @@ export type UserUncheckedUpdateWithoutCreatedWishesInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1456,6 +1494,7 @@ export type UserCreateWithoutFollowingInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -1487,6 +1526,7 @@ export type UserUncheckedCreateWithoutFollowingInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -1523,6 +1563,7 @@ export type UserCreateWithoutFollowersInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -1554,6 +1595,7 @@ export type UserUncheckedCreateWithoutFollowersInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -1601,6 +1643,7 @@ export type UserUpdateWithoutFollowingInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -1632,6 +1675,7 @@ export type UserUncheckedUpdateWithoutFollowingInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1674,6 +1718,7 @@ export type UserUpdateWithoutFollowersInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -1705,6 +1750,7 @@ export type UserUncheckedUpdateWithoutFollowersInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1736,6 +1782,7 @@ export type UserCreateWithoutCollectionFollowsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -1767,6 +1814,7 @@ export type UserUncheckedCreateWithoutCollectionFollowsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -1814,6 +1862,7 @@ export type UserUpdateWithoutCollectionFollowsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -1845,6 +1894,7 @@ export type UserUncheckedUpdateWithoutCollectionFollowsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1876,6 +1926,7 @@ export type UserCreateWithoutCollaborationsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -1907,6 +1958,7 @@ export type UserUncheckedCreateWithoutCollaborationsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -1954,6 +2006,7 @@ export type UserUpdateWithoutCollaborationsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -1985,6 +2038,7 @@ export type UserUncheckedUpdateWithoutCollaborationsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -2016,6 +2070,7 @@ export type UserCreateWithoutNotificationsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -2047,6 +2102,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -2094,6 +2150,7 @@ export type UserUpdateWithoutNotificationsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -2125,6 +2182,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -2156,6 +2214,7 @@ export type UserCreateWithoutOrganizedSantasInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -2187,6 +2246,7 @@ export type UserUncheckedCreateWithoutOrganizedSantasInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -2234,6 +2294,7 @@ export type UserUpdateWithoutOrganizedSantasInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -2265,6 +2326,7 @@ export type UserUncheckedUpdateWithoutOrganizedSantasInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -2296,6 +2358,7 @@ export type UserCreateWithoutSantaMembershipsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -2327,6 +2390,7 @@ export type UserUncheckedCreateWithoutSantaMembershipsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -2363,6 +2427,7 @@ export type UserCreateWithoutSantaGiftsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -2394,6 +2459,7 @@ export type UserUncheckedCreateWithoutSantaGiftsInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -2441,6 +2507,7 @@ export type UserUpdateWithoutSantaMembershipsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -2472,6 +2539,7 @@ export type UserUncheckedUpdateWithoutSantaMembershipsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -2514,6 +2582,7 @@ export type UserUpdateWithoutSantaGiftsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -2545,6 +2614,7 @@ export type UserUncheckedUpdateWithoutSantaGiftsInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -2576,6 +2646,7 @@ export type UserCreateWithoutPushTokensInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -2607,6 +2678,7 @@ export type UserUncheckedCreateWithoutPushTokensInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -2654,6 +2726,7 @@ export type UserUpdateWithoutPushTokensInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -2685,6 +2758,7 @@ export type UserUncheckedUpdateWithoutPushTokensInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -2716,6 +2790,7 @@ export type UserCreateWithoutBlockingInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -2747,6 +2822,7 @@ export type UserUncheckedCreateWithoutBlockingInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -2783,6 +2859,7 @@ export type UserCreateWithoutBlockedByInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -2814,6 +2891,7 @@ export type UserUncheckedCreateWithoutBlockedByInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -2861,6 +2939,7 @@ export type UserUpdateWithoutBlockingInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -2892,6 +2971,7 @@ export type UserUncheckedUpdateWithoutBlockingInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -2934,6 +3014,7 @@ export type UserUpdateWithoutBlockedByInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -2965,6 +3046,7 @@ export type UserUncheckedUpdateWithoutBlockedByInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -2996,6 +3078,7 @@ export type UserCreateWithoutReportsMadeInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -3027,6 +3110,7 @@ export type UserUncheckedCreateWithoutReportsMadeInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -3063,6 +3147,7 @@ export type UserCreateWithoutReportsReceivedInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -3094,6 +3179,7 @@ export type UserUncheckedCreateWithoutReportsReceivedInput = {
   birthdayDay?: number | null
   birthdayMonth?: number | null
   birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
   createdAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -3141,6 +3227,7 @@ export type UserUpdateWithoutReportsMadeInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -3172,6 +3259,7 @@ export type UserUncheckedUpdateWithoutReportsMadeInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -3214,6 +3302,7 @@ export type UserUpdateWithoutReportsReceivedInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -3245,6 +3334,7 @@ export type UserUncheckedUpdateWithoutReportsReceivedInput = {
   birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -3451,6 +3541,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   birthdayDay?: boolean
   birthdayMonth?: boolean
   birthdayAskedAt?: boolean
+  onboardedAt?: boolean
   createdAt?: boolean
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
@@ -3484,6 +3575,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   birthdayDay?: boolean
   birthdayMonth?: boolean
   birthdayAskedAt?: boolean
+  onboardedAt?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["user"]>
 
@@ -3499,6 +3591,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   birthdayDay?: boolean
   birthdayMonth?: boolean
   birthdayAskedAt?: boolean
+  onboardedAt?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["user"]>
 
@@ -3514,10 +3607,11 @@ export type UserSelectScalar = {
   birthdayDay?: boolean
   birthdayMonth?: boolean
   birthdayAskedAt?: boolean
+  onboardedAt?: boolean
   createdAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "description" | "password" | "slug" | "birthdayDay" | "birthdayMonth" | "birthdayAskedAt" | "createdAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "description" | "password" | "slug" | "birthdayDay" | "birthdayMonth" | "birthdayAskedAt" | "onboardedAt" | "createdAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
@@ -3580,6 +3674,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      * When we asked for the birthday (once, skippable): set even if the user declined.
      */
     birthdayAskedAt: Date | null
+    /**
+     * Set once the welcome tour (how to add wishes, how reservations work) was seen or skipped.
+     */
+    onboardedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["user"]>
   composites: {}
@@ -4032,6 +4130,7 @@ export interface UserFieldRefs {
   readonly birthdayDay: Prisma.FieldRef<"User", 'Int'>
   readonly birthdayMonth: Prisma.FieldRef<"User", 'Int'>
   readonly birthdayAskedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly onboardedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
 }
     

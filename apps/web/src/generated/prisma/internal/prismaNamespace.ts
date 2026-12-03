@@ -1927,6 +1927,7 @@ export const UserScalarFieldEnum = {
   birthdayDay: 'birthdayDay',
   birthdayMonth: 'birthdayMonth',
   birthdayAskedAt: 'birthdayAskedAt',
+  onboardedAt: 'onboardedAt',
   createdAt: 'createdAt'
 } as const
 

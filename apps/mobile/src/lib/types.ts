@@ -8,6 +8,8 @@ export type User = {
   birthday?: Birthday | null;
   /** Show the one-time "when is your birthday?" prompt. */
   askBirthday?: boolean;
+  /** New account: show the welcome tour once. */
+  showOnboarding?: boolean;
 };
 
 /** Day + month only (no year, for privacy). */
