@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useScrollToTop } from 'expo-router';
-import { useEffect, useRef } from 'react';
-import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, FlatList, Modal, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BOTTOM_ACTION_SPACE, BottomAction, useScrollReveal } from '@/components/bottom-action';
@@ -10,12 +10,13 @@ import { collectionActions, editCollection } from '@/components/collection-menu'
 import { Icon, Icons } from '@/components/icon';
 import { Avatar, Button, Divider, EmptyState, IconButton, Skeleton, Txt } from '@/components/primitives';
 import { NotifyCard } from '@/components/notify-card';
+import { Onboarding } from '@/components/onboarding';
 import { SantaCard } from '@/components/santa';
 import { useToast } from '@/components/toast';
 import { Colors, Fonts, Radius, Space } from '@/constants/theme';
-import { prefetch, useApi } from '@/hooks/use-api';
+import { invalidate, prefetch, useApi } from '@/hooks/use-api';
 import { confirm, deleteCollection, setCollectionPublic, shareCollection } from '@/lib/actions';
-import { errorMessage } from '@/lib/api';
+import { api, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { shareMyProfile } from '@/lib/social';
 import { leaveSanta } from '@/lib/santa';
@@ -24,8 +25,6 @@ import appIcon from '../../assets/images/logo-mark.png';
 
 /** The birthday prompt is shown at most once per app launch. */
 let birthdayPromptShown = false;
-/** Same for the welcome tour. */
-let onboardingShown = false;
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -34,20 +33,20 @@ export default function HomeScreen() {
   const { user: cached } = useAuth();
   const { data: profile } = useApi<User>('/api/profile');
 
-  // Welcome tour once after sign-up (the server says when); the birthday question comes after it.
-  useEffect(() => {
-    if (!profile?.showOnboarding || onboardingShown) return;
-    const t = setTimeout(() => {
-      if (onboardingShown) return;
-      onboardingShown = true;
-      router.push('/onboarding');
-    }, 400);
-    return () => clearTimeout(t);
-  }, [profile?.showOnboarding]);
+  // Welcome tour once after sign-up (the server says when). Shown in place, not pushed as a route,
+  // so it can't be lost while the sign-in screens are being replaced; the birthday question follows.
+  const [tourDone, setTourDone] = useState(false);
+  const showTour = !!profile?.showOnboarding && !tourDone;
+  function finishTour() {
+    setTourDone(true);
+    void api('/api/profile', { method: 'PATCH', body: { onboarded: true } })
+      .then(() => invalidate('/api/profile'))
+      .catch(() => {});
+  }
 
   // Ask once for the birthday (friends' reminders). Skippable; the server remembers it was asked.
   useEffect(() => {
-    if (!profile?.askBirthday || birthdayPromptShown) return;
+    if (!profile?.askBirthday || showTour || birthdayPromptShown) return;
     // The flag is set when the sheet actually opens: an effect cleanup (re-render, dev double effects)
     // cancelling the timer must not burn the prompt for this launch.
     const t = setTimeout(() => {
@@ -56,7 +55,7 @@ export default function HomeScreen() {
       router.push({ pathname: '/birthday', params: { prompt: '1' } });
     }, 1200);
     return () => clearTimeout(t);
-  }, [profile?.askBirthday]);
+  }, [profile?.askBirthday, showTour]);
   const { data: stats } = useApi<{
     followersCount: number;
     followingCount: number;
@@ -259,6 +258,9 @@ export default function HomeScreen() {
       />
       <View pointerEvents="none" style={[styles.statusBackdrop, { height: insets.top }]} />
       <BottomAction title="Ajouter" visible={reveal.visible} onPress={() => router.push('/add')} />
+      <Modal visible={showTour} animationType="slide" presentationStyle="fullScreen" onRequestClose={finishTour}>
+        <Onboarding onDone={finishTour} />
+      </Modal>
     </View>
   );
 }

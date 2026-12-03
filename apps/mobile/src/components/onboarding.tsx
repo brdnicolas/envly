@@ -1,38 +1,29 @@
-import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Platform, ScrollView, type ScrollViewInstance, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Icons, type IconName } from '@/components/icon';
 import { Button, Txt } from '@/components/primitives';
 import { Colors, Fonts, Radius, Space } from '@/constants/theme';
-import { invalidate } from '@/hooks/use-api';
-import { api } from '@/lib/api';
 import { haptic } from '@/lib/haptics';
 
 const GOLD = '#E8C872';
 const GOLD_SOFT = 'rgba(232,200,114,0.12)';
 
-/** Welcome tour after sign-up: add a wish from any shop, share the list, secret reservations. Shown once. */
-export default function OnboardingScreen() {
+/**
+ * Welcome tour after sign-up: add a wish from any shop, share the list, secret reservations.
+ * Rendered by the home screen in a full-screen modal (not a route: a navigation pushed while the
+ * sign-in screens are being replaced could be dropped). `onDone` runs on finish or skip.
+ */
+export function Onboarding({ onDone }: { onDone: () => void }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const scroll = useRef<ScrollViewInstance>(null);
   const [page, setPage] = useState(0);
 
-  // Finished or skipped: record it once, when leaving (the birthday question can follow).
-  useEffect(
-    () => () => {
-      void api('/api/profile', { method: 'PATCH', body: { onboarded: true } })
-        .then(() => invalidate('/api/profile'))
-        .catch(() => {});
-    },
-    []
-  );
-
   const finish = () => {
     haptic.success();
-    router.back();
+    onDone();
   };
   const next = () => {
     if (page === PAGES.length - 1) return finish();

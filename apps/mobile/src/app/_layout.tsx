@@ -92,7 +92,6 @@ function App() {
             />
             <Stack.Screen name="profile" />
             <Stack.Screen name="birthday" options={SHEET} />
-            <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
             <Stack.Screen name="thanks" options={SHEET} />
             <Stack.Screen name="discover-add" options={SHEET} />
             <Stack.Screen name="export" options={SHEET} />
