@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Icons, type IconName } from '@/components/icon';
@@ -10,10 +10,11 @@ import { Avatar, Divider, Txt } from '@/components/primitives';
 import { Colors, Radius, Space } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
 import { confirm } from '@/lib/actions';
-import { API_URL, publicProfileUrl } from '@/lib/api';
+import { API_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { AFFILIATE_DISCLOSURE } from '@/lib/affiliate-disclosure';
 import { formatBirthday } from '@/lib/format';
+import { shareMyProfile } from '@/lib/social';
 import type { User } from '@/lib/types';
 
 const openWeb = (path: string) =>
@@ -50,13 +51,7 @@ export default function AccountScreen() {
         </View>
 
         <Section>
-          {!!user?.slug && (
-            <Row
-              icon={Icons.share}
-              label="Partager mon profil"
-              onPress={() => void Share.share({ message: publicProfileUrl(user.slug!), url: publicProfileUrl(user.slug!) })}
-            />
-          )}
+          <Row icon={Icons.share} label="Partager mon profil" onPress={() => void shareMyProfile(user?.slug)} />
           <Row icon={Icons.people} label="Trouver des amis" onPress={() => router.push('/friends-search')} />
           <Row
             icon={Icons.calendar}

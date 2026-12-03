@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { InviteFriendsButton } from "@/components/invite-friends-button";
 import { UserCard } from "@/components/user-card";
 import { Input } from "@/components/ui/input";
 import { Users, UserCheck, Search } from "lucide-react";
@@ -94,7 +95,10 @@ function FriendsPageContent() {
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1 max-w-2xl mx-auto w-full px-4 py-8">
-        <h1 className="text-2xl font-semibold mb-6">Amis</h1>
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <h1 className="text-2xl font-semibold">Amis</h1>
+          <InviteFriendsButton />
+        </div>
 
         {/* Search */}
         <div className="relative mb-6">

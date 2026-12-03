@@ -28,18 +28,9 @@ interface Profile {
   birthday: { day: number; month: number } | null;
 }
 
-const fmtBirthday = (b: Profile["birthday"]) =>
-  b ? `${String(b.day).padStart(2, "0")}/${String(b.month).padStart(2, "0")}` : "";
+const fmtBirthday = (b: Profile["birthday"]) => (b ? `${b.day}/${b.month}` : "");
+const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
-function parseBirthday(v: string): { day: number; month: number } | null | undefined {
-  if (!v.trim()) return null;
-  const m = v.trim().match(/^(\d{1,2})[/.\- ](\d{1,2})$/);
-  if (!m) return undefined;
-  const day = +m[1];
-  const month = +m[2];
-  if (month < 1 || month > 12 || day < 1 || day > new Date(2024, month, 0).getDate()) return undefined;
-  return { day, month };
-}
 
 const themes = [
   { key: "light", label: "Clair", icon: Sun },
@@ -144,13 +135,13 @@ export default function SettingsPage() {
     setSaving(true);
     const body: Record<string, unknown> = { name, description, image };
     if (birthday !== fmtBirthday(profile?.birthday ?? null)) {
-      const b = parseBirthday(birthday);
-      if (b === undefined) {
-        toast.error("Anniversaire : format attendu JJ/MM");
+      const [d, m] = birthday.split("/").map(Number);
+      if (!!d !== !!m) {
+        toast.error("Anniversaire : choisissez le jour et le mois");
         setSaving(false);
         return;
       }
-      body.birthday = b;
+      body.birthday = d && m ? { day: d, month: m } : null;
     }
     if (slug !== (profile?.slug || "")) {
       body.slug = slug;
@@ -331,15 +322,38 @@ export default function SettingsPage() {
 
             {/* Birthday */}
             <div className="space-y-1.5">
-              <Label htmlFor="birthday">Anniversaire (jour et mois)</Label>
-              <Input
-                id="birthday"
-                value={birthday}
-                onChange={(e) => setBirthday(e.target.value)}
-                placeholder="JJ/MM"
-                maxLength={5}
-                className="max-w-[8rem]"
-              />
+              <Label htmlFor="birthday">Anniversaire</Label>
+              <div className="flex max-w-xs gap-2">
+                <select
+                  id="birthday"
+                  aria-label="Jour"
+                  value={birthday.split("/")[0] || ""}
+                  onChange={(e) => {
+                    const m = birthday.split("/")[1] || "";
+                    setBirthday(e.target.value || m ? `${e.target.value}/${m}` : "");
+                  }}
+                  className="h-10 w-24 rounded-md border border-input bg-background px-2 text-sm"
+                >
+                  <option value="">Jour</option>
+                  {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Mois"
+                  value={birthday.split("/")[1] || ""}
+                  onChange={(e) => {
+                    const d = birthday.split("/")[0] || "";
+                    setBirthday(d || e.target.value ? `${d}/${e.target.value}` : "");
+                  }}
+                  className="h-10 flex-1 rounded-md border border-input bg-background px-2 text-sm"
+                >
+                  <option value="">Mois</option>
+                  {MONTHS.map((m, i) => (
+                    <option key={m} value={i + 1}>{m}</option>
+                  ))}
+                </select>
+              </div>
               <p className="text-xs text-muted-foreground">Vos amis reçoivent un rappel deux semaines avant. L&apos;année n&apos;est pas demandée.</p>
             </div>
 

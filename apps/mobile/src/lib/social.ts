@@ -1,8 +1,8 @@
-import { Alert } from 'react-native';
+import { Alert, Share } from 'react-native';
 
 import { invalidate } from '@/hooks/use-api';
 import { actionSheet, confirm } from '@/lib/actions';
-import { api, errorMessage } from '@/lib/api';
+import { api, errorMessage, publicProfileUrl } from '@/lib/api';
 import { firstName } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 
@@ -80,4 +80,25 @@ export async function blockUser(target: { userId: string; name: string | null },
 export async function unblockUser(userId: string) {
   await api('/api/blocks', { method: 'DELETE', body: { userId } });
   refreshSocial();
+}
+
+/** My public profile link; creates the profile handle (slug) on first use, so the link is never just envly.fr. */
+export async function myProfileUrl(currentSlug?: string | null) {
+  if (currentSlug) return publicProfileUrl(currentSlug);
+  const { slug } = await api<{ slug: string }>('/api/profile', { method: 'PATCH', body: { generateSlug: true } });
+  invalidate('/api/profile');
+  return publicProfileUrl(slug);
+}
+
+/**
+ * Invite friends with a link to my profile. The link is inside the message: Android ignores
+ * `url`, and iOS apps like WhatsApp only keep the text.
+ */
+export async function shareMyProfile(currentSlug?: string | null) {
+  try {
+    const url = await myProfileUrl(currentSlug);
+    await Share.share({ message: `Je partage mes envies sur Envly, rejoins-moi pour voir ma liste (et faire la tienne) : ${url}` });
+  } catch (e) {
+    Alert.alert('Erreur', errorMessage(e));
+  }
 }

@@ -1,14 +1,14 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 
+import { EventDatePicker, fromIsoDay, toIsoDay } from '@/components/event-date-picker';
 import { Button, ErrorText, Field, Txt } from '@/components/primitives';
 import { useToast } from '@/components/toast';
 import { Sheet, useSheet } from '@/components/sheet';
 import { Colors, Radius, Space } from '@/constants/theme';
 import { invalidate } from '@/hooks/use-api';
 import { api, errorMessage } from '@/lib/api';
-import { parseDateInput } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 
 /** Create a collection, or edit one when opened with `id` (+ current values). */
@@ -20,14 +20,13 @@ function CollectionFormScreenContent() {
   const [name, setName] = useState(params.name ?? '');
   const [description, setDescription] = useState(params.description ?? '');
   const [isPublic, setIsPublic] = useState(params.isPublic !== 'false');
-  const [eventDate, setEventDate] = useState(params.eventDate ?? '');
+  const [eventDate, setEventDate] = useState<Date | null>(fromIsoDay(params.eventDate));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function create() {
     if (!name.trim()) return setError('Le nom est requis.');
-    const date = parseDateInput(eventDate);
-    if (date === undefined) return setError('Date invalide (format JJ/MM/AAAA).');
+    const date = eventDate ? toIsoDay(eventDate) : null;
     setSaving(true);
     setError(null);
     try {
@@ -46,7 +45,7 @@ function CollectionFormScreenContent() {
   }
 
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Txt variant="title2">{editing ? 'Modifier la collection' : 'Nouvelle collection'}</Txt>
       <Field
         label="Nom"
@@ -63,17 +62,7 @@ function CollectionFormScreenContent() {
       {editing && (
         <Field label="Description" value={description} onChangeText={setDescription} placeholder="Une note pour vos proches (facultatif)" multiline />
       )}
-      <Field
-        label="Date de l’événement (facultatif)"
-        value={eventDate}
-        onChangeText={(v) => {
-          setEventDate(v);
-          setError(null);
-        }}
-        placeholder="JJ/MM/AAAA"
-        keyboardType="numbers-and-punctuation"
-        maxLength={10}
-      />
+      <EventDatePicker value={eventDate} onChange={setEventDate} />
       <View style={styles.row}>
         <View style={{ flex: 1, gap: 2 }}>
           <Txt variant="bodyMedium">Collection publique</Txt>
@@ -85,7 +74,7 @@ function CollectionFormScreenContent() {
       </View>
       <ErrorText message={error} />
       <Button title={editing ? 'Enregistrer' : 'Créer la collection'} onPress={create} loading={saving} disabled={!name.trim()} />
-    </View>
+    </ScrollView>
   );
 }
 

@@ -1,15 +1,15 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon, Icons } from '@/components/icon';
 import { Avatar, Button, Field, Txt } from '@/components/primitives';
 import { Sheet, useSheet } from '@/components/sheet';
 import { Colors, Radius, Space } from '@/constants/theme';
-import { api, API_URL, errorMessage, publicProfileUrl } from '@/lib/api';
+import { api, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
-import { setFollowing } from '@/lib/social';
+import { setFollowing, shareMyProfile } from '@/lib/social';
 import type { UserSearchResult } from '@/lib/types';
 
 /** Bottom sheet: find people by name or email and follow them in place. */
@@ -58,11 +58,7 @@ function SearchContent() {
     router.push({ pathname: '/user/[id]', params: { id: u.id, name: u.name ?? '', image: u.image ?? '' } });
   }
 
-  const invite = () =>
-    void Share.share({
-      message: 'Je partage mes envies sur Envly, rejoins-moi pour voir ma liste (et faire la tienne) :',
-      url: user?.slug ? publicProfileUrl(user.slug) : API_URL,
-    });
+  const invite = () => void shareMyProfile(user?.slug);
 
   return (
     <View style={{ paddingBottom: Space.lg }}>
