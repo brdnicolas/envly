@@ -39,6 +39,15 @@ export async function PATCH(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
+  // Moving to another list: I must be able to add to that list too (owner or accepted collaborator).
+  if (body.collectionId !== undefined && typeof body.collectionId !== "string") {
+    return NextResponse.json({ error: "Invalid collection" }, { status: 400 });
+  }
+  const moving = body.collectionId !== undefined && body.collectionId !== wish.collectionId;
+  if (moving && (await getCollectionAccess(body.collectionId, session.user.id)) === "none") {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   // New photo: measure it (uploads go through Cloudinary, so this is a tiny JSON request).
   const imageChanged = body.imageUrl !== undefined && body.imageUrl !== wish.imageUrl;
   const size = imageChanged ? await cloudinaryImageSize(body.imageUrl) : null;
@@ -55,11 +64,11 @@ export async function PATCH(
         ...(body.price !== undefined && { price: body.price ? parseFloat(body.price) : null }),
         ...(body.isPriority !== undefined && { isPriority: body.isPriority }),
         ...(body.received !== undefined && { receivedAt: body.received ? (wish.receivedAt ?? new Date()) : null }),
-        ...(body.collectionId !== undefined && { collectionId: body.collectionId }),
+        ...(moving && { collectionId: body.collectionId }),
       },
     }),
-    prisma.collection.update({
-      where: { id: wish.collectionId },
+    prisma.collection.updateMany({
+      where: { id: { in: moving ? [wish.collectionId, body.collectionId] : [wish.collectionId] } },
       data: { updatedAt: new Date() },
     }),
   ]);

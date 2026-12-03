@@ -146,7 +146,8 @@ export default function CollectionScreen() {
     }
   }
 
-  const detail = (w: Wish, edit?: boolean) => router.push({ pathname: '/wish/[id]', params: { id: w.id, collectionId: id, ...(edit && { edit: '1' }) } });
+  const detail = (w: Wish) => router.push({ pathname: '/wish/[id]', params: { id: w.id, collectionId: id } });
+  const edit = (w: Wish) => router.push({ pathname: '/wish-edit', params: { id: w.id, collectionId: id } });
 
   function cardActions(w: Wish): CardAction[] {
     if (isViewer) {
@@ -162,7 +163,7 @@ export default function CollectionScreen() {
       ];
     }
     return [
-      { title: 'Modifier', icon: 'pencil', onPress: () => detail(w, true) },
+      { title: 'Modifier', icon: 'pencil', onPress: () => edit(w) },
       ...(isOwner
         ? [
             {

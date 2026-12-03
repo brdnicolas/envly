@@ -7,13 +7,13 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Icons } from '@/components/icon';
-import { Button, Divider, ErrorText, Field, IconButton, Skeleton, Txt } from '@/components/primitives';
+import { Button, Divider, IconButton, Skeleton, Txt } from '@/components/primitives';
 import { useToast } from '@/components/toast';
 import { Colors, Radius, Space, Type } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
 import { confirm, deleteWish, openProduct, updateWish } from '@/lib/actions';
 import { errorMessage, formatPrice } from '@/lib/api';
-import { domainOf, parsePriceInput } from '@/lib/format';
+import { domainOf } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import type { CollectionDetail, Wish } from '@/lib/types';
 
@@ -25,7 +25,7 @@ export default function WishViewer() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const toast = useToast();
-  const { id, collectionId, edit } = useLocalSearchParams<{ id: string; collectionId: string; edit?: string }>();
+  const { id, collectionId } = useLocalSearchParams<{ id: string; collectionId: string }>();
   const { data, mutate } = useApi<CollectionDetail>(`/api/collections/${collectionId}`);
   const wishes = data?.wishes ?? [];
   const startIndex = Math.max(
@@ -61,12 +61,6 @@ export default function WishViewer() {
       patchLocal(w.id, { isPriority: !next });
       Alert.alert('Erreur', errorMessage(e));
     }
-  }
-
-  async function save(w: Wish, patch: Partial<Wish>) {
-    await updateWish(w.id, patch);
-    patchLocal(w.id, patch);
-    toast('Modifications enregistrées');
   }
 
   async function remove(w: Wish) {
@@ -119,9 +113,8 @@ export default function WishViewer() {
               collectionName={collection.name}
               bottomInset={insets.bottom}
               readOnly={collection.role === 'viewer'}
-              startEditing={edit === '1' && item.id === id}
               onTogglePriority={() => void togglePriority(item)}
-              onSave={(patch) => save(item, patch)}
+              onEdit={() => router.push({ pathname: '/wish-edit', params: { id: item.id, collectionId } })}
               onDelete={() => void remove(item)}
             />
           </View>
@@ -136,27 +129,19 @@ function WishPage({
   collectionName,
   bottomInset,
   readOnly,
-  startEditing,
   onTogglePriority,
-  onSave,
+  onEdit,
   onDelete,
 }: {
   wish: Wish;
   collectionName: string;
   bottomInset: number;
   readOnly: boolean;
-  startEditing: boolean;
   onTogglePriority: () => void;
-  onSave: (patch: Partial<Wish>) => Promise<void>;
+  onEdit: () => void;
   onDelete: () => void;
 }) {
   const [ratio, setRatio] = useState(1);
-  const [editing, setEditing] = useState(startEditing && !readOnly);
-  const [title, setTitle] = useState(wish.title);
-  const [price, setPrice] = useState(wish.price != null ? String(wish.price).replace('.', ',') : '');
-  const [note, setNote] = useState(wish.description ?? '');
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [burst, setBurst] = useState(0);
   const lastTap = useRef(0);
 
@@ -172,27 +157,6 @@ function WishPage({
       onTogglePriority();
     } else {
       lastTap.current = now;
-    }
-  }
-
-  function startEdit() {
-    setTitle(wish.title);
-    setPrice(wish.price != null ? String(wish.price).replace('.', ',') : '');
-    setNote(wish.description ?? '');
-    setError(null);
-    setEditing(true);
-  }
-
-  async function save() {
-    if (!title.trim()) return setError('Le titre est requis.');
-    setSaving(true);
-    try {
-      await onSave({ title: title.trim(), price: parsePriceInput(price), description: note.trim() || null });
-      setEditing(false);
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setSaving(false);
     }
   }
 
@@ -237,18 +201,6 @@ function WishPage({
           )}
         </Pressable>
 
-        {editing ? (
-          <View style={{ gap: Space.lg }}>
-            <Field label="Titre" value={title} onChangeText={setTitle} multiline style={{ minHeight: 0 }} />
-            <Field label="Prix" value={price} onChangeText={setPrice} keyboardType="decimal-pad" placeholder="0,00" right={<Txt color="text3">€</Txt>} />
-            <Field label="Note" value={note} onChangeText={setNote} placeholder="Taille, couleur, détails…" multiline />
-            <ErrorText message={error} />
-            <View style={{ flexDirection: 'row', gap: Space.sm }}>
-              <Button title="Annuler" variant="outline" onPress={() => setEditing(false)} style={{ flex: 1 }} />
-              <Button title="Enregistrer" onPress={save} loading={saving} style={{ flex: 1 }} />
-            </View>
-          </View>
-        ) : (
           <View style={{ gap: Space.lg }}>
             <View style={{ gap: Space.sm }}>
               <Txt variant="footnote" color="text3">
@@ -275,13 +227,12 @@ function WishPage({
                   onPress={onTogglePriority}
                 />
                 <Divider style={{ marginLeft: 50 }} />
-                <Row icon={Icons.pencil} label="Modifier" onPress={startEdit} />
+                <Row icon={Icons.pencil} label="Modifier" onPress={onEdit} />
                 <Divider style={{ marginLeft: 50 }} />
                 <Row icon={Icons.trash} iconColor={Colors.danger} label="Supprimer" danger onPress={onDelete} />
               </View>
             )}
           </View>
-        )}
     </KeyboardAwareScrollView>
   );
 }
