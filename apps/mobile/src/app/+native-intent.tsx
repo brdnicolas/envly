@@ -5,24 +5,29 @@
 //  - https://www.envly.fr/w/<slug> (public list) → /collection/<slug> (the API accepts a slug)
 //  - https://www.envly.fr/u/<slug> (profile)     → /user/<slug>
 //  - /s/<code> and /collection/<id> exist in the app as-is.
-// The router needs a path ("/auth?…"): a full "envly://…" or "https://…" URL matches no screen.
+// Anything else is returned untouched: the dev client launches the app with envly://?__expo_url=…
+// (or envly://expo-development-client/…), which must not be turned into a screen path.
 const OUR_HOSTS = new Set(['www.envly.fr', 'envly.fr']);
 
 export function redirectSystemPath({ path }: { path: string; initial: boolean }) {
   if (path.includes('dataUrl=')) return '/';
+
   let url: URL;
   try {
     url = new URL(path, 'https://www.envly.fr');
   } catch {
     return path;
   }
-  // Leave other schemes alone (dev client, Expo Go…), only rewrite our own links and plain paths.
-  const ours = url.protocol === 'envly:' || (url.protocol === 'https:' && OUR_HOSTS.has(url.hostname));
-  if (!ours) return path;
 
-  // envly://auth?… parses "auth" as a host, envly:///auth?… as a path: accept both.
-  const pathname = url.protocol === 'envly:' && url.hostname ? `/${url.hostname}${url.pathname === '/' ? '' : url.pathname}` : url.pathname;
-  const m = pathname.match(/^\/(w|u)\/([^/?#]+)/);
+  // Sign-in redirect: envly://auth?… parses "auth" as a host, envly:///auth?… as a path.
+  if (url.protocol === 'envly:') {
+    const isAuth = url.hostname === 'auth' || url.pathname === '/auth' || url.pathname === 'auth';
+    return isAuth ? `/auth${url.search}` : path;
+  }
+
+  // Universal / App Links (https://www.envly.fr/…) and plain in-app paths.
+  const isWebLink = url.protocol === 'https:' && OUR_HOSTS.has(url.hostname) && /^https?:/i.test(path);
+  const m = url.pathname.match(/^\/(w|u)\/([^/?#]+)/);
   if (m) return m[1] === 'w' ? `/collection/${m[2]}` : `/user/${m[2]}`;
-  return `${pathname}${url.search}`;
+  return isWebLink ? `${url.pathname}${url.search}` : path;
 }
