@@ -7,6 +7,8 @@ import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboa
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useModalTop } from '@/hooks/use-modal-top';
+
 import { Icon, Icons } from '@/components/icon';
 import { CollectionPicker } from '@/components/collection-picker';
 import { usePageReader } from '@/components/page-reader';
@@ -21,6 +23,7 @@ import type { CollectionSummary, ScrapeResult } from '@/lib/types';
 
 export default function AddWishScreen() {
   const insets = useSafeAreaInsets();
+  const modalTop = useModalTop();
   const toast = useToast();
   const params = useLocalSearchParams<{ url?: string; collectionId?: string; title?: string; price?: string; images?: string }>();
   const shared = parseShared(params);
@@ -169,7 +172,7 @@ export default function AddWishScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: Colors.bg }}>
       {reader.element}
-      <View style={styles.header}>
+      <View style={[styles.header, { marginTop: modalTop }]}>
         <Pressable onPress={() => router.back()} hitSlop={10} style={{ width: 70 }}>
           <Txt variant="bodyMedium" color="text2">
             Annuler

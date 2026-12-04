@@ -6,6 +6,8 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useModalTop } from '@/hooks/use-modal-top';
+
 import { Icon, Icons } from '@/components/icon';
 import { Button, Divider, IconButton, Skeleton, Txt } from '@/components/primitives';
 import { useToast } from '@/components/toast';
@@ -23,6 +25,7 @@ import type { CollectionDetail, Wish } from '@/lib/types';
  */
 export default function WishViewer() {
   const insets = useSafeAreaInsets();
+  const modalTop = useModalTop();
   const { width } = useWindowDimensions();
   const toast = useToast();
   const { id, collectionId } = useLocalSearchParams<{ id: string; collectionId: string }>();
@@ -79,8 +82,9 @@ export default function WishViewer() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.bg }}>
-      <View style={styles.grabber} />
+    <View style={{ flex: 1, backgroundColor: Colors.bg, paddingTop: modalTop }}>
+      {/* Sheet grabber: iOS only (Android modals are full screen, not sheets). */}
+      {!modalTop && <View style={styles.grabber} />}
       <View style={styles.topBar}>
         <IconButton icon={Icons.close} label="Fermer" onPress={() => router.back()} />
         <Txt variant="footnote" color="text2" accessibilityLabel={`Souhait ${index + 1} sur ${wishes.length}`}>
