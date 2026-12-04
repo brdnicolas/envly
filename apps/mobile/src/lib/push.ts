@@ -20,7 +20,7 @@ Notifications.setNotificationHandler({
 
 let currentToken: string | null = null;
 
-/** Tells the server why this device couldn't register (shown by /api/push/test): push failures are silent otherwise. */
+/** Tells the server why this device couldn't register (logged on the server, Vercel logs "[push]"): push failures are silent otherwise. */
 function report(step: string, detail?: string) {
   void api('/api/push/report', { method: 'POST', body: { step, detail: detail?.slice(0, 500), platform: Platform.OS } }).catch(() => {});
 }
