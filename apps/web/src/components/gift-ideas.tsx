@@ -50,9 +50,10 @@ export function GiftIdeas({ budget, items, h1, intro }: { budget: BudgetKey | nu
         {items.length === 0 ? (
           <p className="text-muted-foreground">De nouvelles idées arrivent chaque jour, revenez bientôt.</p>
         ) : (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          // Masonry (CSS columns): each card keeps its own height instead of stretching to the tallest of its row.
+          <ul className="columns-2 gap-4 sm:columns-3 lg:columns-4">
             {items.map((it) => (
-              <li key={it.id} className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+              <li key={it.id} className="mb-4 break-inside-avoid overflow-hidden rounded-2xl border border-border/60 bg-card">
                 <a href={it.url ? `/api/go?url=${encodeURIComponent(it.url)}` : undefined} target="_blank" rel="noopener sponsored" className="block">
                   {it.imageUrl && (
                     <WishImage src={thumb(it.imageUrl, 480)} width={it.imageWidth} height={it.imageHeight} alt={it.title} />
