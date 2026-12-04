@@ -1,9 +1,8 @@
 "use client";
 
-import { ArrowUpRight, Gift } from "lucide-react";
+import { ArrowUpRight, Check, Gift, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { WishImage } from "@/components/wish-image";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { WishOptionsList } from "@/components/wish-options";
 import { getReservationToken } from "@/components/reserve-dialog";
 import { thumb } from "@/lib/image";
@@ -16,9 +15,8 @@ type Wish = {
   url: string | null;
   imageUrl: string | null;
   imageOriginalUrl?: string | null;
-  imageWidth?: number | null;
-  imageHeight?: number | null;
   price: number | null;
+  isPriority?: boolean;
   reservation?: { reservedBy: string } | null;
   receivedAt?: string | null;
 };
@@ -32,77 +30,129 @@ function domainOf(url: string | null) {
   }
 }
 
+const first = (name: string | null | undefined) => name?.trim().split(/\s+/)[0] || null;
+
 /**
- * Everything about a friend's wish in one place: photo, price, details (size, colour…), note,
- * the product link, and "Réserver" when it's still free.
+ * Everything about a friend's wish in one place: the product on a clean white stage (left on desktop, top on
+ * phones), then shop, title, price, details (size, colour…), the owner's note and the actions.
  */
 export function WishDetailDialog({
   wish,
+  ownerName,
   onOpenChange,
   onReserve,
 }: {
   wish: Wish | null;
+  ownerName?: string | null;
   onOpenChange: (open: boolean) => void;
   onReserve?: (wish: Wish) => void;
 }) {
   const mine = !!wish && !!getReservationToken(wish.id);
   const taken = !!wish && (!!wish.reservation || !!wish.receivedAt);
   const domain = domainOf(wish?.url ?? null);
+  const owner = first(ownerName);
 
   return (
     <Dialog open={!!wish} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+      <DialogContent
+        showCloseButton={false}
+        className="gap-0 overflow-hidden rounded-3xl border-border/60 p-0 sm:max-w-3xl max-h-[92vh] overflow-y-auto md:overflow-hidden"
+      >
         {wish && (
-          <div className="space-y-4">
-            {wish.imageUrl && (
-              <div className="overflow-hidden rounded-2xl bg-white">
-                <WishImage
+          <div className="grid md:grid-cols-[1.05fr_1fr]">
+            {/* Product stage */}
+            <div className="relative flex items-center justify-center bg-white p-8 min-h-[260px] md:min-h-[480px]">
+              {wish.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
                   src={thumb(wish.imageUrl, 900)}
-                  fallbackSrc={wish.imageOriginalUrl}
-                  width={wish.imageWidth}
-                  height={wish.imageHeight}
+                  onError={(e) => {
+                    if (wish.imageOriginalUrl && e.currentTarget.src !== wish.imageOriginalUrl) e.currentTarget.src = wish.imageOriginalUrl;
+                  }}
                   alt={wish.title}
+                  className="max-h-[300px] md:max-h-[400px] w-full object-contain"
                 />
-              </div>
-            )}
-            <div className="space-y-1">
-              {domain && <p className="text-xs text-muted-foreground">{domain}</p>}
-              <DialogTitle className="text-lg leading-snug">{wish.title}</DialogTitle>
-              {wish.price != null && <p className="text-base font-semibold tabular-nums">{wish.price.toFixed(2)} €</p>}
+              ) : (
+                <Gift className="h-12 w-12 text-neutral-300" />
+              )}
+              {wish.isPriority && (
+                <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-semibold text-black">
+                  <Star className="h-3 w-3 fill-current" /> Coup de cœur
+                </span>
+              )}
             </div>
-            {/* Above the note: the giver must not miss the size / colour. */}
-            <WishOptionsList options={wish.options} />
-            {wish.description ? (
-              <DialogDescription className="whitespace-pre-line text-sm">{wish.description}</DialogDescription>
-            ) : (
-              <DialogDescription className="sr-only">Détails du souhait</DialogDescription>
-            )}
 
-            <div className="space-y-2">
-              {onReserve && !taken && (
-                <Button className="w-full rounded-xl" onClick={() => onReserve(wish)}>
-                  <Gift className="h-4 w-4" /> Réserver ce cadeau
-                </Button>
+            {/* Info */}
+            <div className="relative flex flex-col gap-6 p-6 md:p-8 md:max-h-[92vh] md:overflow-y-auto">
+              <DialogClose
+                className="absolute right-4 top-4 hidden h-9 w-9 items-center justify-center rounded-full bg-muted/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:flex"
+                aria-label="Fermer"
+              >
+                <X className="h-4 w-4" />
+              </DialogClose>
+
+              <div className="space-y-2 md:pr-10">
+                {domain && <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{domain}</p>}
+                <DialogTitle className="text-xl font-semibold leading-snug tracking-tight md:text-2xl">{wish.title}</DialogTitle>
+                {wish.price != null && <p className="text-2xl font-semibold tabular-nums">{wish.price.toFixed(2).replace(".", ",")} €</p>}
+              </div>
+
+              {/* Above the note: the giver must not miss the size / colour. */}
+              <WishOptionsList options={wish.options} />
+
+              {wish.description ? (
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                    {owner ? `Le mot de ${owner}` : "Note"}
+                  </p>
+                  <DialogDescription className="whitespace-pre-line text-sm leading-relaxed text-foreground/85">
+                    {wish.description}
+                  </DialogDescription>
+                </div>
+              ) : (
+                <DialogDescription className="sr-only">Détails du souhait</DialogDescription>
               )}
-              {onReserve && taken && (
-                <p className="rounded-xl border border-border/60 bg-muted/40 px-3 py-2.5 text-sm text-muted-foreground">
-                  {mine
-                    ? "Vous offrez ce cadeau"
-                    : wish.receivedAt
-                      ? "Déjà offert"
-                      : wish.reservation?.reservedBy
-                        ? `Déjà réservé par ${wish.reservation.reservedBy}`
-                        : "Déjà réservé"}
-                </p>
-              )}
-              {wish.url && (
-                <Button asChild variant={onReserve && !taken ? "outline" : "default"} className="w-full rounded-xl">
-                  <a href={`/api/go?url=${encodeURIComponent(wish.url)}`} target="_blank" rel="noopener noreferrer">
-                    Voir le produit <ArrowUpRight className="h-4 w-4" />
+
+              <div className="mt-auto space-y-2.5 pt-2">
+                {onReserve && !taken && (
+                  <Button size="lg" className="h-12 w-full rounded-2xl text-[15px]" onClick={() => onReserve(wish)}>
+                    <Gift className="h-4 w-4" /> Réserver ce cadeau
+                  </Button>
+                )}
+                {onReserve && taken && (
+                  <div className="flex items-center gap-2.5 rounded-2xl bg-muted/50 px-4 py-3.5 text-sm">
+                    {mine ? <Check className="h-4 w-4 text-emerald-500" /> : <Gift className="h-4 w-4 text-muted-foreground" />}
+                    <span className={mine ? "font-medium" : "text-muted-foreground"}>
+                      {mine
+                        ? "Vous offrez ce cadeau"
+                        : wish.receivedAt
+                          ? "Déjà offert"
+                          : wish.reservation?.reservedBy
+                            ? `Déjà réservé par ${wish.reservation.reservedBy}`
+                            : "Déjà réservé"}
+                    </span>
+                  </div>
+                )}
+                {wish.url && (
+                  <a
+                    href={`/api/go?url=${encodeURIComponent(wish.url)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-11 w-full items-center justify-center gap-1.5 rounded-2xl text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+                  >
+                    Voir sur {domain ?? "le site"} <ArrowUpRight className="h-4 w-4" />
                   </a>
-                </Button>
-              )}
+                )}
+              </div>
             </div>
+
+            {/* Phones: close button over the white stage. */}
+            <DialogClose
+              className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur md:hidden"
+              aria-label="Fermer"
+            >
+              <X className="h-4 w-4" />
+            </DialogClose>
           </div>
         )}
       </DialogContent>

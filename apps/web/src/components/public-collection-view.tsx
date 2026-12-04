@@ -163,6 +163,7 @@ export function PublicCollectionView({
 
         <WishDetailDialog
           wish={detailWish}
+          ownerName={collection.ownerName}
           onOpenChange={(open) => !open && setDetailWish(null)}
           onReserve={(w) => {
             setDetailWish(null);
