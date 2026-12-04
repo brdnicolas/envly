@@ -18,6 +18,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useModalTop } from '@/hooks/use-modal-top';
+
 import { Icon, Icons } from '@/components/icon';
 import { Avatar, Button, ErrorText, IconButton, Txt } from '@/components/primitives';
 import { SantaEyebrow } from '@/components/santa';
@@ -37,6 +39,7 @@ const BUDGETS = [10, 20, 30, 50, 100];
 /** Step-by-step creation: name → budget → friends → date. */
 export default function NewSantaFlow() {
   const insets = useSafeAreaInsets();
+  const modalTop = useModalTop();
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const dragX = useSharedValue(0);
@@ -120,7 +123,7 @@ export default function NewSantaFlow() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: Colors.bg }} behavior="padding">
-      <View style={[styles.top, { paddingTop: insets.top + Space.xs }]}>
+      <View style={[styles.top, { paddingTop: (Platform.OS === 'android' ? modalTop : insets.top) + Space.xs }]}>
         <IconButton icon={step === 0 ? Icons.close : Icons.chevronLeft} label={step === 0 ? 'Fermer' : 'Retour'} onPress={back} />
         <View style={styles.progress}>
           {Array.from({ length: STEPS }, (_, i) => (
