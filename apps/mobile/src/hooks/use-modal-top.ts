@@ -1,12 +1,24 @@
 import { Platform, StatusBar } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /**
- * Top padding for screens presented as `modal` / `fullScreenModal`: on iOS a modal is a page sheet that starts
- * below the status bar; on Android it is truly full screen (edge-to-edge), so the header must clear the status bar.
- * Inside an Android modal the safe-area context reports a top inset of 0, so read the status bar height directly.
+ * Safe-area insets for screens presented as `modal` / `fullScreenModal`.
+ * On Android these are truly full screen (edge-to-edge) and, inside them, the safe-area context can report
+ * 0 at the top and bottom: fall back to the status bar height and the window insets measured at launch,
+ * so headers clear the status bar and footers clear the navigation / gesture bar.
  */
-export function useModalTop() {
+export function useModalInsets() {
   const insets = useSafeAreaInsets();
-  return Platform.OS === 'android' ? Math.max(insets.top, StatusBar.currentHeight ?? 0) : 0;
+  if (Platform.OS !== 'android') return { top: insets.top, bottom: insets.bottom };
+  const initial = initialWindowMetrics?.insets;
+  return {
+    top: Math.max(insets.top, StatusBar.currentHeight ?? 0, initial?.top ?? 0),
+    bottom: Math.max(insets.bottom, initial?.bottom ?? 0),
+  };
+}
+
+/** Header offset of a `modal` screen: none on iOS (a page sheet already starts below the status bar). */
+export function useModalTop() {
+  const { top } = useModalInsets();
+  return Platform.OS === 'android' ? top : 0;
 }

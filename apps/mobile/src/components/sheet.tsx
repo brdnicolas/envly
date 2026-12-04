@@ -10,9 +10,9 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors, Space } from '@/constants/theme';
+import { useModalInsets } from '@/hooks/use-modal-top';
 
 const SheetContext = createContext<{ close: (after?: () => void) => void }>({ close: () => router.back() });
 
@@ -28,7 +28,8 @@ const CLOSE = { duration: 220, easing: Easing.in(Easing.cubic) };
  * The panel paints down to the very bottom; the home-indicator area is inner padding.
  */
 export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; maxHeight?: DimensionValue }) {
-  const insets = useSafeAreaInsets();
+  // Sheets are (transparent) modals: on Android the safe-area context can report 0 there.
+  const insets = useModalInsets();
   const { height: screen } = useWindowDimensions();
   const offset = useSharedValue(screen); // translateY of the panel
   const backdrop = useSharedValue(0);

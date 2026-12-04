@@ -5,9 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useModalTop } from '@/hooks/use-modal-top';
+import { useModalInsets, useModalTop } from '@/hooks/use-modal-top';
 
 import { Icon, Icons } from '@/components/icon';
 import { CollectionPicker } from '@/components/collection-picker';
@@ -26,8 +25,8 @@ import type { CollectionSummary, ScrapeResult } from '@/lib/types';
 import { cleanOptions, type WishOption } from '@/lib/wish-options';
 
 export default function AddWishScreen() {
-  const insets = useSafeAreaInsets();
   const modalTop = useModalTop();
+  const { bottom: modalBottom } = useModalInsets();
   const toast = useToast();
   const params = useLocalSearchParams<{ url?: string; collectionId?: string; title?: string; price?: string; images?: string; via?: string }>();
   const shared = parseShared(params);
@@ -334,8 +333,8 @@ export default function AddWishScreen() {
 
         {showForm && !scraping && (
           // Rides on top of the keyboard; the home-indicator padding is dropped while it's open.
-          <KeyboardStickyView offset={{ closed: 0, opened: insets.bottom }}>
-            <View style={[styles.footer, { paddingBottom: insets.bottom + Space.sm }]}>
+          <KeyboardStickyView offset={{ closed: 0, opened: modalBottom }}>
+            <View style={[styles.footer, { paddingBottom: modalBottom + Space.sm }]}>
               <Button title="Ajouter le souhait" onPress={save} loading={saving} />
             </View>
           </KeyboardStickyView>

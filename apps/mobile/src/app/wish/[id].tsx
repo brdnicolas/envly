@@ -4,9 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, FlatList, Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useModalTop } from '@/hooks/use-modal-top';
+import { useModalInsets, useModalTop } from '@/hooks/use-modal-top';
 
 import { Icon, Icons } from '@/components/icon';
 import { Button, Divider, IconButton, Skeleton, Txt } from '@/components/primitives';
@@ -25,8 +24,8 @@ import type { CollectionDetail, Wish } from '@/lib/types';
  * swipe down to close · swipe left/right for the previous/next wish · double-tap the photo to favourite.
  */
 export default function WishViewer() {
-  const insets = useSafeAreaInsets();
   const modalTop = useModalTop();
+  const { bottom: modalBottom } = useModalInsets();
   const { width } = useWindowDimensions();
   const toast = useToast();
   const { id, collectionId } = useLocalSearchParams<{ id: string; collectionId: string }>();
@@ -116,7 +115,7 @@ export default function WishViewer() {
             <WishPage
               wish={item}
               collectionName={collection.name}
-              bottomInset={insets.bottom}
+              bottomInset={modalBottom}
               readOnly={collection.role === 'viewer'}
               onTogglePriority={() => void togglePriority(item)}
               onEdit={() => router.push({ pathname: '/wish-edit', params: { id: item.id, collectionId } })}
