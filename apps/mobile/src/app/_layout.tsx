@@ -105,7 +105,7 @@ function App() {
             <Stack.Screen name="share-tip" options={SHEET} />
             <Stack.Screen name="collection-members" options={SHEET} />
             <Stack.Screen name="santa/exclusion" options={SHEET} />
-            <Stack.Screen name="wish/[id]" options={{ headerShown: false, presentation: 'modal' }} />
+            <Stack.Screen name="wish/[id]" options={SHEET} />
             <Stack.Screen name="add" options={{ presentation: 'modal', headerShown: false }} />
             <Stack.Screen
               name="new-collection"

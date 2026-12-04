@@ -1,46 +1,43 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, AppState, FlatList, Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { Alert, AppState, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-
-import { useModalInsets, useModalTop } from '@/hooks/use-modal-top';
 
 import { Icon, Icons } from '@/components/icon';
 import { Button, Divider, IconButton, Skeleton, Txt } from '@/components/primitives';
+import { Sheet, useSheet } from '@/components/sheet';
 import { useToast } from '@/components/toast';
 import { WishOptionsList } from '@/components/wish-options';
-import { Colors, Radius, Space, Type } from '@/constants/theme';
+import { Colors, Fonts, Radius, Space, Type } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
 import { confirm, deleteWish, openProduct, updateWish } from '@/lib/actions';
 import { errorMessage, formatPrice } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { domainOf } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
-import { useAuth } from '@/lib/auth';
 import { openOptions } from '@/lib/options';
 import { cancelReservation, reserveWish, useMyReservations } from '@/lib/reservations';
 import type { CollectionDetail, Wish } from '@/lib/types';
 
+type ReservationState = 'free' | 'mine' | 'taken' | 'received';
+
 /**
- * Wish viewer, presented as a sheet:
- * swipe down to close · swipe left/right for the previous/next wish · double-tap the photo to favourite.
+ * Wish detail as a bottom sheet: photo, price, details, note. Swipe down to close.
+ * Friends get the two decision buttons (Voir le produit · Réserver) pinned at the bottom while the rest scrolls;
+ * the owner gets favourite / edit / delete. Double-tap the photo to favourite (owner).
  */
-export default function WishViewer() {
-  const modalTop = useModalTop();
-  const { bottom: modalBottom } = useModalInsets();
-  const { width } = useWindowDimensions();
+function WishDetail() {
+  const { close } = useSheet();
   const toast = useToast();
   const { user } = useAuth();
   const myReservations = useMyReservations();
+  const { height } = useWindowDimensions();
   const { id, collectionId } = useLocalSearchParams<{ id: string; collectionId: string }>();
   const { data, mutate } = useApi<CollectionDetail>(`/api/collections/${collectionId}`);
-  const wishes = data?.wishes ?? [];
-  const startIndex = Math.max(
-    0,
-    wishes.findIndex((w) => w.id === id),
-  );
-  const [picked, setIndex] = useState<number | null>(null);
+  const [burst, setBurst] = useState(0);
+  const [ratio, setRatio] = useState(1);
+  const lastTap = useRef(0);
 
   // A friend left for the shop from here: once back in the app, ask whether they bought it.
   const visiting = useRef<string | null>(null);
@@ -75,201 +72,126 @@ export default function WishViewer() {
     });
     return () => sub.remove();
   }, [toast]);
-  const index = Math.min(picked ?? startIndex, Math.max(wishes.length - 1, 0));
-  const current = wishes[index];
 
-  if (!data || !current) {
+  const wish = data?.wishes.find((w) => w.id === id);
+  if (!data || !wish) {
     return (
-      <View style={{ flex: 1, backgroundColor: Colors.bg, paddingTop: 64, paddingHorizontal: Space.lg, gap: Space.lg }}>
-        <Skeleton style={{ aspectRatio: 1, borderRadius: Radius.xl }} />
+      <View style={{ paddingHorizontal: Space.lg, paddingTop: Space.sm, gap: Space.lg, height: 420 }}>
+        <Skeleton style={{ height: 240, borderRadius: Radius.xl }} />
         <Skeleton style={{ height: 24, width: '80%' }} />
         <Skeleton style={{ height: 24, width: '30%' }} />
       </View>
     );
   }
   const collection: CollectionDetail = data;
+  const w: Wish = wish;
+  const isFriend = collection.role === 'viewer';
+  const reservation: ReservationState | null = !isFriend
+    ? null
+    : myReservations[w.id]
+      ? 'mine'
+      : w.receivedAt
+        ? 'received'
+        : w.reservation
+          ? 'taken'
+          : 'free';
+  const reservedBy = w.reservation?.reservedBy?.trim();
+  const domain = domainOf(w.url);
+  const priceLabel = formatPrice(w.price);
 
-  function patchLocal(wishId: string, patch: Partial<Wish>) {
-    mutate({ ...collection, wishes: collection.wishes.map((w) => (w.id === wishId ? { ...w, ...patch } : w)) });
+  function patchLocal(patch: Partial<Wish>) {
+    mutate({ ...collection, wishes: collection.wishes.map((x) => (x.id === w.id ? { ...x, ...patch } : x)) });
   }
 
-  async function togglePriority(w: Wish) {
+  async function togglePriority() {
     const next = !w.isPriority;
     haptic.select();
-    patchLocal(w.id, { isPriority: next });
+    patchLocal({ isPriority: next });
     try {
       await updateWish(w.id, { isPriority: next });
     } catch (e) {
-      patchLocal(w.id, { isPriority: !next });
+      patchLocal({ isPriority: !next });
       Alert.alert('Erreur', errorMessage(e));
     }
   }
 
-  // Friends (read-only): reserve straight from the detail, like from the card.
-  async function reserve(w: Wish) {
+  function onImagePress() {
+    if (isFriend) return;
+    const now = Date.now();
+    if (now - lastTap.current < 280) {
+      lastTap.current = 0;
+      if (!w.isPriority) setBurst((b) => b + 1);
+      void togglePriority();
+    } else {
+      lastTap.current = now;
+    }
+  }
+
+  async function reserve() {
     const owner = collection.user.name ?? 'Le propriétaire';
     const ok = await confirm('Réserver ce cadeau ?', `Les autres verront que c'est vous qui l'offrez. ${owner} ne le saura pas.`, 'Réserver', false);
     if (!ok) return;
     try {
       await reserveWish(w.id, user?.name ?? 'Un ami');
-      patchLocal(w.id, { reservation: { reservedBy: user?.name ?? '' } });
+      patchLocal({ reservation: { reservedBy: user?.name ?? '' } });
       toast('Cadeau réservé');
     } catch (e) {
       Alert.alert('Erreur', errorMessage(e));
     }
   }
 
-  async function unreserve(w: Wish) {
+  async function unreserve() {
     const ok = await confirm('Annuler votre réservation ?', `« ${w.title} » redeviendra disponible pour les autres.`, 'Annuler la réservation', true, 'Garder');
     if (!ok) return;
     try {
       await cancelReservation(w.id);
-      patchLocal(w.id, { reservation: null });
+      patchLocal({ reservation: null });
       toast('Réservation annulée');
     } catch (e) {
       Alert.alert('Erreur', errorMessage(e));
     }
   }
 
-  async function remove(w: Wish) {
+  async function remove() {
     const ok = await confirm('Supprimer ce souhait ?', w.title, 'Supprimer');
     if (!ok) return;
     try {
       await deleteWish(w.id);
-      const rest = collection.wishes.filter((x) => x.id !== w.id);
-      mutate({ ...collection, wishes: rest });
+      mutate({ ...collection, wishes: collection.wishes.filter((x) => x.id !== w.id) });
       toast('Souhait supprimé');
-      if (!rest.length) router.back();
-      else setIndex(Math.min(index, rest.length - 1));
+      close();
     } catch (e) {
       Alert.alert('Erreur', errorMessage(e));
     }
   }
 
-  return (
-    <View style={{ flex: 1, backgroundColor: Colors.bg, paddingTop: modalTop }}>
-      {/* Sheet grabber: iOS only (Android modals are full screen, not sheets). */}
-      {!modalTop && <View style={styles.grabber} />}
-      <View style={styles.topBar}>
-        <IconButton icon={Icons.close} label="Fermer" onPress={() => router.back()} />
-        <Txt variant="footnote" color="text2" accessibilityLabel={`Souhait ${index + 1} sur ${wishes.length}`}>
-          {index + 1} / {wishes.length}
-        </Txt>
-        <IconButton
-          icon={Icons.share}
-          label="Partager"
-          onPress={() => void Share.share({ message: current.url ? `${current.title} ${current.url}` : current.title })}
-        />
-      </View>
-
-      <FlatList
-        data={wishes}
-        keyExtractor={(w) => w.id}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        initialScrollIndex={startIndex}
-        getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
-        onMomentumScrollEnd={(e) => {
-          const i = Math.round(e.nativeEvent.contentOffset.x / width);
-          if (i !== index) haptic.select();
-          setIndex(i);
-        }}
-        renderItem={({ item }) => (
-          <View style={{ width }}>
-            <WishPage
-              wish={item}
-              collectionName={collection.name}
-              bottomInset={modalBottom}
-              readOnly={collection.role === 'viewer'}
-              reservation={
-                collection.role === 'viewer'
-                  ? {
-                      state: myReservations[item.id] ? 'mine' : item.receivedAt ? 'received' : item.reservation ? 'taken' : 'free',
-                      reservedBy: item.reservation?.reservedBy?.trim() || null,
-                      onReserve: () => void reserve(item),
-                      onCancel: () => void unreserve(item),
-                    }
-                  : undefined
-              }
-              onOpenProduct={() => {
-                if (collection.role === 'viewer' && !item.reservation && !item.receivedAt && !myReservations[item.id]) visiting.current = item.id;
-                openProduct(item.url!);
-              }}
-              onTogglePriority={() => void togglePriority(item)}
-              onEdit={() => router.push({ pathname: '/wish-edit', params: { id: item.id, collectionId } })}
-              onDelete={() => void remove(item)}
-            />
-          </View>
-        )}
-      />
-    </View>
-  );
-}
-
-function WishPage({
-  wish,
-  collectionName,
-  bottomInset,
-  readOnly,
-  reservation,
-  onOpenProduct,
-  onTogglePriority,
-  onEdit,
-  onDelete,
-}: {
-  wish: Wish;
-  collectionName: string;
-  bottomInset: number;
-  readOnly: boolean;
-  /** Friends only: reserve / cancel from here. */
-  reservation?: { state: 'free' | 'mine' | 'taken' | 'received'; reservedBy: string | null; onReserve: () => void; onCancel: () => void };
-  onOpenProduct: () => void;
-  onTogglePriority: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
-}) {
-  const [ratio, setRatio] = useState(1);
-  const [burst, setBurst] = useState(0);
-  const lastTap = useRef(0);
-
-  const domain = domainOf(wish.url);
-  const priceLabel = formatPrice(wish.price);
-
-  function onImagePress() {
-    if (readOnly) return;
-    const now = Date.now();
-    if (now - lastTap.current < 280) {
-      lastTap.current = 0;
-      if (!wish.isPriority) setBurst((b) => b + 1);
-      onTogglePriority();
-    } else {
-      lastTap.current = now;
-    }
+  function visitProduct() {
+    if (reservation === 'free') visiting.current = w.id;
+    openProduct(w.url!);
   }
 
   return (
-    <KeyboardAwareScrollView
-        bottomOffset={24}
-        keyboardDismissMode="interactive"
-        keyboardShouldPersistTaps="handled"
+    <View style={{ flexShrink: 1 }}>
+      <ScrollView
+        style={{ flexShrink: 1 }}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: Space.lg, paddingBottom: bottomInset + Space.x3, gap: Space.xl }}>
+        keyboardShouldPersistTaps="handled">
         <Pressable
           onPress={onImagePress}
           accessibilityRole="imagebutton"
-          accessibilityLabel="Photo du produit. Toucher deux fois pour ajouter aux favoris."
+          accessibilityLabel={isFriend ? 'Photo du produit' : 'Photo du produit. Toucher deux fois pour ajouter aux favoris.'}
           style={styles.imageCard}>
-          {wish.imageUrl ? (
+          {w.imageUrl ? (
             <Image
               alt=""
-              source={wish.imageUrl}
-              style={{ width: '100%', aspectRatio: ratio }}
-              contentFit="cover"
+              source={w.imageUrl}
+              style={{ width: '100%', aspectRatio: ratio, maxHeight: height * 0.38 }}
+              contentFit="contain"
               transition={150}
               onLoad={(e) => {
-                const { width, height } = e.source;
-                if (width && height) setRatio(Math.min(Math.max(width / height, 0.75), 1.4));
+                const { width, height: h } = e.source;
+                if (width && h) setRatio(Math.min(Math.max(width / h, 0.75), 1.6));
               }}
             />
           ) : (
@@ -277,9 +199,12 @@ function WishPage({
               <Icon name={Icons.photo} size={28} color={Colors.text3} />
             </View>
           )}
-          {wish.isPriority && (
+          {w.isPriority && (
             <View style={styles.priorityTag}>
-              <Icon name={Icons.starFill} size={12} color="#FFFFFF" />
+              <Icon name={Icons.starFill} size={11} color="#111111" />
+              <Txt variant="micro" style={{ color: '#111111', fontFamily: Fonts.semibold }}>
+                Coup de cœur
+              </Txt>
             </View>
           )}
           {burst > 0 && (
@@ -289,72 +214,98 @@ function WishPage({
           )}
         </Pressable>
 
-          <View style={{ gap: Space.lg }}>
-            <View style={{ gap: Space.sm }}>
-              <Txt variant="footnote" color="text3">
-                {[domain, collectionName].filter(Boolean).join(' · ')}
+        <View style={{ gap: Space.sm }}>
+          <View style={styles.metaRow}>
+            <Txt variant="footnote" color="text3" numberOfLines={1} style={{ flex: 1 }}>
+              {[domain, collection.name].filter(Boolean).join(' · ')}
+            </Txt>
+            <IconButton
+              icon={Icons.share}
+              label="Partager"
+              onPress={() => void Share.share({ message: w.url ? `${w.title} ${w.url}` : w.title })}
+            />
+          </View>
+          <Txt variant="title2">{w.title}</Txt>
+          {priceLabel && <Txt style={[Type.priceLarge, { color: Colors.text }]}>{priceLabel}</Txt>}
+        </View>
+
+        {/* Above the note: the giver must not miss the size / colour. */}
+        <WishOptionsList options={w.options} />
+
+        {!!w.description && (
+          <View style={{ gap: Space.xs }}>
+            <Txt variant="footnote" color="text3" style={{ letterSpacing: 0.6 }}>
+              {isFriend ? `LE MOT DE ${(collection.user.name?.split(' ')[0] ?? '').toUpperCase()}`.trim() : 'NOTE'}
+            </Txt>
+            <Txt variant="body" color="text2">
+              {w.description}
+            </Txt>
+          </View>
+        )}
+
+        {!isFriend && (
+          <View style={styles.list}>
+            <Row
+              icon={w.isPriority ? Icons.starFill : Icons.star}
+              iconColor={w.isPriority ? Colors.star : Colors.text}
+              label={w.isPriority ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+              onPress={() => void togglePriority()}
+            />
+            <Divider style={{ marginLeft: 50 }} />
+            <Row icon={Icons.pencil} label="Modifier" onPress={() => router.push({ pathname: '/wish-edit', params: { id: w.id, collectionId } })} />
+            <Divider style={{ marginLeft: 50 }} />
+            <Row icon={Icons.trash} iconColor={Colors.danger} label="Supprimer" danger onPress={() => void remove()} />
+          </View>
+        )}
+      </ScrollView>
+
+      {/* Pinned actions: always in reach, whatever the length of the details / note. */}
+      {(reservation || w.url) && (
+        <View style={styles.footer}>
+          {reservation && reservation !== 'free' && (
+            <View style={styles.reservedNote}>
+              <Icon name={reservation === 'mine' ? Icons.check : Icons.gift} size={16} color={reservation === 'mine' ? Colors.success : Colors.text2} />
+              <Txt variant="callout" color={reservation === 'mine' ? 'text' : 'text2'} style={{ flex: 1 }}>
+                {reservation === 'mine'
+                  ? 'Vous offrez ce cadeau'
+                  : reservation === 'received'
+                    ? 'Déjà offert'
+                    : reservedBy
+                      ? `Déjà réservé par ${reservedBy}`
+                      : 'Déjà réservé'}
               </Txt>
-              <Txt variant="title2">{wish.title}</Txt>
-              {priceLabel && <Txt style={[Type.priceLarge, { color: Colors.text }]}>{priceLabel}</Txt>}
+              {reservation === 'mine' && (
+                <Pressable onPress={() => void unreserve()} hitSlop={8} accessibilityRole="button">
+                  <Txt variant="footnote" color="text2">
+                    Annuler
+                  </Txt>
+                </Pressable>
+              )}
             </View>
-
-            {/* Above the note: the giver must not miss the size / colour. */}
-            <WishOptionsList options={wish.options} />
-
-            {!!wish.description && (
-              <Txt variant="body" color="text2">
-                {wish.description}
-              </Txt>
-            )}
-
-            {reservation?.state === 'free' && <Button title="Réserver ce cadeau" icon={Icons.gift} onPress={reservation.onReserve} />}
-            {reservation && reservation.state !== 'free' && (
-              <View style={styles.reservedNote}>
-                <Icon name={reservation.state === 'mine' ? Icons.check : Icons.gift} size={16} color={reservation.state === 'mine' ? Colors.success : Colors.text2} />
-                <Txt variant="callout" color={reservation.state === 'mine' ? 'text' : 'text2'} style={{ flex: 1 }}>
-                  {reservation.state === 'mine'
-                    ? 'Vous offrez ce cadeau'
-                    : reservation.state === 'received'
-                      ? 'Déjà offert'
-                      : reservation.reservedBy
-                        ? `Déjà réservé par ${reservation.reservedBy}`
-                        : 'Déjà réservé'}
-                </Txt>
-                {reservation.state === 'mine' && (
-                  <Pressable onPress={reservation.onCancel} hitSlop={8} accessibilityRole="button">
-                    <Txt variant="footnote" color="text2">
-                      Annuler
-                    </Txt>
-                  </Pressable>
-                )}
-              </View>
-            )}
-
-            {wish.url && (
+          )}
+          <View style={{ flexDirection: 'row', gap: Space.sm }}>
+            {w.url && (
               <Button
                 title="Voir le produit"
                 iconRight={Icons.arrowUpRight}
-                variant={reservation?.state === 'free' ? 'outline' : 'primary'}
-                onPress={onOpenProduct}
+                variant={reservation === 'free' ? 'outline' : 'primary'}
+                onPress={visitProduct}
+                style={{ flex: 1 }}
               />
             )}
-
-            {!readOnly && (
-              <View style={styles.list}>
-                <Row
-                  icon={wish.isPriority ? Icons.starFill : Icons.star}
-                  iconColor={wish.isPriority ? Colors.star : Colors.text}
-                  label={wish.isPriority ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-                  onPress={onTogglePriority}
-                />
-                <Divider style={{ marginLeft: 50 }} />
-                <Row icon={Icons.pencil} label="Modifier" onPress={onEdit} />
-                <Divider style={{ marginLeft: 50 }} />
-                <Row icon={Icons.trash} iconColor={Colors.danger} label="Supprimer" danger onPress={onDelete} />
-              </View>
-            )}
+            {reservation === 'free' && <Button title="Réserver" icon={Icons.gift} onPress={() => void reserve()} style={{ flex: 1 }} />}
           </View>
-    </KeyboardAwareScrollView>
+        </View>
+      )}
+    </View>
+  );
+}
+
+export default function WishSheet() {
+  return (
+    <Sheet maxHeight="92%">
+      <WishDetail />
+    </Sheet>
   );
 }
 
@@ -395,33 +346,43 @@ function Row({
 }
 
 const styles = StyleSheet.create({
+  content: { paddingHorizontal: Space.lg, paddingTop: Space.xs, paddingBottom: Space.lg, gap: Space.lg },
+  imageCard: { borderRadius: Radius.xl, overflow: 'hidden', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  placeholder: { width: '100%', aspectRatio: 16 / 9, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.card },
+  priorityTag: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: Colors.star,
+  },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginBottom: -Space.xs },
+  burst: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  burstInner: { width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(10,10,10,0.55)', alignItems: 'center', justifyContent: 'center' },
+  list: { backgroundColor: Colors.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Space.lg, paddingHorizontal: Space.lg, height: 52 },
+  footer: {
+    gap: Space.sm,
+    paddingHorizontal: Space.lg,
+    paddingTop: Space.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
+    backgroundColor: Colors.bg,
+  },
   reservedNote: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.sm,
-    padding: Space.lg,
+    paddingHorizontal: Space.lg,
+    paddingVertical: 12,
     borderRadius: Radius.lg,
     backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  grabber: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: Colors.muted, marginTop: 8 },
-  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Space.sm, paddingVertical: Space.xs },
-  imageCard: { borderRadius: Radius.xl, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border },
-  placeholder: { aspectRatio: 4 / 3, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.card },
-  priorityTag: {
-    position: 'absolute',
-    top: 10,
-    left: 10,
-    width: 26,
-    height: 26,
-    borderRadius: 9,
-    backgroundColor: Colors.star,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  burst: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  burstInner: { width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(10,10,10,0.55)', alignItems: 'center', justifyContent: 'center' },
-  list: { backgroundColor: Colors.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.lg, paddingHorizontal: Space.lg, height: 52 },
 });
