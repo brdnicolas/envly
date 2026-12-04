@@ -18,7 +18,7 @@ export type CardAction = { title: string; icon: string; onPress: () => void; des
 
 /**
  * Pinterest-style card: the photo keeps its natural ratio.
- * Tap → `onPress` or, without it, `href` (the wish detail: photo, details, note, link, reserve). Long-press → native menu of `actions`.
+ * Tap → `onPress` (the shop, on my own lists) or, without it, `href` (the wish detail: photo, details, note, link, reserve). Long-press → native menu of `actions`.
  */
 export function WishCard({
   wish,

@@ -289,6 +289,8 @@ export default function CollectionScreen() {
               <WishCard
                 wish={w}
                 href={{ pathname: '/wish/[id]', params: { id: w.id, collectionId: id } }}
+                // My own lists: straight to the shop (details stay in the long-press menu). Friends: the detail.
+                onPress={!isViewer && w.url ? () => openProduct(w.url!) : undefined}
                 actions={cardActions(w)}
                 reserved={isViewer && (!!w.reservation || !!w.receivedAt) && !myReservations[w.id]}
                 received={!!w.receivedAt}
