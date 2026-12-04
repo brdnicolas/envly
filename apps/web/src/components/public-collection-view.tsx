@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -69,6 +69,26 @@ export function PublicCollectionView({
   const [wishes, setWishes] = useState(initialWishes);
   const [reserveWish, setReserveWish] = useState<Wish | null>(null);
   const [detailWish, setDetailWish] = useState<Wish | null>(null);
+  // Gone to the shop from a wish's detail: once back on this tab, ask whether they bought it.
+  const visiting = useRef<string | null>(null);
+  const [nudge, setNudge] = useState(false);
+  const wishesRef = useRef(initialWishes);
+
+  useEffect(() => {
+    wishesRef.current = wishes;
+  }, [wishes]);
+  useEffect(() => {
+    const onBack = () => {
+      if (document.visibilityState !== "visible" || !visiting.current) return;
+      const w = wishesRef.current.find((x) => x.id === visiting.current);
+      visiting.current = null;
+      if (!w || w.reservation || w.receivedAt) return;
+      setDetailWish(w);
+      setNudge(true);
+    };
+    document.addEventListener("visibilitychange", onBack);
+    return () => document.removeEventListener("visibilitychange", onBack);
+  }, []);
 
   const handleReserved = (wishId: string, reservedBy: string) => {
     setWishes((prev) =>
@@ -164,9 +184,16 @@ export function PublicCollectionView({
         <WishDetailDialog
           wish={detailWish}
           ownerName={collection.ownerName}
-          onOpenChange={(open) => !open && setDetailWish(null)}
+          nudge={nudge}
+          onVisitProduct={(w) => (visiting.current = w.id)}
+          onOpenChange={(open) => {
+            if (open) return;
+            setDetailWish(null);
+            setNudge(false);
+          }}
           onReserve={(w) => {
             setDetailWish(null);
+            setNudge(false);
             setReserveWish(w);
           }}
         />

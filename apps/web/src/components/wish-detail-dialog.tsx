@@ -41,11 +41,17 @@ export function WishDetailDialog({
   ownerName,
   onOpenChange,
   onReserve,
+  onVisitProduct,
+  nudge = false,
 }: {
   wish: Wish | null;
   ownerName?: string | null;
   onOpenChange: (open: boolean) => void;
   onReserve?: (wish: Wish) => void;
+  /** Called when the giver leaves for the shop (to ask, once back, whether they bought it). */
+  onVisitProduct?: (wish: Wish) => void;
+  /** Back from the shop: "Vous l'avez acheté ?" above the Réserver button. */
+  nudge?: boolean;
 }) {
   const mine = !!wish && !!getReservationToken(wish.id);
   const taken = !!wish && (!!wish.reservation || !!wish.receivedAt);
@@ -114,6 +120,12 @@ export function WishDetailDialog({
               )}
 
               <div className="mt-auto space-y-2.5 pt-2">
+                {nudge && onReserve && !taken && (
+                  <div className="rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3">
+                    <p className="text-sm font-semibold">Vous l’avez acheté ?</p>
+                    <p className="text-sm text-muted-foreground">Réservez-le pour que personne d’autre ne l’offre.</p>
+                  </div>
+                )}
                 {onReserve && !taken && (
                   <Button size="lg" className="h-12 w-full rounded-2xl text-[15px]" onClick={() => onReserve(wish)}>
                     <Gift className="h-4 w-4" /> Réserver ce cadeau
@@ -134,14 +146,21 @@ export function WishDetailDialog({
                   </div>
                 )}
                 {wish.url && (
-                  <a
-                    href={`/api/go?url=${encodeURIComponent(wish.url)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-11 w-full items-center justify-center gap-1.5 rounded-2xl text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+                  <Button
+                    asChild
+                    size="lg"
+                    variant={onReserve && !taken ? "outline" : "default"}
+                    className="h-12 w-full rounded-2xl text-[15px]"
                   >
-                    Voir sur {domain ?? "le site"} <ArrowUpRight className="h-4 w-4" />
-                  </a>
+                    <a
+                      href={`/api/go?url=${encodeURIComponent(wish.url)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => onVisitProduct?.(wish)}
+                    >
+                      Voir sur {domain ?? "le site"} <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                  </Button>
                 )}
               </div>
             </div>

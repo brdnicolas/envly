@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, FlatList, Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, AppState, FlatList, Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
@@ -18,6 +18,7 @@ import { errorMessage, formatPrice } from '@/lib/api';
 import { domainOf } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { useAuth } from '@/lib/auth';
+import { openOptions } from '@/lib/options';
 import { cancelReservation, reserveWish, useMyReservations } from '@/lib/reservations';
 import type { CollectionDetail, Wish } from '@/lib/types';
 
@@ -40,6 +41,40 @@ export default function WishViewer() {
     wishes.findIndex((w) => w.id === id),
   );
   const [picked, setIndex] = useState<number | null>(null);
+
+  // A friend left for the shop from here: once back in the app, ask whether they bought it.
+  const visiting = useRef<string | null>(null);
+  const latest = useRef({ data, myReservations, user, mutate });
+  useEffect(() => {
+    latest.current = { data, myReservations, user, mutate };
+  });
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' || !visiting.current) return;
+      const wishId = visiting.current;
+      visiting.current = null;
+      const { data: d, myReservations: mine, user: me, mutate: m } = latest.current;
+      const w = d?.wishes.find((x) => x.id === wishId);
+      if (!d || !w || w.reservation || w.receivedAt || mine[w.id]) return;
+      openOptions(
+        'Vous l’avez acheté ?',
+        [
+          {
+            label: 'Réserver ce cadeau',
+            onPress: () =>
+              void reserveWish(w.id, me?.name ?? 'Un ami')
+                .then(() => {
+                  m({ ...d, wishes: d.wishes.map((x) => (x.id === w.id ? { ...x, reservation: { reservedBy: me?.name ?? '' } } : x)) });
+                  toast('Cadeau réservé');
+                })
+                .catch((e) => Alert.alert('Erreur', errorMessage(e))),
+          },
+        ],
+        { message: `Réservez « ${w.title} » pour que personne d’autre ne l’offre.`, cancelLabel: 'Pas encore' }
+      );
+    });
+    return () => sub.remove();
+  }, [toast]);
   const index = Math.min(picked ?? startIndex, Math.max(wishes.length - 1, 0));
   const current = wishes[index];
 
@@ -157,6 +192,10 @@ export default function WishViewer() {
                     }
                   : undefined
               }
+              onOpenProduct={() => {
+                if (collection.role === 'viewer' && !item.reservation && !item.receivedAt && !myReservations[item.id]) visiting.current = item.id;
+                openProduct(item.url!);
+              }}
               onTogglePriority={() => void togglePriority(item)}
               onEdit={() => router.push({ pathname: '/wish-edit', params: { id: item.id, collectionId } })}
               onDelete={() => void remove(item)}
@@ -174,6 +213,7 @@ function WishPage({
   bottomInset,
   readOnly,
   reservation,
+  onOpenProduct,
   onTogglePriority,
   onEdit,
   onDelete,
@@ -184,6 +224,7 @@ function WishPage({
   readOnly: boolean;
   /** Friends only: reserve / cancel from here. */
   reservation?: { state: 'free' | 'mine' | 'taken' | 'received'; reservedBy: string | null; onReserve: () => void; onCancel: () => void };
+  onOpenProduct: () => void;
   onTogglePriority: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -294,7 +335,7 @@ function WishPage({
                 title="Voir le produit"
                 iconRight={Icons.arrowUpRight}
                 variant={reservation?.state === 'free' ? 'outline' : 'primary'}
-                onPress={() => openProduct(wish.url!)}
+                onPress={onOpenProduct}
               />
             )}
 
