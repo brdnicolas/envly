@@ -13,20 +13,21 @@ const CARD_VALUES = 2;
 const DETAIL_ROWS = 4;
 
 /**
- * Card overlay: dark pills on the photo's bottom-left ("M", "Noir", "+2"), like the owner chip of the friends feed.
- * Values only, one row, never wraps.
+ * Card overlay: dark pills on the photo's bottom-left ("Taille M", "Couleur Noir", "+2"), like the owner chip
+ * of the friends feed. The label is dimmed so the value reads first; one row, never wraps.
  */
 export function WishOptionsPills({ options }: { options: WishOption[] | null | undefined }) {
   const list = sortedOptions(options);
   if (!list.length) return null;
   const rest = list.length - CARD_VALUES;
-  const pills = [...list.slice(0, CARD_VALUES).map((o) => o.value), ...(rest > 0 ? [`+${rest}`] : [])];
+  const pills: { label?: string; value: string }[] = [...list.slice(0, CARD_VALUES), ...(rest > 0 ? [{ value: `+${rest}` }] : [])];
   return (
     <View style={styles.pills} pointerEvents="none" accessibilityLabel={list.map((o) => `${o.label} ${o.value}`).join(', ')}>
       {pills.map((p, i) => (
         <View key={i} style={[styles.pill, i === CARD_VALUES && { flexShrink: 0 }]}>
           <Txt variant="micro" numberOfLines={1} style={styles.pillLabel}>
-            {p}
+            {p.label ? <Txt variant="micro" style={styles.pillKey}>{`${p.label} `}</Txt> : null}
+            {p.value}
           </Txt>
         </View>
       ))}
@@ -135,7 +136,8 @@ export function WishOptionsEditor({ value, onChange }: { value: WishOption[]; on
 const styles = StyleSheet.create({
   pills: { position: 'absolute', left: 8, right: 8, bottom: 8, flexDirection: 'row', gap: 4, overflow: 'hidden' },
   pill: { flexShrink: 1, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(10,10,10,0.72)' },
-  pillLabel: { color: '#FFFFFF', fontFamily: Fonts.medium },
+  pillLabel: { color: '#FFFFFF', fontFamily: Fonts.semibold },
+  pillKey: { color: 'rgba(255,255,255,0.6)', fontFamily: Fonts.regular },
   list: { borderRadius: Radius.lg, backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.border, paddingHorizontal: Space.lg },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.md, paddingVertical: 12 },
   rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border },

@@ -12,14 +12,14 @@ const CARD_VALUES = 2;
 const DETAIL_ROWS = 4;
 
 /**
- * Card overlay: dark pills on the photo's bottom-left ("M", "Noir", "+2"), like the owner chip of the friends feed.
- * Values only, one row; hover shows every detail.
+ * Card overlay: dark pills on the photo's bottom-left ("Taille M", "Couleur Noir", "+2"), like the owner chip
+ * of the friends feed. The label is dimmed so the value reads first; one row; hover shows every detail.
  */
 export function WishOptionsPills({ options }: { options: unknown }) {
   const list = wishOptions(options);
   if (!list.length) return null;
   const rest = list.length - CARD_VALUES;
-  const pills = [...list.slice(0, CARD_VALUES).map((o) => o.value), ...(rest > 0 ? [`+${rest}`] : [])];
+  const pills: { label?: string; value: string }[] = [...list.slice(0, CARD_VALUES), ...(rest > 0 ? [{ value: `+${rest}` }] : [])];
   return (
     <div
       className="absolute left-2 right-2 bottom-2 flex gap-1 overflow-hidden"
@@ -28,9 +28,10 @@ export function WishOptionsPills({ options }: { options: unknown }) {
       {pills.map((p, i) => (
         <span
           key={i}
-          className={`truncate rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-medium leading-none text-white backdrop-blur-sm ${i === CARD_VALUES ? "shrink-0" : "min-w-0"}`}
+          className={`truncate rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold leading-none text-white backdrop-blur-sm ${i === CARD_VALUES ? "shrink-0" : "min-w-0"}`}
         >
-          {p}
+          {p.label && <span className="font-normal text-white/60">{p.label} </span>}
+          {p.value}
         </span>
       ))}
     </div>
