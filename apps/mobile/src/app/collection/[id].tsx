@@ -294,15 +294,7 @@ export default function CollectionScreen() {
                 actions={cardActions(w)}
                 reserved={isViewer && (!!w.reservation || !!w.receivedAt) && !myReservations[w.id]}
                 received={!!w.receivedAt}
-                reservation={
-                  isViewer
-                    ? {
-                        state: myReservations[w.id] ? 'mine' : w.reservation || w.receivedAt ? 'taken' : 'free',
-                        onReserve: () => void reserve(w),
-                        onCancel: () => void unreserve(w),
-                      }
-                    : undefined
-                }
+                reservation={isViewer ? { state: myReservations[w.id] ? 'mine' : w.reservation || w.receivedAt ? 'taken' : 'free' } : undefined}
               />
             )}
           />

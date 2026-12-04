@@ -4,7 +4,7 @@ import { ArrowUpRight, Check, Gift, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { WishOptionsList } from "@/components/wish-options";
-import { getReservationToken } from "@/components/reserve-dialog";
+import { CancelReservationButton, getReservationToken } from "@/components/reserve-dialog";
 import { thumb } from "@/lib/image";
 
 type Wish = {
@@ -42,6 +42,7 @@ export function WishDetailDialog({
   onOpenChange,
   onReserve,
   onVisitProduct,
+  onCancelReservation,
   nudge = false,
 }: {
   wish: Wish | null;
@@ -50,6 +51,8 @@ export function WishDetailDialog({
   onReserve?: (wish: Wish) => void;
   /** Called when the giver leaves for the shop (to ask, once back, whether they bought it). */
   onVisitProduct?: (wish: Wish) => void;
+  /** My own reservation (made from this browser) can be cancelled from here. */
+  onCancelReservation?: (wishId: string) => void;
   /** Back from the shop: "Vous l'avez acheté ?" above the Réserver button. */
   nudge?: boolean;
 }) {
@@ -134,7 +137,7 @@ export function WishDetailDialog({
                 {onReserve && taken && (
                   <div className="flex items-center gap-2.5 rounded-2xl bg-muted/50 px-4 py-3.5 text-sm">
                     {mine ? <Check className="h-4 w-4 text-emerald-500" /> : <Gift className="h-4 w-4 text-muted-foreground" />}
-                    <span className={mine ? "font-medium" : "text-muted-foreground"}>
+                    <span className={`flex-1 ${mine ? "font-medium" : "text-muted-foreground"}`}>
                       {mine
                         ? "Vous offrez ce cadeau"
                         : wish.receivedAt
@@ -143,6 +146,14 @@ export function WishDetailDialog({
                             ? `Déjà réservé par ${wish.reservation.reservedBy}`
                             : "Déjà réservé"}
                     </span>
+                    {mine && onCancelReservation && (
+                      <CancelReservationButton
+                        wishId={wish.id}
+                        onCancelled={onCancelReservation}
+                        label="Annuler"
+                        className="h-8 rounded-xl px-3 text-xs"
+                      />
+                    )}
                   </div>
                 )}
                 {wish.url && (

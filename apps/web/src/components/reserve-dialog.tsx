@@ -110,9 +110,13 @@ export function ReserveDialog({
 export function CancelReservationButton({
   wishId,
   onCancelled,
+  className = "w-full h-7 text-[11px] mt-1.5 rounded-xl",
+  label = "Annuler la réservation",
 }: {
   wishId: string;
   onCancelled: (wishId: string) => void;
+  className?: string;
+  label?: string;
 }) {
   const [loading, setLoading] = useState(false);
 
@@ -142,11 +146,11 @@ export function CancelReservationButton({
     <Button
       variant="outline"
       size="sm"
-      className="w-full h-7 text-[11px] mt-1.5 rounded-xl"
+      className={className}
       onClick={handleCancel}
       disabled={loading}
     >
-      {loading ? "Annulation..." : "Annuler la réservation"}
+      {loading ? "Annulation..." : label}
     </Button>
   );
 }

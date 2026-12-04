@@ -38,7 +38,8 @@ export function WishCard({
   /** The owner marked it as received. */
   received?: boolean;
   /** Friends' lists: a visible "Réserver" button (free) or "Réservé par vous" (mine). */
-  reservation?: { state: 'free' | 'mine' | 'taken'; onReserve: () => void; onCancel: () => void };
+  /** Friends: reservation status, shown as a badge (reserving / cancelling happens in the wish detail). */
+  reservation?: { state: 'free' | 'mine' | 'taken' };
 }) {
   // Known size → the card has its final height immediately; otherwise measure on load (older wishes).
   const clamp = (r: number) => Math.min(Math.max(r, 0.6), 1.6);
@@ -118,34 +119,6 @@ export function WishCard({
           </View>
         )}
 
-        {reservation?.state === 'free' && (
-          <Pressable
-            onPress={() => {
-              haptic.select();
-              reservation.onReserve();
-            }}
-            hitSlop={4}
-            accessibilityRole="button"
-            accessibilityLabel={`Réserver ${wish.title}`}
-            style={({ pressed }) => [styles.offer, pressed && { opacity: 0.75 }]}>
-            <Icon name={Icons.gift} size={12} color={Colors.onPrimary} weight="semibold" />
-            <Txt variant="caption" style={styles.offerLabel}>
-              Réserver
-            </Txt>
-          </Pressable>
-        )}
-
-        {mine && (
-          <Pressable
-            onPress={reservation.onCancel}
-            hitSlop={4}
-            accessibilityRole="button"
-            accessibilityLabel={`Annuler ma réservation de ${wish.title}`}
-            style={({ pressed }) => [styles.offer, styles.cancel, pressed && { opacity: 0.75 }]}>
-            <Txt variant="caption">Annuler</Txt>
-          </Pressable>
-        )}
-
         {received && !taken && !mine && (
           <View style={styles.status}>
             <Icon name={Icons.gift} size={11} color={Colors.text3} weight="semibold" />
@@ -199,17 +172,6 @@ export function Masonry<T extends { id: string }>({ items, render }: { items: T[
 
 const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  offer: {
-    marginTop: 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    height: 30,
-    borderRadius: 10,
-    backgroundColor: Colors.primary,
-  },
-  offerLabel: { color: Colors.onPrimary, fontFamily: Fonts.semibold },
   status: { marginTop: 2, flexDirection: 'row', alignItems: 'center', gap: 4 },
   card: { backgroundColor: Colors.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden' },
   placeholder: { aspectRatio: 4 / 3, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.muted },
@@ -217,7 +179,6 @@ const styles = StyleSheet.create({
   corner: { position: 'absolute', top: 8, left: 8, right: 8, flexDirection: 'row', alignItems: 'center', gap: 6 },
   badge: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: 'rgba(0,0,0,0.72)' },
   badgeMine: { backgroundColor: 'rgba(0,0,0,0.82)' },
-  cancel: { backgroundColor: Colors.muted },
   badgeLabel: { flexShrink: 1, color: '#FFFFFF', fontFamily: Fonts.medium },
   star: {
     width: 26,

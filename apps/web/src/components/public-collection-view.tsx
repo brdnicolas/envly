@@ -175,6 +175,8 @@ export function PublicCollectionView({
                 isOwner={isOwner || isCollaborator}
                 onReserve={(w) => setReserveWish(w)}
                 onCancelReservation={handleCancelReservation}
+                // Friends reserve from the wish's detail (after seeing size, note…), not from the card.
+                hideReservation={!isOwner && !isCollaborator}
                 onOpen={isOwner || isCollaborator ? undefined : (w) => setDetailWish(w)}
               />
             ))}
@@ -186,6 +188,10 @@ export function PublicCollectionView({
           ownerName={collection.ownerName}
           nudge={nudge}
           onVisitProduct={(w) => (visiting.current = w.id)}
+          onCancelReservation={(wishId) => {
+            handleCancelReservation(wishId);
+            setDetailWish((d) => (d && d.id === wishId ? { ...d, reservation: null } : d));
+          }}
           onOpenChange={(open) => {
             if (open) return;
             setDetailWish(null);
