@@ -13,9 +13,10 @@ import { Icon, Icons } from '@/components/icon';
 import { CollectionPicker } from '@/components/collection-picker';
 import { usePageReader } from '@/components/page-reader';
 import { Button, Divider, ErrorText, Field, Skeleton, Txt } from '@/components/primitives';
+import { GOLD, GOLD_SOFT } from '@/components/onboarding';
 import { useToast } from '@/components/toast';
 import { WishOptionsEditor } from '@/components/wish-options';
-import { Colors, Radius, Space } from '@/constants/theme';
+import { Colors, Fonts, Radius, Space } from '@/constants/theme';
 import { invalidate, useApi } from '@/hooks/use-api';
 import { recordAdd } from '@/lib/add-habits';
 import { api, errorMessage, extractUrl } from '@/lib/api';
@@ -232,9 +233,25 @@ export default function AddWishScreen() {
 
           {!showForm && !scraping && (
             <View style={{ gap: Space.lg }}>
-              <Txt variant="footnote" color="text3">
-                Astuce : depuis Safari ou l’app d’une boutique, touchez Partager puis Envly.
-              </Txt>
+              {/* The faster way, made hard to miss: share from the shop. */}
+              <Pressable
+                onPress={() => router.push('/share-tip')}
+                accessibilityRole="button"
+                accessibilityLabel="Plus rapide : ajouter depuis la boutique. Voir comment"
+                style={({ pressed }) => [styles.shareTip, pressed && { opacity: 0.8 }]}>
+                <View style={styles.shareTipIcon}>
+                  <Icon name={Icons.share} size={20} color={Colors.bg} />
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Txt variant="bodyMedium">Plus rapide : depuis la boutique</Txt>
+                  <Txt variant="footnote" color="text2">
+                    Dans {Platform.OS === 'ios' ? 'Safari' : 'Chrome'} ou l’app de la boutique, touchez « Partager » puis Envly : photo et prix se remplissent tout seuls.
+                  </Txt>
+                  <Txt variant="footnote" style={{ color: GOLD, fontFamily: Fonts.semibold, marginTop: 4 }}>
+                    Voir comment →
+                  </Txt>
+                </View>
+              </Pressable>
               <Pressable onPress={() => setShowForm(true)} hitSlop={6}>
                 <Txt variant="callout" color="text2">
                   Ajouter sans lien →
@@ -332,6 +349,17 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Space.lg, height: 56 },
   content: { padding: Space.lg, paddingBottom: 40, gap: Space.lg },
   paste: { paddingHorizontal: 10, height: 28, borderRadius: Radius.sm, backgroundColor: Colors.muted, justifyContent: 'center' },
+  shareTip: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Space.md,
+    padding: Space.lg,
+    borderRadius: Radius.lg,
+    backgroundColor: GOLD_SOFT,
+    borderWidth: 1,
+    borderColor: 'rgba(232,200,114,0.35)',
+  },
+  shareTipIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: GOLD },
   clipboard: {
     flexDirection: 'row',
     alignItems: 'center',
