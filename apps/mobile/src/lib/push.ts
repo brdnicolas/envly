@@ -20,6 +20,11 @@ Notifications.setNotificationHandler({
 
 let currentToken: string | null = null;
 
+/** Tells the server why this device couldn't register (shown by /api/push/test): push failures are silent otherwise. */
+function report(step: string, detail?: string) {
+  void api('/api/push/report', { method: 'POST', body: { step, detail: detail?.slice(0, 500), platform: Platform.OS } }).catch(() => {});
+}
+
 function projectId(): string | undefined {
   return Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
 }
@@ -46,12 +51,13 @@ export async function registerForPush({ ask }: { ask: boolean }) {
     let { status } = await Notifications.getPermissionsAsync();
     if (status !== 'granted' && ask) ({ status } = await Notifications.requestPermissionsAsync());
     // Simulators can show notifications (e.g. `xcrun simctl push`) but have no push token.
-    if (status !== 'granted' || !Device.isDevice) return;
+    if (status !== 'granted') return report('permission', status);
+    if (!Device.isDevice) return;
 
     const id = projectId();
     if (!id) {
       console.warn('[push] No EAS projectId yet (run `eas init`), skipping registration');
-      return;
+      return report('projectId');
     }
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: id });
     currentToken = token;
@@ -59,6 +65,7 @@ export async function registerForPush({ ask }: { ask: boolean }) {
   } catch (e) {
     // No push entitlement (free Apple account), offline, … — the app works without push.
     console.warn('[push] registration failed', e);
+    report('error', e instanceof Error ? `${e.name}: ${e.message}` : String(e));
   }
 }
 
