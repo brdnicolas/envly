@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { WishCard } from "@/components/wish-card";
+import { WishDetailDialog } from "@/components/wish-detail-dialog";
 import { ReserveDialog } from "@/components/reserve-dialog";
 import { MasonryGrid } from "@/components/masonry-grid";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +27,8 @@ interface Wish {
   url: string | null;
   imageUrl: string | null;
   imageOriginalUrl?: string | null;
+  imageWidth?: number | null;
+  imageHeight?: number | null;
   price: number | null;
   isPriority?: boolean;
   reservation?: { reservedBy: string } | null;
@@ -65,6 +68,7 @@ export function PublicCollectionView({
 }) {
   const [wishes, setWishes] = useState(initialWishes);
   const [reserveWish, setReserveWish] = useState<Wish | null>(null);
+  const [detailWish, setDetailWish] = useState<Wish | null>(null);
 
   const handleReserved = (wishId: string, reservedBy: string) => {
     setWishes((prev) =>
@@ -151,10 +155,20 @@ export function PublicCollectionView({
                 isOwner={isOwner || isCollaborator}
                 onReserve={(w) => setReserveWish(w)}
                 onCancelReservation={handleCancelReservation}
+                onOpen={isOwner || isCollaborator ? undefined : (w) => setDetailWish(w)}
               />
             ))}
           </MasonryGrid>
         )}
+
+        <WishDetailDialog
+          wish={detailWish}
+          onOpenChange={(open) => !open && setDetailWish(null)}
+          onReserve={(w) => {
+            setDetailWish(null);
+            setReserveWish(w);
+          }}
+        />
 
         <ReserveDialog
           wish={reserveWish}

@@ -119,6 +119,8 @@ export default async function PublicWishlistPage({
     url: wish.url,
     imageUrl: wish.imageUrl,
     imageOriginalUrl: wish.imageOriginalUrl,
+    imageWidth: wish.imageWidth,
+    imageHeight: wish.imageHeight,
     price: wish.price,
     isPriority: wish.isPriority,
     receivedAt: wish.receivedAt ? wish.receivedAt.toISOString() : null,

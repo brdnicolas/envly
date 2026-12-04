@@ -48,6 +48,7 @@ export function WishCard({
   onEdit,
   onTogglePriority,
   onCancelReservation,
+  onOpen,
   creatorName,
   hideReservation = false,
   manageReceived = false,
@@ -59,6 +60,8 @@ export function WishCard({
   onEdit?: (wish: Wish) => void;
   onTogglePriority?: (wish: Wish) => void;
   onCancelReservation?: (wishId: string) => void;
+  /** Friends: open the wish's detail (photo, details, note, link) instead of going straight to the shop. */
+  onOpen?: (wish: Wish) => void;
   creatorName?: string;
   hideReservation?: boolean;
   /** The list owner can mark the gift as received, then thank the (anonymous) giver. */
@@ -116,7 +119,8 @@ export function WishCard({
         href={getProductUrl(wish.url)}
         target="_blank"
         rel="noopener noreferrer"
-        className={`relative block overflow-hidden bg-muted/20 ${wish.url ? "cursor-pointer" : "cursor-default"}`}
+        onClick={onOpen ? (e) => { e.preventDefault(); onOpen(wish); } : undefined}
+        className={`relative block overflow-hidden bg-muted/20 ${wish.url || onOpen ? "cursor-pointer" : "cursor-default"}`}
       >
         {wish.imageUrl ? (
           <WishImage
@@ -193,10 +197,15 @@ export function WishCard({
             href={getProductUrl(wish.url)}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={onOpen ? (e) => { e.preventDefault(); onOpen(wish); } : undefined}
             className="text-xs font-medium leading-tight line-clamp-2 hover:underline underline-offset-2"
           >
             {wish.title}
           </a>
+        ) : onOpen ? (
+          <button type="button" onClick={() => onOpen(wish)} className="text-left text-xs font-medium leading-tight line-clamp-2 hover:underline underline-offset-2">
+            {wish.title}
+          </button>
         ) : (
           <h3 className="text-xs font-medium leading-tight line-clamp-2">{wish.title}</h3>
         )}

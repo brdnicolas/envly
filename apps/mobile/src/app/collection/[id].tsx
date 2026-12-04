@@ -289,7 +289,6 @@ export default function CollectionScreen() {
               <WishCard
                 wish={w}
                 href={{ pathname: '/wish/[id]', params: { id: w.id, collectionId: id } }}
-                onPress={w.url ? () => openProduct(w.url!) : undefined}
                 actions={cardActions(w)}
                 reserved={isViewer && (!!w.reservation || !!w.receivedAt) && !myReservations[w.id]}
                 received={!!w.receivedAt}

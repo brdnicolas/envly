@@ -17,6 +17,8 @@ import { confirm, deleteWish, openProduct, updateWish } from '@/lib/actions';
 import { errorMessage, formatPrice } from '@/lib/api';
 import { domainOf } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
+import { useAuth } from '@/lib/auth';
+import { cancelReservation, reserveWish, useMyReservations } from '@/lib/reservations';
 import type { CollectionDetail, Wish } from '@/lib/types';
 
 /**
@@ -28,6 +30,8 @@ export default function WishViewer() {
   const { bottom: modalBottom } = useModalInsets();
   const { width } = useWindowDimensions();
   const toast = useToast();
+  const { user } = useAuth();
+  const myReservations = useMyReservations();
   const { id, collectionId } = useLocalSearchParams<{ id: string; collectionId: string }>();
   const { data, mutate } = useApi<CollectionDetail>(`/api/collections/${collectionId}`);
   const wishes = data?.wishes ?? [];
@@ -62,6 +66,32 @@ export default function WishViewer() {
       await updateWish(w.id, { isPriority: next });
     } catch (e) {
       patchLocal(w.id, { isPriority: !next });
+      Alert.alert('Erreur', errorMessage(e));
+    }
+  }
+
+  // Friends (read-only): reserve straight from the detail, like from the card.
+  async function reserve(w: Wish) {
+    const owner = collection.user.name ?? 'Le propriétaire';
+    const ok = await confirm('Réserver ce cadeau ?', `Les autres verront que c'est vous qui l'offrez. ${owner} ne le saura pas.`, 'Réserver', false);
+    if (!ok) return;
+    try {
+      await reserveWish(w.id, user?.name ?? 'Un ami');
+      patchLocal(w.id, { reservation: { reservedBy: user?.name ?? '' } });
+      toast('Cadeau réservé');
+    } catch (e) {
+      Alert.alert('Erreur', errorMessage(e));
+    }
+  }
+
+  async function unreserve(w: Wish) {
+    const ok = await confirm('Annuler votre réservation ?', `« ${w.title} » redeviendra disponible pour les autres.`, 'Annuler la réservation', true, 'Garder');
+    if (!ok) return;
+    try {
+      await cancelReservation(w.id);
+      patchLocal(w.id, { reservation: null });
+      toast('Réservation annulée');
+    } catch (e) {
       Alert.alert('Erreur', errorMessage(e));
     }
   }
@@ -117,6 +147,16 @@ export default function WishViewer() {
               collectionName={collection.name}
               bottomInset={modalBottom}
               readOnly={collection.role === 'viewer'}
+              reservation={
+                collection.role === 'viewer'
+                  ? {
+                      state: myReservations[item.id] ? 'mine' : item.receivedAt ? 'received' : item.reservation ? 'taken' : 'free',
+                      reservedBy: item.reservation?.reservedBy?.trim() || null,
+                      onReserve: () => void reserve(item),
+                      onCancel: () => void unreserve(item),
+                    }
+                  : undefined
+              }
               onTogglePriority={() => void togglePriority(item)}
               onEdit={() => router.push({ pathname: '/wish-edit', params: { id: item.id, collectionId } })}
               onDelete={() => void remove(item)}
@@ -133,6 +173,7 @@ function WishPage({
   collectionName,
   bottomInset,
   readOnly,
+  reservation,
   onTogglePriority,
   onEdit,
   onDelete,
@@ -141,6 +182,8 @@ function WishPage({
   collectionName: string;
   bottomInset: number;
   readOnly: boolean;
+  /** Friends only: reserve / cancel from here. */
+  reservation?: { state: 'free' | 'mine' | 'taken' | 'received'; reservedBy: string | null; onReserve: () => void; onCancel: () => void };
   onTogglePriority: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -223,7 +266,37 @@ function WishPage({
               </Txt>
             )}
 
-            {wish.url && <Button title="Voir le produit" iconRight={Icons.arrowUpRight} onPress={() => openProduct(wish.url!)} />}
+            {reservation?.state === 'free' && <Button title="Réserver ce cadeau" icon={Icons.gift} onPress={reservation.onReserve} />}
+            {reservation && reservation.state !== 'free' && (
+              <View style={styles.reservedNote}>
+                <Icon name={reservation.state === 'mine' ? Icons.check : Icons.gift} size={16} color={reservation.state === 'mine' ? Colors.success : Colors.text2} />
+                <Txt variant="callout" color={reservation.state === 'mine' ? 'text' : 'text2'} style={{ flex: 1 }}>
+                  {reservation.state === 'mine'
+                    ? 'Vous offrez ce cadeau'
+                    : reservation.state === 'received'
+                      ? 'Déjà offert'
+                      : reservation.reservedBy
+                        ? `Déjà réservé par ${reservation.reservedBy}`
+                        : 'Déjà réservé'}
+                </Txt>
+                {reservation.state === 'mine' && (
+                  <Pressable onPress={reservation.onCancel} hitSlop={8} accessibilityRole="button">
+                    <Txt variant="footnote" color="text2">
+                      Annuler
+                    </Txt>
+                  </Pressable>
+                )}
+              </View>
+            )}
+
+            {wish.url && (
+              <Button
+                title="Voir le produit"
+                iconRight={Icons.arrowUpRight}
+                variant={reservation?.state === 'free' ? 'outline' : 'primary'}
+                onPress={() => openProduct(wish.url!)}
+              />
+            )}
 
             {!readOnly && (
               <View style={styles.list}>
@@ -281,6 +354,16 @@ function Row({
 }
 
 const styles = StyleSheet.create({
+  reservedNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.sm,
+    padding: Space.lg,
+    borderRadius: Radius.lg,
+    backgroundColor: Colors.card,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
   grabber: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: Colors.muted, marginTop: 8 },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Space.sm, paddingVertical: Space.xs },
   imageCard: { borderRadius: Radius.xl, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border },
