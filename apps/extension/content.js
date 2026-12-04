@@ -169,6 +169,7 @@
   }
 
   const PRESETS = ["Taille", "Pointure", "Couleur"];
+  const PLUS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
   const MAX_OPTIONS = 6;
   const PLACEHOLDER = { Taille: "M", Pointure: "42", Couleur: "Noir" };
 
@@ -266,7 +267,8 @@
     .opt .rm:hover { background: rgba(255,255,255,.07); color: #d4d4d8; }
     .opt .rm svg { width: 13px; height: 13px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip { height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); background: transparent; color: #e4e4e7; font-size: 12.5px; font-weight: 550; cursor: pointer; }
+    .chip { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 28px; padding: 0 11px; margin: 0; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); background: transparent; color: #e4e4e7; font: 550 12.5px/1 inherit; font-family: inherit; cursor: pointer; white-space: nowrap; }
+    .chip svg { width: 11px; height: 11px; flex: none; }
     .chip:hover { background: rgba(255,255,255,.06); }
     .hint { margin: 0; font-size: 12px; color: #71717a; }
     .foot { padding: 4px 18px 18px; }
@@ -354,7 +356,7 @@
             <input class="v" value="${esc(o.value)}" placeholder="${esc(PLACEHOLDER[o.label] || "Laine")}" maxlength="60" aria-label="${esc(o.label || "Valeur")}">
             <button class="rm" type="button" aria-label="Retirer">${CLOSE}</button>
           </div>`).join("")}
-          ${(d.options || []).length < MAX_OPTIONS ? `<div class="chips">${[...PRESETS.filter((p) => !(d.options || []).some((o) => o.label.trim().toLowerCase() === p.toLowerCase())), "Autre"].map((p) => `<button class="chip" type="button" data-add="${p}">+ ${p}</button>`).join("")}</div>` : ""}
+          ${(d.options || []).length < MAX_OPTIONS ? `<div class="chips">${[...PRESETS.filter((p) => !(d.options || []).some((o) => o.label.trim().toLowerCase() === p.toLowerCase())), "Autre"].map((p) => `<button class="chip" type="button" data-add="${p}">${PLUS}${p}</button>`).join("")}</div>` : ""}
           ${(d.options || []).length ? "" : `<p class="hint">Taille, couleur… ce qui évite une erreur à celui qui offre.</p>`}
         </div>
       </div>
