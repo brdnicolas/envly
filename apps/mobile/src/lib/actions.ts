@@ -15,9 +15,18 @@ export function shareLink(url: string, text?: string) {
   return Share.share({ message: text ? `${text} ${url}` : url });
 }
 
+/** Native alert on iOS, the house bottom sheet on Android (the Material dialog looks out of place). */
 export function confirm(title: string, message: string, confirmLabel: string, destructive = true, cancelLabel = 'Annuler'): Promise<boolean> {
   return new Promise((resolve) => {
     haptic.warning();
+    if (Platform.OS === 'android') {
+      openOptions(title, [{ label: confirmLabel, destructive, onPress: () => resolve(true) }], {
+        message: message || undefined,
+        cancelLabel,
+        onCancel: () => resolve(false),
+      });
+      return;
+    }
     Alert.alert(title, message, [
       { text: cancelLabel, style: 'cancel', onPress: () => resolve(false) },
       { text: confirmLabel, style: destructive ? 'destructive' : 'default', onPress: () => resolve(true) },

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Txt } from '@/components/primitives';
@@ -11,13 +12,25 @@ function OptionsContent() {
   const { close } = useSheet();
   const data = readOptions();
   const options = data?.options ?? [];
+  // Closed without picking (Annuler, backdrop, back button): let the caller know (e.g. confirm() → false).
+  const chosen = useRef(false);
+  useEffect(() => () => void (!chosen.current && data?.onCancel?.()), [data]);
 
   return (
     <View style={styles.container}>
-      {data?.title ? (
-        <Txt variant="headline" numberOfLines={2} style={{ paddingHorizontal: Space.xs }}>
-          {data.title}
-        </Txt>
+      {data?.title || data?.message ? (
+        <View style={{ gap: Space.xs, paddingHorizontal: Space.xs }}>
+          {data?.title ? (
+            <Txt variant="headline" numberOfLines={2}>
+              {data.title}
+            </Txt>
+          ) : null}
+          {data?.message ? (
+            <Txt variant="subhead" color="text2">
+              {data.message}
+            </Txt>
+          ) : null}
+        </View>
       ) : null}
       <View style={styles.group}>
         {options.map((o, i) => (
@@ -26,6 +39,7 @@ function OptionsContent() {
             accessibilityRole="button"
             onPress={() => {
               haptic.select();
+              chosen.current = true;
               close(o.onPress);
             }}
             style={({ pressed }) => [styles.row, i > 0 && styles.divider, pressed && { backgroundColor: Colors.border }]}>
@@ -37,7 +51,7 @@ function OptionsContent() {
       </View>
       <Pressable accessibilityRole="button" onPress={() => close()} style={({ pressed }) => [styles.group, styles.row, pressed && { opacity: 0.7 }]}>
         <Txt variant="body" color="text2" center>
-          Annuler
+          {data?.cancelLabel ?? 'Annuler'}
         </Txt>
       </Pressable>
     </View>

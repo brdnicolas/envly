@@ -6,11 +6,19 @@ export type OptionItem = { label: string; destructive?: boolean; onPress: () => 
  * Choices shown in the house bottom sheet (`/options`). Callbacks can't travel through route params,
  * so the sheet reads them from here.
  */
-let pending: { title?: string; options: OptionItem[] } | null = null;
+export type OptionsExtra = {
+  /** Line under the title (confirmations). */
+  message?: string;
+  cancelLabel?: string;
+  /** Called when the sheet closes without a choice ("Annuler", backdrop, back button). */
+  onCancel?: () => void;
+};
 
-export function openOptions(title: string | undefined, options: OptionItem[]) {
+let pending: ({ title?: string; options: OptionItem[] } & OptionsExtra) | null = null;
+
+export function openOptions(title: string | undefined, options: OptionItem[], extra: OptionsExtra = {}) {
   if (options.length === 0) return;
-  pending = { title, options };
+  pending = { title, options, ...extra };
   router.push('/options');
 }
 
