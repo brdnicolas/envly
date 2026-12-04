@@ -1,8 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -10,6 +9,7 @@ import { useModalInsets, useModalTop } from '@/hooks/use-modal-top';
 
 import { Icon, Icons } from '@/components/icon';
 import { CollectionPicker } from '@/components/collection-picker';
+import { ImageChooser } from '@/components/image-chooser';
 import { usePageReader } from '@/components/page-reader';
 import { Button, Divider, ErrorText, Field, Skeleton, Txt } from '@/components/primitives';
 import { GOLD, GOLD_SOFT } from '@/components/onboarding';
@@ -196,7 +196,7 @@ export default function AddWishScreen() {
       <View style={{ flex: 1 }}>
         <KeyboardAwareScrollView bottomOffset={showForm ? 170 : 24} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={styles.content}>
           <Field
-            label="Lien du produit"
+            label={showForm ? 'Lien du produit (optionnel)' : 'Lien du produit'}
             value={url}
             onChangeText={(v) => {
               setUrl(v);
@@ -251,10 +251,21 @@ export default function AddWishScreen() {
                   </Txt>
                 </View>
               </Pressable>
-              <Pressable onPress={() => setShowForm(true)} hitSlop={6}>
-                <Txt variant="callout" color="text2">
-                  Ajouter sans lien →
-                </Txt>
+              {/* Not out yet, handmade, just an idea: add it now, the link can come later. */}
+              <Pressable
+                onPress={() => setShowForm(true)}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.noLink, pressed && { opacity: 0.6 }]}>
+                <View style={styles.noLinkIcon}>
+                  <Icon name={Icons.pencil} size={18} color={Colors.text} />
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Txt variant="bodyMedium">Pas encore de lien ?</Txt>
+                  <Txt variant="footnote" color="text2">
+                    Pas encore sorti, fait main, une idée… Ajoutez-le quand même, avec votre photo. Le lien pourra venir plus tard.
+                  </Txt>
+                </View>
+                <Icon name={Icons.chevronRight} size={13} color={Colors.text3} />
               </Pressable>
             </View>
           )}
@@ -281,37 +292,13 @@ export default function AddWishScreen() {
                 </View>
               )}
 
-              {images.length > 0 && (
-                <View style={{ gap: Space.sm }}>
-                  <Txt variant="callout">Image</Txt>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Space.sm }}>
-                    {images.map((img) => {
-                      const selected = img === imageUrl;
-                      return (
-                        <Pressable
-                          key={img}
-                          onPress={() => {
-                            haptic.select();
-                            setImageUrl(img);
-                          }}
-                          style={[styles.thumb, { borderColor: selected ? Colors.text : Colors.border }]}>
-                          <Image alt="" source={img} style={StyleSheet.absoluteFill} contentFit="cover" />
-                          {selected && (
-                            <View style={styles.check}>
-                              <Icon name={Icons.check} size={11} color={Colors.onPrimary} weight="bold" />
-                            </View>
-                          )}
-                        </Pressable>
-                      );
-                    })}
-                  </ScrollView>
-                  {domain && (
-                    <Txt variant="footnote" color="text3">
-                      {domain}
-                    </Txt>
-                  )}
-                </View>
-              )}
+              <ImageChooser
+                images={images}
+                value={imageUrl}
+                onChange={setImageUrl}
+                onImagesChange={setImages}
+                hint={domain ?? (url.trim() ? null : 'Pas de lien ? Ajoutez-le plus tard depuis « Modifier ».')}
+              />
 
               <Field label="Titre" value={title} onChangeText={setTitle} placeholder="Nom du produit" multiline style={{ minHeight: 0 }} />
               <Field
@@ -370,8 +357,17 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   notice: { padding: Space.md, borderRadius: Radius.md, backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.border },
-  thumb: { width: 96, height: 96, borderRadius: Radius.md, overflow: 'hidden', borderWidth: 2, backgroundColor: '#FFFFFF' },
-  check: { position: 'absolute', right: 6, top: 6, width: 20, height: 20, borderRadius: 10, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' },
+  noLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.md,
+    padding: Space.lg,
+    borderRadius: Radius.lg,
+    backgroundColor: Colors.card,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  noLinkIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.muted },
   footer: { paddingHorizontal: Space.lg, paddingTop: Space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border, backgroundColor: Colors.bg },
 });
 

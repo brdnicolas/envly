@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { releaseImages } from "@/lib/cloudinary";
 
 /**
  * Permanently deletes the signed-in account (everything cascades).
@@ -19,9 +20,13 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: "Tapez SUPPRIMER pour confirmer la suppression." }, { status: 400 });
   }
 
-  await prisma.user.delete({
-    where: { id: (session.user as { id: string }).id },
+  const userId = (session.user as { id: string }).id;
+  const images = await prisma.wish.findMany({
+    where: { collection: { userId }, imageUrl: { not: null } },
+    select: { imageUrl: true },
   });
+  await prisma.user.delete({ where: { id: userId } });
+  after(() => releaseImages(images.map((w) => w.imageUrl)));
 
   return NextResponse.json({ message: "Account deleted" });
 }

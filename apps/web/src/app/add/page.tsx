@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Loader2, Check, Gift, Plus, ImagePlus, Globe, Lock, Puzzle } from "lucide-react";
+import { Loader2, Check, Gift, Plus, ImagePlus, Globe, Lock, Puzzle, PencilLine } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCollections } from "@/hooks/use-data";
 import { useExtension } from "@/lib/extension";
@@ -373,7 +373,7 @@ function AddPageContent() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* URL */}
             <div className="space-y-1.5">
-              <Label htmlFor="url">URL</Label>
+              <Label htmlFor="url">Lien du produit (optionnel)</Label>
               <div className="relative">
                 <Input
                   id="url"
@@ -396,6 +396,15 @@ function AddPageContent() {
                   </div>
                 )}
               </div>
+              {!url.trim() && (
+                <p className="flex items-start gap-2 rounded-xl bg-muted/50 px-3 py-2.5 text-xs text-muted-foreground">
+                  <PencilLine className="mt-px h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    <span className="font-medium text-foreground">Pas encore de lien ?</span> Pas encore sorti, fait main, une
+                    idée… Ajoutez-le quand même avec votre photo&nbsp;: le lien pourra venir plus tard via « Modifier ».
+                  </span>
+                </p>
+              )}
             </div>
 
             {/* Image */}

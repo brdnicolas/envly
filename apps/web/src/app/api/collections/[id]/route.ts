@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { parseEventDate } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
+import { releaseImages } from "@/lib/cloudinary";
 import { getCollectionAccess } from "@/lib/collection-access";
 import { isBlockedBetween } from "@/lib/blocks";
 import { isSantaOfCollection } from "@/lib/secret-santa";
@@ -123,7 +124,10 @@ export async function DELETE(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
+  // Its wishes go with it (cascade); their photos too, unless another wish still uses them.
+  const images = await prisma.wish.findMany({ where: { collectionId: id, imageUrl: { not: null } }, select: { imageUrl: true } });
   await prisma.collection.delete({ where: { id } });
+  after(() => releaseImages(images.map((w) => w.imageUrl)));
 
   return NextResponse.json({ success: true });
 }

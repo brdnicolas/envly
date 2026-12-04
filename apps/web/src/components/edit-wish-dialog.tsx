@@ -19,7 +19,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { ImagePlus } from "lucide-react";
+import { Check, ImagePlus, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { cleanOptions, WishOptionsEditor } from "@/components/wish-options";
 import { wishOptions, type WishOption } from "@/lib/wish-options";
 
@@ -53,6 +54,10 @@ export function EditWishDialog({
   const [description, setDescription] = useState("");
   const [options, setOptions] = useState<WishOption[]>([]);
   const [imageUrl, setImageUrl] = useState("");
+  // Photos to pick from: the current one, my uploads and those found on the product page.
+  const [images, setImages] = useState<string[]>([]);
+  const [reading, setReading] = useState(false);
+  const lastRead = useRef("");
   const [price, setPrice] = useState("");
   const [collectionId, setCollectionId] = useState("");
   const [collections, setCollections] = useState<Collection[]>([]);
@@ -67,6 +72,8 @@ export function EditWishDialog({
       setDescription(wish.description || "");
       setOptions(wishOptions(wish.options));
       setImageUrl(wish.imageUrl || "");
+      setImages(wish.imageUrl ? [wish.imageUrl] : []);
+      lastRead.current = wish.url || "";
       setPrice(wish.price ? String(wish.price) : "");
       setCollectionId(wish.collectionId || "");
       fetchCollections();
@@ -78,6 +85,37 @@ export function EditWishDialog({
     if (res.ok) {
       const data = await res.json();
       setCollections(data);
+    }
+  };
+
+  /** A new link (e.g. the product is out now): offer its photos, fill price and details if empty. */
+  const readLink = async (value: string) => {
+    const next = value.trim();
+    if (!next || next === lastRead.current) return;
+    try {
+      new URL(next);
+    } catch {
+      return;
+    }
+    lastRead.current = next;
+    setReading(true);
+    try {
+      const res = await fetch("/api/scrape", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: next }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const found: string[] = [...(data.imageUrl ? [data.imageUrl] : []), ...(data.images ?? [])].slice(0, 12);
+      setImages((cur) => [...cur, ...found.filter((i) => !cur.includes(i))]);
+      if (found[0]) setImageUrl((cur) => cur || found[0]);
+      if (data.price) setPrice((cur) => cur || String(data.price));
+      if (data.options?.length) setOptions((cur) => (cur.length ? cur : data.options));
+    } catch {
+      // Blocked site: the link is kept, the rest stays as typed.
+    } finally {
+      setReading(false);
     }
   };
 
@@ -97,6 +135,7 @@ export function EditWishDialog({
       if (res.ok) {
         const { cdnUrl } = await res.json();
         setImageUrl(cdnUrl);
+        setImages((cur) => [cdnUrl, ...cur.filter((i) => i !== cdnUrl)]);
         toast.success("Image téléchargée !");
       } else {
         toast.error("Échec de l'upload");
@@ -140,19 +179,27 @@ export function EditWishDialog({
 
   return (
     <Dialog open={!!wish} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Modifier le souhait</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="edit-url">URL (optionnel)</Label>
-            <Input
-              id="edit-url"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://..."
-            />
+            <Label htmlFor="edit-url">Lien du produit (optionnel)</Label>
+            <div className="relative">
+              <Input
+                id="edit-url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                onBlur={(e) => void readLink(e.target.value)}
+                onPaste={(e) => {
+                  const pasted = e.clipboardData.getData("text");
+                  if (pasted) setTimeout(() => void readLink(pasted), 0);
+                }}
+                placeholder="https://..."
+              />
+              {reading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
+            </div>
           </div>
 
           <div className="space-y-1.5">
@@ -209,45 +256,57 @@ export function EditWishDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label>Image</Label>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleImageUpload}
-              className="hidden"
-            />
-            {imageUrl ? (
-              <div
-                className="relative cursor-pointer group"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <img
-                  src={imageUrl}
-                  alt="Preview"
-                  className="w-full h-32 object-cover rounded-xl bg-muted/30"
-                  onError={(e) => (e.currentTarget.style.display = "none")}
-                />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl flex items-center justify-center">
-                  <ImagePlus className="w-6 h-6 text-white" />
-                </div>
-              </div>
-            ) : (
+            <div className="flex items-center justify-between">
+              <Label>Photo</Label>
+              {imageUrl && (
+                <button
+                  type="button"
+                  onClick={() => setImageUrl("")}
+                  className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  Retirer la photo
+                </button>
+              )}
+            </div>
+            <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+            <div className="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto rounded-xl border border-border/60 p-2">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full h-32 border-2 border-dashed rounded-xl flex flex-col items-center justify-center gap-1 text-muted-foreground hover:border-foreground/30 transition-colors"
+                disabled={uploading}
+                className="flex aspect-square flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-border text-muted-foreground transition-colors hover:border-foreground/30 disabled:opacity-60"
               >
-                <ImagePlus className="w-6 h-6" />
-                <span className="text-sm">Ajouter une image</span>
+                {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
+                <span className="text-[11px]">Ma photo</span>
               </button>
-            )}
-            {uploading && (
-              <p className="text-sm text-muted-foreground">Upload en cours...</p>
-            )}
+              {images.map((img) => (
+                <button
+                  key={img}
+                  type="button"
+                  onClick={() => setImageUrl(img)}
+                  className={cn(
+                    "relative aspect-square overflow-hidden rounded-md border-2 bg-white transition-all hover:opacity-90",
+                    imageUrl === img ? "border-primary ring-2 ring-primary/30" : "border-transparent"
+                  )}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={img}
+                    alt=""
+                    className="h-full w-full object-cover"
+                    onError={(e) => ((e.currentTarget.parentElement as HTMLElement).style.display = "none")}
+                  />
+                  {imageUrl === img && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-primary/20">
+                      <Check className="h-5 w-5 text-primary" />
+                    </div>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <Button type="submit" className="w-full rounded-xl" disabled={saving || uploading}>
+          <Button type="submit" className="w-full rounded-xl" disabled={saving || uploading || reading}>
             {saving ? "Enregistrement..." : "Enregistrer"}
           </Button>
         </form>

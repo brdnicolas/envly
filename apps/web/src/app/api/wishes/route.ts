@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { uploadToCloudinary } from "@/lib/cloudinary";
+import { cloudinaryImageSize, isOwnImage, uploadToCloudinary } from "@/lib/cloudinary";
 import { canAddTo, getCollectionAccess } from "@/lib/collection-access";
 import { parseWishOptions } from "@/lib/wish-options";
 
@@ -59,7 +59,12 @@ export async function POST(req: Request) {
   let imageWidth: number | null = null;
   let imageHeight: number | null = null;
 
-  if (imageUrl) {
+  if (isOwnImage(imageUrl)) {
+    // Uploaded from the phone or the browser: already on Cloudinary, don't store a second copy.
+    const size = await cloudinaryImageSize(imageUrl);
+    imageWidth = size?.width ?? null;
+    imageHeight = size?.height ?? null;
+  } else if (imageUrl) {
     const uploaded = await uploadToCloudinary(imageUrl);
     if (uploaded) {
       finalImageUrl = uploaded.url;

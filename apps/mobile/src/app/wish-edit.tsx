@@ -1,23 +1,25 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { CollectionPicker } from '@/components/collection-picker';
+import { ImageChooser } from '@/components/image-chooser';
 import { Button, ErrorText, Field, Txt } from '@/components/primitives';
 import { Sheet, useSheet } from '@/components/sheet';
 import { useToast } from '@/components/toast';
 import { WishOptionsEditor } from '@/components/wish-options';
-import { Space } from '@/constants/theme';
+import { Colors, Space } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
 import { updateWish } from '@/lib/actions';
-import { errorMessage } from '@/lib/api';
+import { api, errorMessage, extractUrl } from '@/lib/api';
 import { parsePriceInput } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { cleanOptions, sortedOptions, type WishOption } from '@/lib/wish-options';
-import type { CollectionDetail, CollectionSummary, Wish } from '@/lib/types';
+import type { CollectionDetail, CollectionSummary, ScrapeResult, Wish } from '@/lib/types';
 
 /**
- * Edit a wish: title, price, note and its collection (move it to another list).
+ * Edit a wish: link (added later, e.g. once the product is out), photo, title, price, details, note and its
+ * collection (move it to another list).
  * Saving or cancelling closes the sheet and goes straight back to the list.
  */
 function WishEditContent() {
@@ -32,6 +34,11 @@ function EditForm({ wish, collectionId, canMove }: { wish: Wish; collectionId: s
   const { close } = useSheet();
   const toast = useToast();
   const { data: collections } = useApi<CollectionSummary[]>('/api/collections');
+  const [url, setUrl] = useState(wish.url ?? '');
+  const [imageUrl, setImageUrl] = useState(wish.imageUrl ?? '');
+  const [images, setImages] = useState<string[]>(wish.imageUrl ? [wish.imageUrl] : []);
+  const [reading, setReading] = useState(false);
+  const lastRead = useRef(wish.url ?? '');
   const [title, setTitle] = useState(wish.title);
   const [price, setPrice] = useState(wish.price != null ? String(wish.price).replace('.', ',') : '');
   const [note, setNote] = useState(wish.description ?? '');
@@ -39,6 +46,27 @@ function EditForm({ wish, collectionId, canMove }: { wish: Wish; collectionId: s
   const [target, setTarget] = useState(collectionId);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  /** A new link: offer the page's photos and fill the price if it was empty (the title stays as typed). */
+  async function readLink(input: string) {
+    const clean = extractUrl(input);
+    if (!clean || clean === lastRead.current) return;
+    lastRead.current = clean;
+    setUrl(clean);
+    setReading(true);
+    try {
+      const r = await api<ScrapeResult>('/api/scrape', { method: 'POST', body: { url: clean } });
+      const found = (r.imageUrl && !r.images.includes(r.imageUrl) ? [r.imageUrl, ...r.images] : r.images).slice(0, 12);
+      setImages((cur) => [...cur, ...found.filter((i) => !cur.includes(i))]);
+      if (found[0]) setImageUrl((cur) => cur || found[0]);
+      if (r.price != null) setPrice((cur) => cur || String(r.price).replace('.', ','));
+      if (r.options?.length) setOptions((cur) => (cur.length ? cur : r.options!));
+    } catch {
+      // Blocked site: the link is kept, the rest stays as it is.
+    } finally {
+      setReading(false);
+    }
+  }
 
   async function save() {
     if (!title.trim()) return setError('Le titre est requis.');
@@ -48,6 +76,8 @@ function EditForm({ wish, collectionId, canMove }: { wish: Wish; collectionId: s
       const moved = target !== collectionId;
       await updateWish(wish.id, {
         title: title.trim(),
+        url: extractUrl(url) ?? (url.trim() || null),
+        imageUrl: imageUrl || null,
         price: parsePriceInput(price),
         description: note.trim() || null,
         options: cleanOptions(options),
@@ -66,6 +96,18 @@ function EditForm({ wish, collectionId, canMove }: { wish: Wish; collectionId: s
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <Txt variant="title2">Modifier</Txt>
+      <Field
+        label="Lien du produit (optionnel)"
+        value={url}
+        onChangeText={setUrl}
+        placeholder="https://"
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="url"
+        onEndEditing={() => void readLink(url)}
+        right={reading ? <ActivityIndicator color={Colors.text2} /> : undefined}
+      />
+      <ImageChooser images={images} value={imageUrl} onChange={setImageUrl} onImagesChange={setImages} />
       <Field label="Titre" value={title} onChangeText={setTitle} multiline style={{ minHeight: 0 }} />
       <Field label="Prix" value={price} onChangeText={setPrice} keyboardType="decimal-pad" placeholder="0,00" right={<Txt color="text3">€</Txt>} />
       <WishOptionsEditor value={options} onChange={setOptions} />

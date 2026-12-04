@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { deleteFromCloudinary, cloudinaryImageSize } from "@/lib/cloudinary";
+import { cloudinaryImageSize, releaseImages, uploadToCloudinary } from "@/lib/cloudinary";
 import { canAddTo, getCollectionAccess } from "@/lib/collection-access";
 import { parseWishOptions } from "@/lib/wish-options";
 
@@ -54,9 +54,25 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid options" }, { status: 400 });
   }
 
-  // New photo: measure it (uploads go through Cloudinary, so this is a tiny JSON request).
+  if (body.imageUrl !== undefined && body.imageUrl !== null && typeof body.imageUrl !== "string") {
+    return NextResponse.json({ error: "Invalid image" }, { status: 400 });
+  }
+  // New photo: our own uploads are already on Cloudinary (just measure them); a photo picked from the
+  // product page (link added later) is re-hosted like at creation, so it doesn't break if the shop moves it.
   const imageChanged = body.imageUrl !== undefined && body.imageUrl !== wish.imageUrl;
-  const size = imageChanged ? await cloudinaryImageSize(body.imageUrl) : null;
+  let image: { url: string | null; originalUrl: string | null; width: number | null; height: number | null } | null = null;
+  if (imageChanged) {
+    const next: string | null = body.imageUrl || null;
+    const size = await cloudinaryImageSize(next);
+    if (!next || size) {
+      image = { url: next, originalUrl: null, width: size?.width ?? null, height: size?.height ?? null };
+    } else {
+      const uploaded = await uploadToCloudinary(next);
+      image = uploaded
+        ? { url: uploaded.url, originalUrl: next, width: uploaded.width, height: uploaded.height }
+        : { url: next, originalUrl: null, width: null, height: null };
+    }
+  }
 
   const [updated] = await prisma.$transaction([
     prisma.wish.update({
@@ -66,8 +82,12 @@ export async function PATCH(
         ...(body.url !== undefined && { url: body.url }),
         ...(body.description !== undefined && { description: body.description }),
         ...(options && { options }),
-        ...(body.imageUrl !== undefined && { imageUrl: body.imageUrl }),
-        ...(imageChanged && { imageWidth: size?.width ?? null, imageHeight: size?.height ?? null }),
+        ...(image && {
+          imageUrl: image.url,
+          imageOriginalUrl: image.originalUrl,
+          imageWidth: image.width,
+          imageHeight: image.height,
+        }),
         ...(body.price !== undefined && { price: body.price ? parseFloat(body.price) : null }),
         ...(body.isPriority !== undefined && { isPriority: body.isPriority }),
         ...(body.received !== undefined && { receivedAt: body.received ? (wish.receivedAt ?? new Date()) : null }),
@@ -79,6 +99,9 @@ export async function PATCH(
       data: { updatedAt: new Date() },
     }),
   ]);
+
+  // The previous photo goes once nothing uses it any more (after the response, the client doesn't wait).
+  if (image && wish.imageUrl) after(() => releaseImages([wish.imageUrl]));
 
   return NextResponse.json(updated);
 }
@@ -108,9 +131,8 @@ export async function DELETE(
     }),
   ]);
 
-  if (wish.imageUrl?.includes("cloudinary")) {
-    deleteFromCloudinary(wish.imageUrl);
-  }
+  // Awaited through after(): a bare promise can be frozen with the serverless function and never run.
+  if (wish.imageUrl) after(() => releaseImages([wish.imageUrl]));
 
   return NextResponse.json({ success: true });
 }

@@ -100,3 +100,21 @@ export async function cloudinaryImageSize(url: string | null | undefined): Promi
     return null;
   }
 }
+
+/** A photo already hosted on our Cloudinary account (no need to upload it again). */
+export function isOwnImage(url: string | null | undefined): url is string {
+  return !!url && url.startsWith(`https://res.cloudinary.com/${CLOUD_NAME}/`) && !!getCloudinaryPublicId(url);
+}
+
+/**
+ * Deletes our Cloudinary photos that no wish uses any more. Call it after the wishes were deleted or changed:
+ * a photo can be shared (importing a friend's list copies the same URL), so only unreferenced ones go.
+ */
+export async function releaseImages(urls: (string | null | undefined)[]): Promise<void> {
+  const own = [...new Set(urls.filter(isOwnImage))];
+  if (!own.length) return;
+  const { prisma } = await import("@/lib/prisma");
+  const stillUsed = await prisma.wish.findMany({ where: { imageUrl: { in: own } }, select: { imageUrl: true } });
+  const used = new Set(stillUsed.map((w) => w.imageUrl));
+  await Promise.all(own.filter((u) => !used.has(u)).map((u) => deleteFromCloudinary(u)));
+}
