@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "702921928038",
+    "project_id": "envly-2ae31",
+    "storage_bucket": "envly-2ae31.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:702921928038:android:bc72d7e0dbb31bdec76ca7",
+        "android_client_info": {
+          "package_name": "fr.envly.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmpquR1YUHRGxSW74I4Bo2LDLOX43k36s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
