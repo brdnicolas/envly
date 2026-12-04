@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Header } from "@/components/header";
@@ -11,7 +11,7 @@ import { WishCard } from "@/components/wish-card";
 import { EditWishDialog } from "@/components/edit-wish-dialog";
 import { CollectionForm } from "@/components/collection-form";
 import { InviteCollaboratorsDialog } from "@/components/invite-collaborators-dialog";
-import { Plus, ArrowLeft, Copy, Pencil, LogOut, Globe, Lock, Image as ImageIcon } from "lucide-react";
+import { Plus, ArrowLeft, Share2, Pencil, LogOut, Globe, Lock } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { useCollection } from "@/hooks/use-data";
@@ -150,31 +150,21 @@ export default function CollectionPage() {
     }
   };
 
-  const shareStory = async () => {
+  // Share = copy the public link, with a small "Lien copié" that fades out on its own.
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(copiedTimer.current), []);
+  const copyShareLink = async () => {
     if (!collection) return;
-    const url = `/w/${collection.slug}/story`;
     try {
-      const blob = await (await fetch(url)).blob();
-      const file = new File([blob], `envly-${collection.slug}.png`, { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: collection.name });
-        return;
-      }
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = file.name;
-      a.click();
-      URL.revokeObjectURL(a.href);
-      toast.success("Image téléchargée : publiez-la en story !");
-    } catch (e) {
-      if ((e as Error)?.name !== "AbortError") toast.error("Impossible de générer l'image");
+      await navigator.clipboard.writeText(`${window.location.origin}/w/${collection.slug}`);
+    } catch {
+      toast.error("Impossible de copier le lien");
+      return;
     }
-  };
-
-  const copyShareLink = () => {
-    if (!collection) return;
-    navigator.clipboard.writeText(`${window.location.origin}/w/${collection.slug}`);
-    toast.success("Lien copié !");
+    setCopied(true);
+    clearTimeout(copiedTimer.current);
+    copiedTimer.current = setTimeout(() => setCopied(false), 1800);
   };
 
   const handleWishDeleted = (wishId: string) => {
@@ -371,24 +361,28 @@ export default function CollectionPage() {
               </button>
             )}
 
-            {/* Copy share link (owner + public) */}
+            {/* Share: copies the public link (owner + public) */}
             {isOwner && collection.isPublic && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 rounded-xl"
-                onClick={copyShareLink}
-                title="Copier le lien de partage"
-              >
-                <Copy className="h-3.5 w-3.5" />
-              </Button>
-            )}
-
-            {/* Story image (Instagram / WhatsApp) */}
-            {isOwner && collection.isPublic && (
-              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-xl" onClick={shareStory} title="Partager en story">
-                <ImageIcon className="h-3.5 w-3.5" />
-              </Button>
+              <div className="relative">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 rounded-xl"
+                  onClick={copyShareLink}
+                  title="Partager la liste"
+                  aria-label="Partager la liste"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                </Button>
+                <span
+                  role="status"
+                  className={`pointer-events-none absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg bg-foreground px-2 py-1 text-[11px] font-medium text-background shadow-sm transition-all duration-200 ${
+                    copied ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1"
+                  }`}
+                >
+                  {copied ? "Lien copié" : ""}
+                </span>
+              </div>
             )}
 
             {isCollaborator && (
