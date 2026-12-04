@@ -11,6 +11,7 @@ import { useModalTop } from '@/hooks/use-modal-top';
 import { Icon, Icons } from '@/components/icon';
 import { Button, Divider, IconButton, Skeleton, Txt } from '@/components/primitives';
 import { useToast } from '@/components/toast';
+import { WishOptionsList } from '@/components/wish-options';
 import { Colors, Radius, Space, Type } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
 import { confirm, deleteWish, openProduct, updateWish } from '@/lib/actions';
@@ -213,6 +214,9 @@ function WishPage({
               <Txt variant="title2">{wish.title}</Txt>
               {priceLabel && <Txt style={[Type.priceLarge, { color: Colors.text }]}>{priceLabel}</Txt>}
             </View>
+
+            {/* Above the note: the giver must not miss the size / colour. */}
+            <WishOptionsList options={wish.options} />
 
             {!!wish.description && (
               <Txt variant="body" color="text2">

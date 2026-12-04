@@ -1,17 +1,19 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { CollectionPicker } from '@/components/collection-picker';
 import { Button, ErrorText, Field, Txt } from '@/components/primitives';
 import { Sheet, useSheet } from '@/components/sheet';
 import { useToast } from '@/components/toast';
+import { WishOptionsEditor } from '@/components/wish-options';
 import { Space } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
 import { updateWish } from '@/lib/actions';
 import { errorMessage } from '@/lib/api';
 import { parsePriceInput } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
+import { cleanOptions, sortedOptions, type WishOption } from '@/lib/wish-options';
 import type { CollectionDetail, CollectionSummary, Wish } from '@/lib/types';
 
 /**
@@ -33,6 +35,7 @@ function EditForm({ wish, collectionId, canMove }: { wish: Wish; collectionId: s
   const [title, setTitle] = useState(wish.title);
   const [price, setPrice] = useState(wish.price != null ? String(wish.price).replace('.', ',') : '');
   const [note, setNote] = useState(wish.description ?? '');
+  const [options, setOptions] = useState<WishOption[]>(() => sortedOptions(wish.options));
   const [target, setTarget] = useState(collectionId);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +50,7 @@ function EditForm({ wish, collectionId, canMove }: { wish: Wish; collectionId: s
         title: title.trim(),
         price: parsePriceInput(price),
         description: note.trim() || null,
+        options: cleanOptions(options),
         ...(moved && { collectionId: target }),
       });
       haptic.success();
@@ -60,18 +64,19 @@ function EditForm({ wish, collectionId, canMove }: { wish: Wish; collectionId: s
   }
 
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <Txt variant="title2">Modifier</Txt>
       <Field label="Titre" value={title} onChangeText={setTitle} multiline style={{ minHeight: 0 }} />
       <Field label="Prix" value={price} onChangeText={setPrice} keyboardType="decimal-pad" placeholder="0,00" right={<Txt color="text3">€</Txt>} />
-      <Field label="Note" value={note} onChangeText={setNote} placeholder="Taille, couleur, détails…" multiline />
+      <WishOptionsEditor value={options} onChange={setOptions} />
+      <Field label="Note" value={note} onChangeText={setNote} placeholder="Un détail en plus…" multiline />
       {canMove && <CollectionPicker collections={collections} value={target} onChange={setTarget} />}
       <ErrorText message={error} />
       <View style={{ flexDirection: 'row', gap: Space.sm }}>
         <Button title="Annuler" variant="outline" onPress={() => close()} style={{ flex: 1 }} />
         <Button title="Enregistrer" onPress={() => void save()} loading={saving} style={{ flex: 1 }} />
       </View>
-    </View>
+    </ScrollView>
   );
 }
 

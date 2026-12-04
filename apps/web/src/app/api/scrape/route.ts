@@ -16,8 +16,8 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { title, description, imageUrl, images, price, currency } = await scrapeProduct(url);
-    return NextResponse.json({ title, description, imageUrl, images, price, currency });
+    const { title, description, imageUrl, images, price, currency, options } = await scrapeProduct(url);
+    return NextResponse.json({ title, description, imageUrl, images, price, currency, options });
   } catch (e) {
     const code = e instanceof ScrapeError ? e.code : "fetch_failed";
     if (code === "invalid_url") {

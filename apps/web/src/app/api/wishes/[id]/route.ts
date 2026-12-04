@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { deleteFromCloudinary, cloudinaryImageSize } from "@/lib/cloudinary";
 import { canAddTo, getCollectionAccess } from "@/lib/collection-access";
+import { parseWishOptions } from "@/lib/wish-options";
 
 async function canModifyWish(wishId: string, userId: string) {
   const wish = await prisma.wish.findUnique({
@@ -48,6 +49,11 @@ export async function PATCH(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
+  const options = body.options === undefined ? undefined : parseWishOptions(body.options);
+  if (body.options !== undefined && !options) {
+    return NextResponse.json({ error: "Invalid options" }, { status: 400 });
+  }
+
   // New photo: measure it (uploads go through Cloudinary, so this is a tiny JSON request).
   const imageChanged = body.imageUrl !== undefined && body.imageUrl !== wish.imageUrl;
   const size = imageChanged ? await cloudinaryImageSize(body.imageUrl) : null;
@@ -59,6 +65,7 @@ export async function PATCH(
         ...(body.title !== undefined && { title: body.title }),
         ...(body.url !== undefined && { url: body.url }),
         ...(body.description !== undefined && { description: body.description }),
+        ...(options && { options }),
         ...(body.imageUrl !== undefined && { imageUrl: body.imageUrl }),
         ...(imageChanged && { imageWidth: size?.width ?? null, imageHeight: size?.height ?? null }),
         ...(body.price !== undefined && { price: body.price ? parseFloat(body.price) : null }),

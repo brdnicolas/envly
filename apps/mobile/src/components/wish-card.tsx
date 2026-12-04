@@ -5,6 +5,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, Icons } from '@/components/icon';
 import { Txt } from '@/components/primitives';
+import { WishOptionsLine } from '@/components/wish-options';
 import { Colors, Fonts, Radius, Space, Type } from '@/constants/theme';
 import { formatPrice } from '@/lib/api';
 import { domainOf } from '@/lib/format';
@@ -106,6 +107,7 @@ export function WishCard({
         <Txt variant="callout" numberOfLines={2} style={{ fontSize: 13, lineHeight: 17 }}>
           {wish.title}
         </Txt>
+        <WishOptionsLine options={wish.options} />
         {(domain || price) && (
           <View style={styles.meta}>
             <Txt variant="micro" color="text3" numberOfLines={1} style={{ flex: 1 }}>

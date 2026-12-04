@@ -118,6 +118,8 @@ model Wish {
   price            Float?
   position         Int          @default(0)
   isPriority       Boolean      @default(false)
+  /// Gift details picked by the owner (size, colour…): [{ label, value }], at most 6. See lib/wish-options.ts.
+  options          Json?
   /// Set by the owner once the gift arrived: shown as "Déjà offert" and unlocks the thank-you note.
   receivedAt       DateTime?
   collectionId     String

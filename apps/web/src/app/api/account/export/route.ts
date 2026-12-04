@@ -36,7 +36,7 @@ export async function GET(req: Request) {
           createdAt: true,
           wishes: {
             orderBy: [{ position: "asc" }, { createdAt: "asc" }],
-            select: { title: true, url: true, price: true, description: true, isPriority: true, imageUrl: true, receivedAt: true, createdAt: true },
+            select: { title: true, url: true, price: true, description: true, options: true, isPriority: true, imageUrl: true, receivedAt: true, createdAt: true },
           },
         },
       },

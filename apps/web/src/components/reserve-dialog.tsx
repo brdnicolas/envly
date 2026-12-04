@@ -12,10 +12,12 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { WishOptionsList } from "@/components/wish-options";
 
 interface Wish {
   id: string;
   title: string;
+  options?: unknown;
 }
 
 function saveReservationToken(wishId: string, token: string) {
@@ -83,6 +85,8 @@ export function ReserveDialog({
             Entrez votre nom pour que les autres sachent que cet article est pris. Le propriétaire ne verra pas qui a réservé.
           </DialogDescription>
         </DialogHeader>
+        {/* The giver must not miss the size / colour before buying. */}
+        <WishOptionsList options={wish?.options} />
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="reserveName">Votre nom</Label>

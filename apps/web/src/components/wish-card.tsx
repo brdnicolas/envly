@@ -2,6 +2,7 @@
 
 import { thumb } from "@/lib/image";
 import { WishImage } from "@/components/wish-image";
+import { WishOptionsLine } from "@/components/wish-options";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CancelReservationButton, getReservationToken } from "@/components/reserve-dialog";
@@ -13,6 +14,7 @@ interface Wish {
   id: string;
   title: string;
   description: string | null;
+  options?: unknown;
   url: string | null;
   imageUrl: string | null;
   imageOriginalUrl?: string | null;
@@ -197,6 +199,7 @@ export function WishCard({
         ) : (
           <h3 className="text-xs font-medium leading-tight line-clamp-2">{wish.title}</h3>
         )}
+        <WishOptionsLine options={wish.options} />
         {wish.description && (
           <p className="text-[10px] text-muted-foreground line-clamp-2">{wish.description}</p>
         )}

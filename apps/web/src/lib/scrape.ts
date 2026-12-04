@@ -14,6 +14,8 @@ export type ScrapeResult = {
   images: string[];
   price: number | null;
   currency: string | null;
+  /** The variant the link points to (size, colour…), when the page says so. */
+  options: { label: string; value: string }[];
   /** Which extractor provided each field (for debugging / benchmarking). */
   sources: { title: string | null; price: string | null; image: string | null };
 };
@@ -25,6 +27,7 @@ type Candidate = {
   images?: string[];
   price?: number | null;
   currency?: string | null;
+  options?: { label: string; value: string }[];
   /** Images from this source are trusted and skip the junk filter. */
   trustedImages?: boolean;
 };
@@ -513,8 +516,18 @@ function extractJsonLd($: $Doc): Candidate | null {
 
   const images = variants.flatMap((v) => imageUrlsFrom(v.image));
 
+  // A single product (not a group of variants) states its own size / colour.
+  const options: { label: string; value: string }[] = [];
+  if (!hasType(primary, "productgroup")) {
+    const size = htmlToText(str(primary.size) ?? (isRec(primary.size) ? str(primary.size.name) : null));
+    const color = htmlToText(str(primary.color));
+    if (size) options.push({ label: "Taille", value: size });
+    if (color) options.push({ label: "Couleur", value: color });
+  }
+
   return {
     source: "json-ld",
+    options,
     title: htmlToText(str(primary.name)) || null,
     description: htmlToText(str(primary.description)) || null,
     images,
@@ -771,6 +784,15 @@ async function fetchShopify(u: URL): Promise<Candidate | null> {
   const variant =
     variants.find((v) => String(v.id) === wanted) ?? variants.find((v) => v.available) ?? variants[0];
   const cents = Number(variant?.price ?? p.price);
+  // Only when the link picks a variant: otherwise the shopper chose nothing yet.
+  const options: { label: string; value: string }[] = [];
+  if (wanted && variant && String(variant.id) === wanted) {
+    asArray(p.options as unknown[]).forEach((o, i) => {
+      const label = htmlToText(typeof o === "string" ? o : isRec(o) ? str(o.name) : null);
+      const value = htmlToText(str(variant[`option${i + 1}`]));
+      if (label && value && !/^(title|default title)$/i.test(value)) options.push({ label: shopifyLabel(label), value });
+    });
+  }
   const images = [
     ...imageUrlsFrom(isRec(variant?.featured_image) ? variant.featured_image.src : null),
     ...imageUrlsFrom(p.images),
@@ -782,8 +804,18 @@ async function fetchShopify(u: URL): Promise<Candidate | null> {
     description: htmlToText(str(p.description)).slice(0, 1000) || null,
     images,
     price: Number.isFinite(cents) ? validPrice(cents / 100) : null,
+    options,
     trustedImages: true,
   };
+}
+
+/** Shopify option names are the shop's own ("Size", "Taille", "Colour"…): map the common ones to ours. */
+function shopifyLabel(name: string): string {
+  const n = norm(name);
+  if (/^(size|taille|talla|grosse|groesse)$/.test(n)) return "Taille";
+  if (/^(shoesize|pointure)$/.test(n)) return "Pointure";
+  if (/^(colou?r|couleur|farbe|coloris)$/.test(n)) return "Couleur";
+  return name;
 }
 
 function isWooCommerce(html: string) {
@@ -924,6 +956,7 @@ function merge(candidates: Candidate[], base: string, siteName: string | null): 
     images,
     price,
     currency,
+    options: (candidates.find((c) => c.options?.length)?.options ?? []).slice(0, 6),
     sources: { title: title.source, price: priceSource, image: imageSource },
   };
 }

@@ -12,6 +12,8 @@ import { Loader2, Check, Gift, Plus, ImagePlus, Globe, Lock, Puzzle } from "luci
 import { cn } from "@/lib/utils";
 import { useCollections } from "@/hooks/use-data";
 import { useExtension } from "@/lib/extension";
+import { cleanOptions, WishOptionsEditor } from "@/components/wish-options";
+import type { WishOption } from "@/lib/wish-options";
 
 interface Collection {
   id: string;
@@ -134,6 +136,7 @@ function AddPageContent() {
   const [url, setUrl] = useState(sharedUrl);
   const [title, setTitle] = useState(searchParams.get("title") || "");
   const [description, setDescription] = useState("");
+  const [options, setOptions] = useState<WishOption[]>([]);
   const [imageUrl, setImageUrl] = useState(extensionImages[0] || "");
   const [price, setPrice] = useState(fromExtension ? (searchParams.get("price") || "") : "");
   const [images, setImages] = useState<string[]>(extensionImages);
@@ -195,6 +198,7 @@ function AddPageContent() {
         if (imgList.length) setImages(imgList);
         if (bestImage) setImageUrl(bestImage);
         if (data.price) setPrice(String(data.price));
+        if (data.options?.length) setOptions(data.options);
         toast.success("Informations chargées !");
       } else {
         const data = await res.json().catch(() => null);
@@ -293,6 +297,7 @@ function AddPageContent() {
       body: JSON.stringify({
         title,
         description: description || null,
+        options: cleanOptions(options),
         url: url || null,
         imageUrl: imageUrl || null,
         price: price || null,
@@ -456,6 +461,8 @@ function AddPageContent() {
               />
             </div>
 
+            <WishOptionsEditor value={options} onChange={setOptions} />
+
             {/* Note */}
             <div className="space-y-1.5">
               <Label htmlFor="description">Note personnelle (optionnel)</Label>
@@ -463,7 +470,7 @@ function AddPageContent() {
                 id="description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Taille, couleur, détails..."
+                placeholder="Un détail en plus…"
                 rows={2}
               />
             </div>

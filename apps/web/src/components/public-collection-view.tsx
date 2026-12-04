@@ -22,6 +22,7 @@ interface Wish {
   id: string;
   title: string;
   description: string | null;
+  options?: unknown;
   url: string | null;
   imageUrl: string | null;
   imageOriginalUrl?: string | null;

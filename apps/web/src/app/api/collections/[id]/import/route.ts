@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { wishOptions } from "@/lib/wish-options";
 
 /** Copy some of my wishes (from any of my lists) into this list. Duplicates (same link or title) are skipped. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -20,7 +21,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const wishIds: string[] = Array.isArray(body.wishIds) ? body.wishIds.filter((x: unknown) => typeof x === "string").slice(0, 100) : [];
   const sources = await prisma.wish.findMany({
     where: { id: { in: wishIds }, collection: { userId }, NOT: { collectionId: id } },
-    select: { title: true, url: true, description: true, imageUrl: true, imageOriginalUrl: true, imageWidth: true, imageHeight: true, price: true },
+    select: { title: true, url: true, description: true, options: true, imageUrl: true, imageOriginalUrl: true, imageWidth: true, imageHeight: true, price: true },
   });
 
   const seen = new Set(target.wishes.flatMap((w) => [w.url, w.title].filter(Boolean) as string[]));
@@ -28,7 +29,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const fresh = sources.filter((w) => !seen.has(w.url ?? "") && !seen.has(w.title));
 
   await prisma.wish.createMany({
-    data: fresh.map((w) => ({ ...w, collectionId: id, creatorId: userId, position: ++position })),
+    data: fresh.map((w) => ({ ...w, options: wishOptions(w.options), collectionId: id, creatorId: userId, position: ++position })),
   });
   await prisma.collection.update({ where: { id }, data: { updatedAt: new Date() } });
   return NextResponse.json({ imported: fresh.length, skipped: sources.length - fresh.length });

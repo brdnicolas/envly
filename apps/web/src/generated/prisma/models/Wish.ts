@@ -90,6 +90,7 @@ export type WishCountAggregateOutputType = {
   price: number
   position: number
   isPriority: number
+  options: number
   receivedAt: number
   collectionId: number
   creatorId: number
@@ -163,6 +164,7 @@ export type WishCountAggregateInputType = {
   price?: true
   position?: true
   isPriority?: true
+  options?: true
   receivedAt?: true
   collectionId?: true
   creatorId?: true
@@ -269,6 +271,7 @@ export type WishGroupByOutputType = {
   price: number | null
   position: number
   isPriority: boolean
+  options: runtime.JsonValue | null
   receivedAt: Date | null
   collectionId: string
   creatorId: string | null
@@ -311,6 +314,7 @@ export type WishWhereInput = {
   price?: Prisma.FloatNullableFilter<"Wish"> | number | null
   position?: Prisma.IntFilter<"Wish"> | number
   isPriority?: Prisma.BoolFilter<"Wish"> | boolean
+  options?: Prisma.JsonNullableFilter<"Wish">
   receivedAt?: Prisma.DateTimeNullableFilter<"Wish"> | Date | string | null
   collectionId?: Prisma.StringFilter<"Wish"> | string
   creatorId?: Prisma.StringNullableFilter<"Wish"> | string | null
@@ -333,6 +337,7 @@ export type WishOrderByWithRelationInput = {
   price?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
   isPriority?: Prisma.SortOrder
+  options?: Prisma.SortOrderInput | Prisma.SortOrder
   receivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   collectionId?: Prisma.SortOrder
   creatorId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -358,6 +363,7 @@ export type WishWhereUniqueInput = Prisma.AtLeast<{
   price?: Prisma.FloatNullableFilter<"Wish"> | number | null
   position?: Prisma.IntFilter<"Wish"> | number
   isPriority?: Prisma.BoolFilter<"Wish"> | boolean
+  options?: Prisma.JsonNullableFilter<"Wish">
   receivedAt?: Prisma.DateTimeNullableFilter<"Wish"> | Date | string | null
   collectionId?: Prisma.StringFilter<"Wish"> | string
   creatorId?: Prisma.StringNullableFilter<"Wish"> | string | null
@@ -380,6 +386,7 @@ export type WishOrderByWithAggregationInput = {
   price?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
   isPriority?: Prisma.SortOrder
+  options?: Prisma.SortOrderInput | Prisma.SortOrder
   receivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   collectionId?: Prisma.SortOrder
   creatorId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -407,6 +414,7 @@ export type WishScalarWhereWithAggregatesInput = {
   price?: Prisma.FloatNullableWithAggregatesFilter<"Wish"> | number | null
   position?: Prisma.IntWithAggregatesFilter<"Wish"> | number
   isPriority?: Prisma.BoolWithAggregatesFilter<"Wish"> | boolean
+  options?: Prisma.JsonNullableWithAggregatesFilter<"Wish">
   receivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Wish"> | Date | string | null
   collectionId?: Prisma.StringWithAggregatesFilter<"Wish"> | string
   creatorId?: Prisma.StringNullableWithAggregatesFilter<"Wish"> | string | null
@@ -426,6 +434,7 @@ export type WishCreateInput = {
   price?: number | null
   position?: number
   isPriority?: boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -446,6 +455,7 @@ export type WishUncheckedCreateInput = {
   price?: number | null
   position?: number
   isPriority?: boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Date | string | null
   collectionId: string
   creatorId?: string | null
@@ -466,6 +476,7 @@ export type WishUpdateInput = {
   price?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -486,6 +497,7 @@ export type WishUncheckedUpdateInput = {
   price?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   collectionId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -506,6 +518,7 @@ export type WishCreateManyInput = {
   price?: number | null
   position?: number
   isPriority?: boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Date | string | null
   collectionId: string
   creatorId?: string | null
@@ -525,6 +538,7 @@ export type WishUpdateManyMutationInput = {
   price?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -542,6 +556,7 @@ export type WishUncheckedUpdateManyInput = {
   price?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   collectionId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -571,6 +586,7 @@ export type WishCountOrderByAggregateInput = {
   price?: Prisma.SortOrder
   position?: Prisma.SortOrder
   isPriority?: Prisma.SortOrder
+  options?: Prisma.SortOrder
   receivedAt?: Prisma.SortOrder
   collectionId?: Prisma.SortOrder
   creatorId?: Prisma.SortOrder
@@ -761,6 +777,7 @@ export type WishCreateWithoutCreatorInput = {
   price?: number | null
   position?: number
   isPriority?: boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -780,6 +797,7 @@ export type WishUncheckedCreateWithoutCreatorInput = {
   price?: number | null
   position?: number
   isPriority?: boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Date | string | null
   collectionId: string
   createdAt?: Date | string
@@ -828,6 +846,7 @@ export type WishScalarWhereInput = {
   price?: Prisma.FloatNullableFilter<"Wish"> | number | null
   position?: Prisma.IntFilter<"Wish"> | number
   isPriority?: Prisma.BoolFilter<"Wish"> | boolean
+  options?: Prisma.JsonNullableFilter<"Wish">
   receivedAt?: Prisma.DateTimeNullableFilter<"Wish"> | Date | string | null
   collectionId?: Prisma.StringFilter<"Wish"> | string
   creatorId?: Prisma.StringNullableFilter<"Wish"> | string | null
@@ -847,6 +866,7 @@ export type WishCreateWithoutCollectionInput = {
   price?: number | null
   position?: number
   isPriority?: boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -866,6 +886,7 @@ export type WishUncheckedCreateWithoutCollectionInput = {
   price?: number | null
   position?: number
   isPriority?: boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Date | string | null
   creatorId?: string | null
   createdAt?: Date | string
@@ -911,6 +932,7 @@ export type WishCreateWithoutReservationInput = {
   price?: number | null
   position?: number
   isPriority?: boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -930,6 +952,7 @@ export type WishUncheckedCreateWithoutReservationInput = {
   price?: number | null
   position?: number
   isPriority?: boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Date | string | null
   collectionId: string
   creatorId?: string | null
@@ -965,6 +988,7 @@ export type WishUpdateWithoutReservationInput = {
   price?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -984,6 +1008,7 @@ export type WishUncheckedUpdateWithoutReservationInput = {
   price?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   collectionId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1003,6 +1028,7 @@ export type WishCreateManyCreatorInput = {
   price?: number | null
   position?: number
   isPriority?: boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Date | string | null
   collectionId: string
   createdAt?: Date | string
@@ -1021,6 +1047,7 @@ export type WishUpdateWithoutCreatorInput = {
   price?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1040,6 +1067,7 @@ export type WishUncheckedUpdateWithoutCreatorInput = {
   price?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   collectionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1059,6 +1087,7 @@ export type WishUncheckedUpdateManyWithoutCreatorInput = {
   price?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   collectionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1077,6 +1106,7 @@ export type WishCreateManyCollectionInput = {
   price?: number | null
   position?: number
   isPriority?: boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Date | string | null
   creatorId?: string | null
   createdAt?: Date | string
@@ -1095,6 +1125,7 @@ export type WishUpdateWithoutCollectionInput = {
   price?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1114,6 +1145,7 @@ export type WishUncheckedUpdateWithoutCollectionInput = {
   price?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   creatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1133,6 +1165,7 @@ export type WishUncheckedUpdateManyWithoutCollectionInput = {
   price?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   creatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1153,6 +1186,7 @@ export type WishSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   price?: boolean
   position?: boolean
   isPriority?: boolean
+  options?: boolean
   receivedAt?: boolean
   collectionId?: boolean
   creatorId?: boolean
@@ -1175,6 +1209,7 @@ export type WishSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   price?: boolean
   position?: boolean
   isPriority?: boolean
+  options?: boolean
   receivedAt?: boolean
   collectionId?: boolean
   creatorId?: boolean
@@ -1196,6 +1231,7 @@ export type WishSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   price?: boolean
   position?: boolean
   isPriority?: boolean
+  options?: boolean
   receivedAt?: boolean
   collectionId?: boolean
   creatorId?: boolean
@@ -1217,6 +1253,7 @@ export type WishSelectScalar = {
   price?: boolean
   position?: boolean
   isPriority?: boolean
+  options?: boolean
   receivedAt?: boolean
   collectionId?: boolean
   creatorId?: boolean
@@ -1224,7 +1261,7 @@ export type WishSelectScalar = {
   updatedAt?: boolean
 }
 
-export type WishOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "url" | "title" | "description" | "imageUrl" | "imageOriginalUrl" | "imageWidth" | "imageHeight" | "price" | "position" | "isPriority" | "receivedAt" | "collectionId" | "creatorId" | "createdAt" | "updatedAt", ExtArgs["result"]["wish"]>
+export type WishOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "url" | "title" | "description" | "imageUrl" | "imageOriginalUrl" | "imageWidth" | "imageHeight" | "price" | "position" | "isPriority" | "options" | "receivedAt" | "collectionId" | "creatorId" | "createdAt" | "updatedAt", ExtArgs["result"]["wish"]>
 export type WishInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   collection?: boolean | Prisma.CollectionDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.Wish$creatorArgs<ExtArgs>
@@ -1261,6 +1298,10 @@ export type $WishPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     price: number | null
     position: number
     isPriority: boolean
+    /**
+     * Gift details picked by the owner (size, colour…): [{ label, value }], at most 6. See lib/wish-options.ts.
+     */
+    options: runtime.JsonValue | null
     /**
      * Set by the owner once the gift arrived: shown as "Déjà offert" and unlocks the thank-you note.
      */
@@ -1706,6 +1747,7 @@ export interface WishFieldRefs {
   readonly price: Prisma.FieldRef<"Wish", 'Float'>
   readonly position: Prisma.FieldRef<"Wish", 'Int'>
   readonly isPriority: Prisma.FieldRef<"Wish", 'Boolean'>
+  readonly options: Prisma.FieldRef<"Wish", 'Json'>
   readonly receivedAt: Prisma.FieldRef<"Wish", 'DateTime'>
   readonly collectionId: Prisma.FieldRef<"Wish", 'String'>
   readonly creatorId: Prisma.FieldRef<"Wish", 'String'>

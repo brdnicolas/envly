@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import { canAddTo, getCollectionAccess } from "@/lib/collection-access";
+import { parseWishOptions } from "@/lib/wish-options";
 
 /** All my wishes across my own lists (for importing into another list). */
 export async function GET() {
@@ -37,10 +38,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { title, url, description, imageUrl, price, collectionId } = await req.json();
+  const { title, url, description, imageUrl, price, collectionId, options: rawOptions } = await req.json();
 
   if (!title || !collectionId) {
     return NextResponse.json({ error: "Title and collection are required" }, { status: 400 });
+  }
+  const options = parseWishOptions(rawOptions);
+  if (!options) {
+    return NextResponse.json({ error: "Invalid options" }, { status: 400 });
   }
 
   const role = await getCollectionAccess(collectionId, session.user.id);
@@ -70,6 +75,7 @@ export async function POST(req: Request) {
         title,
         url,
         description,
+        options,
         imageUrl: finalImageUrl,
         imageOriginalUrl,
         imageWidth,

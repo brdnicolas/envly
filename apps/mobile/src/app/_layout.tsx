@@ -102,6 +102,7 @@ function App() {
             <Stack.Screen name="options" options={SHEET} />
             <Stack.Screen name="followers" options={SHEET} />
             <Stack.Screen name="wish-edit" options={SHEET} />
+            <Stack.Screen name="share-tip" options={SHEET} />
             <Stack.Screen name="collection-members" options={SHEET} />
             <Stack.Screen name="santa/exclusion" options={SHEET} />
             <Stack.Screen name="wish/[id]" options={{ headerShown: false, presentation: 'modal' }} />
@@ -165,6 +166,8 @@ function ShareHandler() {
         pathname: '/add',
         params: {
           url,
+          // Tells the add screen the wish came from the share sheet (no "use Partager" tip).
+          via: 'share',
           ...(meta['envly:title'] && { title: meta['envly:title'] }),
           ...(meta['envly:price'] && { price: meta['envly:price'] }),
           ...(meta['envly:images'] && { images: meta['envly:images'] }),

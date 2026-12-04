@@ -20,11 +20,14 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { ImagePlus } from "lucide-react";
+import { cleanOptions, WishOptionsEditor } from "@/components/wish-options";
+import { wishOptions, type WishOption } from "@/lib/wish-options";
 
 interface Wish {
   id: string;
   title: string;
   description: string | null;
+  options?: unknown;
   url: string | null;
   imageUrl: string | null;
   price: number | null;
@@ -48,6 +51,7 @@ export function EditWishDialog({
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [description, setDescription] = useState("");
+  const [options, setOptions] = useState<WishOption[]>([]);
   const [imageUrl, setImageUrl] = useState("");
   const [price, setPrice] = useState("");
   const [collectionId, setCollectionId] = useState("");
@@ -61,6 +65,7 @@ export function EditWishDialog({
       setTitle(wish.title);
       setUrl(wish.url || "");
       setDescription(wish.description || "");
+      setOptions(wishOptions(wish.options));
       setImageUrl(wish.imageUrl || "");
       setPrice(wish.price ? String(wish.price) : "");
       setCollectionId(wish.collectionId || "");
@@ -115,6 +120,7 @@ export function EditWishDialog({
         title,
         url: url || null,
         description: description || null,
+        options: cleanOptions(options),
         imageUrl: imageUrl || null,
         price: price || null,
         collectionId: collectionId || undefined,
@@ -160,13 +166,15 @@ export function EditWishDialog({
             />
           </div>
 
+          <WishOptionsEditor value={options} onChange={setOptions} />
+
           <div className="space-y-1.5">
-            <Label htmlFor="edit-description">Description (optionnelle)</Label>
+            <Label htmlFor="edit-description">Note (optionnelle)</Label>
             <Textarea
               id="edit-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Couleur, taille ou autres détails..."
+              placeholder="Un détail en plus…"
               rows={2}
             />
           </div>

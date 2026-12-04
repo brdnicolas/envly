@@ -7,8 +7,8 @@ import { Button, Txt } from '@/components/primitives';
 import { Colors, Fonts, Radius, Space } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 
-const GOLD = '#E8C872';
-const GOLD_SOFT = 'rgba(232,200,114,0.12)';
+export const GOLD = '#E8C872';
+export const GOLD_SOFT = 'rgba(232,200,114,0.12)';
 
 /**
  * Welcome tour after sign-up: add a wish from any shop, share the list, secret reservations.
@@ -81,7 +81,7 @@ function Title({ eyebrow, title, text }: { eyebrow: string; title: string; text:
   );
 }
 
-function Step({ n, children }: { n: number; children: React.ReactNode }) {
+export function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <View style={styles.step}>
       <View style={styles.stepN}>
@@ -97,7 +97,7 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
 }
 
 /** A share sheet row, Envly highlighted. */
-function ShareSheetMock() {
+export function ShareSheetMock() {
   const apps: { label: string; icon: IconName; on?: boolean }[] = [
     { label: 'Messages', icon: { ios: 'message.fill', android: 'sms' } },
     { label: 'Mail', icon: Icons.envelope },

@@ -1,3 +1,5 @@
+import type { WishOption } from '@/lib/wish-options';
+
 export type User = {
   id: string;
   email: string | null;
@@ -42,6 +44,8 @@ export type Wish = {
   imageWidth?: number | null;
   imageHeight?: number | null;
   price: number | null;
+  /** Gift details (size, colour…): see lib/wish-options.ts. */
+  options?: WishOption[] | null;
   isPriority: boolean;
   /** Owner marked the gift as received ("Déjà offert" for friends). */
   receivedAt?: string | null;
@@ -77,6 +81,8 @@ export type ScrapeResult = {
   images: string[];
   price: number | null;
   currency: string | null;
+  /** The variant the link points to (size, colour…), when the shop says so. */
+  options?: WishOption[];
 };
 
 export type Person = { id: string; name: string | null; image: string | null };

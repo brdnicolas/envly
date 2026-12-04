@@ -14,18 +14,21 @@ import { CollectionPicker } from '@/components/collection-picker';
 import { usePageReader } from '@/components/page-reader';
 import { Button, Divider, ErrorText, Field, Skeleton, Txt } from '@/components/primitives';
 import { useToast } from '@/components/toast';
+import { WishOptionsEditor } from '@/components/wish-options';
 import { Colors, Radius, Space } from '@/constants/theme';
 import { invalidate, useApi } from '@/hooks/use-api';
+import { recordAdd } from '@/lib/add-habits';
 import { api, errorMessage, extractUrl } from '@/lib/api';
 import { domainOf, parsePriceInput } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import type { CollectionSummary, ScrapeResult } from '@/lib/types';
+import { cleanOptions, type WishOption } from '@/lib/wish-options';
 
 export default function AddWishScreen() {
   const insets = useSafeAreaInsets();
   const modalTop = useModalTop();
   const toast = useToast();
-  const params = useLocalSearchParams<{ url?: string; collectionId?: string; title?: string; price?: string; images?: string }>();
+  const params = useLocalSearchParams<{ url?: string; collectionId?: string; title?: string; price?: string; images?: string; via?: string }>();
   const shared = parseShared(params);
   const { data: collections } = useApi<CollectionSummary[]>('/api/collections');
 
@@ -33,6 +36,7 @@ export default function AddWishScreen() {
   const [title, setTitle] = useState(shared?.title ?? '');
   const [price, setPrice] = useState(shared?.price ?? '');
   const [note, setNote] = useState('');
+  const [options, setOptions] = useState<WishOption[]>([]);
   const [images, setImages] = useState<string[]>(shared?.images ?? []);
   const [imageUrl, setImageUrl] = useState(shared?.images[0] ?? '');
   const [collectionId, setCollectionId] = useState(params.collectionId ?? '');
@@ -85,9 +89,11 @@ export default function AddWishScreen() {
     const fromServer = api<ScrapeResult>('/api/scrape', { method: 'POST', body: { url: clean } })
       .then((r) => {
         const list = r.imageUrl && !r.images.includes(r.imageUrl) ? [r.imageUrl, ...r.images] : r.images;
-        return { title: r.title, price: r.price, images: list };
+        return { title: r.title, price: r.price, images: list, options: r.options ?? [] };
       })
       .catch(() => null);
+    // The page's variant (size, colour…), whichever source fills the rest.
+    void fromServer.then((r) => r?.options.length && setOptions((cur) => (cur.length ? cur : r.options)));
     const fromDevice = reader.read(clean);
 
     // Device usually wins on blocked sites; server is faster elsewhere.
@@ -153,6 +159,7 @@ export default function AddWishScreen() {
           title: title.trim(),
           url: url.trim() || null,
           description: note.trim() || null,
+          options: cleanOptions(options),
           imageUrl: imageUrl || null,
           price: parsePriceInput(price),
           collectionId: selectedCollectionId,
@@ -160,8 +167,11 @@ export default function AddWishScreen() {
       });
       invalidate('/api/collections');
       haptic.success();
-      toast('Souhait ajouté');
+      // Nudge towards "Partager → Envly": a tip after a pasted link, a cheer after the first share.
+      const nudge = await recordAdd(params.via === 'share' ? 'share' : url.trim() ? 'paste' : 'manual').catch(() => null);
+      toast(nudge === 'celebrate' ? 'Ajouté depuis la boutique, bien joué !' : 'Souhait ajouté');
       router.back();
+      if (nudge === 'tip') setTimeout(() => router.push('/share-tip'), 400);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -296,7 +306,8 @@ export default function AddWishScreen() {
                 keyboardType="decimal-pad"
                 right={<Txt color="text3">€</Txt>}
               />
-              <Field label="Note (optionnel)" value={note} onChangeText={setNote} placeholder="Taille, couleur, détails…" multiline />
+              <WishOptionsEditor value={options} onChange={setOptions} />
+              <Field label="Note (optionnel)" value={note} onChangeText={setNote} placeholder="Un détail en plus…" multiline />
 
               <CollectionPicker collections={collections} value={selectedCollectionId} onChange={setCollectionId} />
             </Animated.View>
