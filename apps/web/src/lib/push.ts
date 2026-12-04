@@ -36,6 +36,9 @@ export async function sendPush(userIds: string[], message: PushMessage) {
             title: message.title,
             body: message.body,
             sound: "default",
+            // Android: heads-up banner on the high-importance channel, delivered right away even in Doze.
+            priority: "high",
+            channelId: "alerts",
             data: message.url ? { url: message.url } : {},
           }))
         ),
@@ -46,7 +49,10 @@ export async function sendPush(userIds: string[], message: PushMessage) {
       }
       const { data } = (await res.json()) as { data: Ticket[] };
       data.forEach((ticket, j) => {
-        if (ticket.status === "error" && ticket.details?.error === "DeviceNotRegistered") dead.push(batch[j]);
+        if (ticket.status !== "error") return;
+        if (ticket.details?.error === "DeviceNotRegistered") dead.push(batch[j]);
+        // e.g. InvalidCredentials = the FCM key isn't uploaded to EAS (Android) / APNs key missing (iOS).
+        else console.error("[push] ticket error", ticket.details?.error, (ticket as { message?: string }).message);
       });
     }
 

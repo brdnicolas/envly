@@ -32,12 +32,16 @@ function projectId(): string | undefined {
 export async function registerForPush({ ask }: { ask: boolean }) {
   try {
     // Android 13+: the permission prompt only appears once a notification channel exists.
+    // "alerts" (high importance = banner + sound) is the one the server sends to; a channel's importance
+    // can't be raised once created, hence a new id rather than changing "default".
     if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('default', {
-        name: 'Envly',
-        importance: AndroidImportance.DEFAULT,
+      await Notifications.setNotificationChannelAsync('alerts', {
+        name: 'Notifications',
+        importance: AndroidImportance.HIGH,
         lightColor: '#E8C872',
+        sound: 'default',
       });
+      await Notifications.deleteNotificationChannelAsync('default').catch(() => {});
     }
     let { status } = await Notifications.getPermissionsAsync();
     if (status !== 'granted' && ask) ({ status } = await Notifications.requestPermissionsAsync());
