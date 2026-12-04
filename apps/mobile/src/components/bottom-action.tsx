@@ -1,6 +1,6 @@
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Platform, Pressable, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,7 +9,7 @@ import { Txt } from '@/components/primitives';
 import { Colors, Fonts, Radius } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 
-const HEIGHT = 40;
+const HEIGHT = 44;
 const GLASS = isLiquidGlassAvailable();
 
 /** Height to leave under scrolling content so the last item clears the pill. */
@@ -33,7 +33,9 @@ export function useScrollReveal() {
 /** Small floating glass capsule: "+ Ajouter". Content scrolls underneath. */
 export function BottomAction({ title, onPress, visible = true }: { title: string; onPress: () => void; visible?: boolean }) {
   const insets = useSafeAreaInsets();
-  const bottom = Math.max(insets.bottom - 6, 12);
+  // iOS: tuck into the home-indicator area like system pills. Android: the gesture bar is thin and
+  // sits at the very edge, so stay clearly above it.
+  const bottom = Platform.OS === 'ios' ? Math.max(insets.bottom - 6, 12) : insets.bottom + 14;
 
   const animated = useAnimatedStyle(() => ({
     opacity: withTiming(visible ? 1 : 0, { duration: 180 }),
@@ -42,7 +44,7 @@ export function BottomAction({ title, onPress, visible = true }: { title: string
 
   const content = (
     <View style={styles.content}>
-      <Icon name={Icons.plus} size={15} weight="semibold" />
+      <Icon name={Icons.plus} size={16} weight="semibold" />
       <Txt style={styles.label}>{title}</Txt>
     </View>
   );
@@ -72,8 +74,8 @@ export function BottomAction({ title, onPress, visible = true }: { title: string
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   shadow: { shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
-  pill: { height: HEIGHT, borderRadius: Radius.pill, overflow: 'hidden', justifyContent: 'center', paddingHorizontal: 16 },
+  pill: { height: HEIGHT, borderRadius: Radius.pill, overflow: 'hidden', justifyContent: 'center', paddingHorizontal: 19 },
   fallback: { backgroundColor: Colors.elevated, borderWidth: StyleSheet.hairlineWidth, borderColor: Colors.borderStrong },
   content: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  label: { fontFamily: Fonts.semibold, fontSize: 14, color: Colors.text },
+  label: { fontFamily: Fonts.semibold, fontSize: 15, color: Colors.text },
 });
