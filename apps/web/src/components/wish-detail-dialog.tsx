@@ -70,7 +70,16 @@ export function WishDetailDialog({
         {wish && (
           <div className="grid md:grid-cols-[1.05fr_1fr]">
             {/* Product stage */}
-            <div className="relative flex items-center justify-center bg-white p-8 min-h-[260px] md:min-h-[480px]">
+            <div className="relative flex items-center justify-center overflow-hidden bg-white p-4 md:p-6 min-h-[260px] md:min-h-[480px]">
+              {wish.imageUrl && (
+                // The same photo, blurred, fills the frame: white stays white for packshots, while real
+                // photos don't sit in a white border.
+                <div
+                  aria-hidden
+                  className="absolute -inset-12 bg-cover bg-center blur-2xl"
+                  style={{ backgroundImage: `url("${thumb(wish.imageUrl, 200)}")` }}
+                />
+              )}
               {wish.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -79,7 +88,7 @@ export function WishDetailDialog({
                     if (wish.imageOriginalUrl && e.currentTarget.src !== wish.imageOriginalUrl) e.currentTarget.src = wish.imageOriginalUrl;
                   }}
                   alt={wish.title}
-                  className="max-h-[300px] md:max-h-[400px] w-full object-contain"
+                  className="relative max-h-[320px] md:max-h-[440px] w-full object-contain"
                 />
               ) : (
                 <Gift className="h-12 w-12 text-neutral-300" />

@@ -183,6 +183,11 @@ function WishDetail() {
           accessibilityLabel={isFriend ? 'Photo du produit' : 'Photo du produit. Toucher deux fois pour ajouter aux favoris.'}
           style={styles.imageCard}>
           {w.imageUrl ? (
+            // Behind the photo, the same photo blurred: white stays white for packshots, and real photos
+            // (taller or wider than the frame) don't end up in white bands.
+            <Image alt="" source={w.imageUrl} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={40} />
+          ) : null}
+          {w.imageUrl ? (
             <Image
               alt=""
               source={w.imageUrl}
