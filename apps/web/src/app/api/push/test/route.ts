@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isAdmin } from "@/lib/admin";
 
 export const maxDuration = 30;
 
@@ -10,13 +11,20 @@ export const maxDuration = 30;
  * mine and returns Expo's raw answers: the ticket (accepted?) and, a few seconds later, the receipt
  * (delivered to Apple / Google?). Errors read like "InvalidCredentials" (FCM key not on EAS) or
  * "DeviceNotRegistered" (app uninstalled). No device listed = the app never registered a token.
+ * Admins (ADMIN_EMAILS) can target another account: /api/push/test?userId=…
  */
-export async function GET() {
+export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  const asked = new URL(req.url).searchParams.get("userId");
+  if (asked && asked !== session.user.id && !(await isAdmin())) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  const userId = asked || session.user.id;
+
   const devices = await prisma.pushToken.findMany({
-    where: { userId: session.user.id },
+    where: { userId },
     select: { token: true, platform: true, createdAt: true, updatedAt: true },
   });
   if (!devices.length) {
