@@ -9,15 +9,6 @@ import { WishDetailDialog } from "@/components/wish-detail-dialog";
 import { ReserveDialog } from "@/components/reserve-dialog";
 import { MasonryGrid } from "@/components/masonry-grid";
 import { Badge } from "@/components/ui/badge";
-import { FollowButton } from "@/components/follow-button";
-import { FollowedBy } from "@/components/followed-by";
-
-interface FollowData {
-  collectionId: string;
-  initialFollowing: boolean;
-  followers: { name: string | null; image: string | null }[];
-  totalFollowers: number;
-}
 
 interface Wish {
   id: string;
@@ -52,7 +43,6 @@ export function PublicCollectionView({
   wishes: initialWishes,
   isOwner,
   isCollaborator = false,
-  followData,
 }: {
   collection: {
     name: string;
@@ -64,7 +54,6 @@ export function PublicCollectionView({
   wishes: Wish[];
   isOwner: boolean;
   isCollaborator?: boolean;
-  followData?: FollowData;
 }) {
   const [wishes, setWishes] = useState(initialWishes);
   const [reserveWish, setReserveWish] = useState<Wish | null>(null);
@@ -141,21 +130,6 @@ export function PublicCollectionView({
                 collection.ownerName
               )}
             </p>
-          )}
-          {followData && (
-            <div className="flex items-center gap-3 mt-2">
-              <FollowButton
-                type="collection"
-                targetId={followData.collectionId}
-                initialFollowing={followData.initialFollowing}
-              />
-              {followData.totalFollowers > 0 && (
-                <FollowedBy
-                  followers={followData.followers}
-                  totalCount={followData.totalFollowers}
-                />
-              )}
-            </div>
           )}
         </div>
 

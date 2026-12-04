@@ -2,17 +2,16 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { UserPlus, UserCheck, Heart, HeartOff } from "lucide-react";
+import { UserPlus, UserCheck } from "lucide-react";
 
 interface FollowButtonProps {
-  type: "user" | "collection";
+  type: "user";
   targetId: string;
   initialFollowing: boolean;
   size?: "sm" | "default";
 }
 
 export function FollowButton({
-  type,
   targetId,
   initialFollowing,
   size = "sm",
@@ -23,17 +22,10 @@ export function FollowButton({
   const toggle = async () => {
     setLoading(true);
     try {
-      const endpoint =
-        type === "user" ? "/api/follows/users" : "/api/follows/collections";
-      const body =
-        type === "user"
-          ? { userId: targetId }
-          : { collectionId: targetId };
-
-      const res = await fetch(endpoint, {
+      const res = await fetch("/api/follows/users", {
         method: isFollowing ? "DELETE" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ userId: targetId }),
       });
 
       if (res.ok) {
@@ -43,30 +35,6 @@ export function FollowButton({
       setLoading(false);
     }
   };
-
-  if (type === "collection") {
-    return (
-      <Button
-        variant={isFollowing ? "outline" : "default"}
-        size={size}
-        onClick={toggle}
-        disabled={loading}
-        className="rounded-xl"
-      >
-        {isFollowing ? (
-          <>
-            <HeartOff className="h-4 w-4 mr-1.5" />
-            Ne plus suivre
-          </>
-        ) : (
-          <>
-            <Heart className="h-4 w-4 mr-1.5" />
-            Suivre
-          </>
-        )}
-      </Button>
-    );
-  }
 
   return (
     <Button

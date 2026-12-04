@@ -61,14 +61,6 @@ export default async function PublicWishlistPage({
         orderBy: [{ isPriority: "desc" }, { createdAt: "desc" }],
       },
       user: { select: { id: true, name: true, slug: true } },
-      followers: {
-        select: {
-          user: { select: { name: true, image: true } },
-        },
-        orderBy: { createdAt: "desc" },
-        take: 3,
-      },
-      _count: { select: { followers: true } },
     },
   });
 
@@ -97,19 +89,6 @@ export default async function PublicWishlistPage({
   // Private lists exist only for their owner, editors and the people they're shared with.
   if (!collection.isPublic && !isOwner && !isCollaborator && !isMember) notFound();
 
-  let initialFollowing = false;
-  if (session?.user?.id && !isOwner) {
-    const existing = await prisma.collectionFollow.findUnique({
-      where: {
-        userId_collectionId: {
-          userId: session.user.id,
-          collectionId: collection.id,
-        },
-      },
-    });
-    initialFollowing = !!existing;
-  }
-
   // Key privacy logic: strip reservation data for the owner
   const wishes = collection.wishes.map((wish) => ({
     id: wish.id,
@@ -127,8 +106,6 @@ export default async function PublicWishlistPage({
     // Only the display name: the token (which cancels the reservation) and the reserver stay server-side.
     reservation: isOwner || isCollaborator || !wish.reservation ? null : { reservedBy: wish.reservation.reservedBy },
   }));
-
-  const recentFollowers = collection.followers.map((f) => f.user);
 
   // Structured data: the list as an ItemList of products (rich results, Google Shopping signals).
   const listLd = {
@@ -164,16 +141,6 @@ export default async function PublicWishlistPage({
       wishes={wishes}
       isOwner={isOwner}
       isCollaborator={isCollaborator}
-      followData={
-        session && !isOwner
-          ? {
-              collectionId: collection.id,
-              initialFollowing,
-              followers: recentFollowers,
-              totalFollowers: collection._count.followers,
-            }
-          : undefined
-      }
     />
     </>
   );

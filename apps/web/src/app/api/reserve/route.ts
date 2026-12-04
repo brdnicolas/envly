@@ -38,6 +38,22 @@ export async function POST(req: Request) {
     data: { wishId, reservedBy, token, reserverId: session?.user?.id ?? null },
   });
 
+  // Signed-in giver: follow the list silently, so they get its J-14 / J-3 reminders (the only way to hear
+  // about a private list shared by link). Not for the owner or their editors.
+  const userId = session?.user?.id;
+  if (userId) {
+    const list = await prisma.wish.findUnique({ where: { id: wishId }, select: { collectionId: true, collection: { select: { userId: true } } } });
+    if (list && list.collection.userId !== userId) {
+      await prisma.collectionFollow
+        .upsert({
+          where: { userId_collectionId: { userId, collectionId: list.collectionId } },
+          create: { userId, collectionId: list.collectionId },
+          update: {},
+        })
+        .catch(() => null);
+    }
+  }
+
   return NextResponse.json({ id: reservation.id, token });
 }
 
