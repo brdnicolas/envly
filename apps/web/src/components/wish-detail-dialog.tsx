@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { ArrowUpRight, Check, Gift, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -15,6 +16,8 @@ type Wish = {
   url: string | null;
   imageUrl: string | null;
   imageOriginalUrl?: string | null;
+  imageWidth?: number | null;
+  imageHeight?: number | null;
   price: number | null;
   isPriority?: boolean;
   reservation?: { reservedBy: string } | null;
@@ -28,6 +31,53 @@ function domainOf(url: string | null) {
   } catch {
     return null;
   }
+}
+
+/**
+ * The photo, full-bleed like on the cards (edge to edge, no frame), whatever the photo: white packshot or
+ * real-life shot.
+ */
+function Stage({ wish }: { wish: Wish }) {
+  const known = wish.imageWidth && wish.imageHeight ? wish.imageWidth / wish.imageHeight : null;
+  const [loaded, setLoaded] = useState<number | null>(null);
+  const raw = known ?? loaded ?? 1;
+  const ratio = Math.min(Math.max(raw, 0.72), 1.4);
+  // Desktop column is portrait: a landscape photo (mostly white packshots) is shown whole on the white
+  // column instead of being cropped.
+  const wide = raw > 1.05;
+
+  return (
+    // Phones: the photo's own ratio. Desktop: as tall as the info column (at least 480px), photo covering it.
+    <div
+      className="relative min-w-0 max-h-[55vh] overflow-hidden bg-white aspect-[var(--ratio)] md:aspect-auto md:max-h-none md:min-h-[480px]"
+      style={{ "--ratio": ratio } as React.CSSProperties}
+    >
+      {wish.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={thumb(wish.imageUrl, 900)}
+          onLoad={(e) => {
+            const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+            if (w && h) setLoaded(w / h);
+          }}
+          onError={(e) => {
+            if (wish.imageOriginalUrl && e.currentTarget.src !== wish.imageOriginalUrl) e.currentTarget.src = wish.imageOriginalUrl;
+          }}
+          alt={wish.title}
+          className={`absolute inset-0 h-full w-full object-cover ${wide ? "md:object-contain md:p-6" : ""}`}
+        />
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center bg-muted/30">
+          <Gift className="h-12 w-12 text-muted-foreground/40" />
+        </div>
+      )}
+      {wish.isPriority && (
+        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-semibold text-black">
+          <Star className="h-3 w-3 fill-current" /> Coup de cœur
+        </span>
+      )}
+    </div>
+  );
 }
 
 const first = (name: string | null | undefined) => name?.trim().split(/\s+/)[0] || null;
@@ -69,29 +119,7 @@ export function WishDetailDialog({
       >
         {wish && (
           <div className="grid md:grid-cols-[1.05fr_1fr]">
-            {/* Product stage */}
-            {/* Product stage: the photo at its own proportions on the dialog's surface, no added background
-                (a packshot reads as a clean white card, a real photo shows as is). */}
-            <div className="relative flex items-center justify-center bg-muted/30 p-6 md:p-10 min-h-[260px] md:min-h-[480px]">
-              {wish.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={thumb(wish.imageUrl, 900)}
-                  onError={(e) => {
-                    if (wish.imageOriginalUrl && e.currentTarget.src !== wish.imageOriginalUrl) e.currentTarget.src = wish.imageOriginalUrl;
-                  }}
-                  alt={wish.title}
-                  className="h-auto max-h-[320px] w-auto max-w-full rounded-2xl shadow-lg shadow-black/30 md:max-h-[420px]"
-                />
-              ) : (
-                <Gift className="h-12 w-12 text-muted-foreground/40" />
-              )}
-              {wish.isPriority && (
-                <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-semibold text-black">
-                  <Star className="h-3 w-3 fill-current" /> Coup de cœur
-                </span>
-              )}
-            </div>
+            <Stage key={wish.id} wish={wish} />
 
             {/* Info */}
             <div className="relative flex flex-col gap-6 p-6 md:p-8 md:max-h-[92vh] md:overflow-y-auto">

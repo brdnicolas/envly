@@ -186,14 +186,14 @@ function WishDetail() {
             <Image
               alt=""
               source={w.imageUrl}
-              // Sized to the photo itself (no added background): a packshot is a clean white card, a real
-              // photo shows as is. Tall photos shrink in width rather than getting bands.
-              style={[styles.photo, { aspectRatio: ratio, height: Math.min((screenWidth - Space.lg * 2) / ratio, height * 0.42) }]}
-              contentFit="contain"
+              // Full-bleed like on the cards: the frame takes the photo's own proportions (clamped), so it
+              // fills edge to edge with next to no cropping.
+              style={[styles.photo, { height: Math.min((screenWidth - Space.lg * 2) / ratio, height * 0.5) }]}
+              contentFit="cover"
               transition={150}
               onLoad={(e) => {
                 const { width, height: h } = e.source;
-                if (width && h) setRatio(Math.min(Math.max(width / h, 0.75), 1.6));
+                if (width && h) setRatio(Math.min(Math.max(width / h, 0.8), 1.5));
               }}
             />
           ) : (
@@ -350,7 +350,7 @@ function Row({
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.lg, paddingTop: Space.xs, paddingBottom: Space.lg, gap: Space.lg },
   imageCard: { alignItems: 'center', justifyContent: 'center' },
-  photo: { borderRadius: Radius.xl, overflow: 'hidden', maxWidth: '100%' },
+  photo: { width: '100%', borderRadius: Radius.xl, overflow: 'hidden', backgroundColor: '#FFFFFF' },
   placeholder: { width: '100%', aspectRatio: 16 / 9, borderRadius: Radius.xl, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.card },
   priorityTag: {
     position: 'absolute',
