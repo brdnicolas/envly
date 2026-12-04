@@ -2,7 +2,7 @@ import { DarkTheme, router, Stack, ThemeProvider } from 'expo-router';
 import { ShareIntentProvider, useShareIntentContext } from 'expo-share-intent';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { Appearance, Modal } from 'react-native';
+import { Appearance, AppState, Modal } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold, useFonts } from '@expo-google-fonts/geist';
 import { StatusBar } from 'expo-status-bar';
@@ -144,7 +144,13 @@ function PushHandler() {
   const { token } = useAuth();
   usePushRouting(!!token);
   useEffect(() => {
-    if (token) void registerForPush({ ask: true });
+    if (!token) return;
+    void registerForPush({ ask: true });
+    // Notifications turned on later in the system settings: register as soon as the app comes back.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void registerForPush({ ask: false });
+    });
+    return () => sub.remove();
   }, [token]);
   return null;
 }
