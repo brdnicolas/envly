@@ -5,7 +5,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, Icons } from '@/components/icon';
 import { Txt } from '@/components/primitives';
-import { WishOptionsLine } from '@/components/wish-options';
+import { WishOptionsPills } from '@/components/wish-options';
 import { Colors, Fonts, Radius, Space, Type } from '@/constants/theme';
 import { formatPrice } from '@/lib/api';
 import { domainOf } from '@/lib/format';
@@ -80,10 +80,12 @@ export function WishCard({
               if (!stored && width && height) setMeasured(clamp(width / height));
             }}
           />
+          <WishOptionsPills options={wish.options} />
         </View>
       ) : (
         <View style={[styles.placeholder, dim]}>
           <Icon name={Icons.photo} size={22} color={Colors.text3} />
+          <WishOptionsPills options={wish.options} />
         </View>
       )}
       {((wish.isPriority && wish.imageUrl) || badge) && (
@@ -107,7 +109,6 @@ export function WishCard({
         <Txt variant="callout" numberOfLines={2} style={{ fontSize: 13, lineHeight: 17 }}>
           {wish.title}
         </Txt>
-        <WishOptionsLine options={wish.options} />
         {(domain || price) && (
           <View style={styles.meta}>
             <Txt variant="micro" color="text3" numberOfLines={1} style={{ flex: 1 }}>

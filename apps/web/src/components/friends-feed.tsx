@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, ImageIcon, Sparkles } from "lucide-react";
 import Link from "next/link";
 import useSWR from "swr";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -134,7 +134,13 @@ export function FriendsFeed() {
                 href={`/w/${w.collection.slug}`}
                 className="mb-4 block break-inside-avoid overflow-hidden rounded-2xl border border-border/60 bg-card transition-colors hover:border-foreground/20"
               >
-                {w.imageUrl && <WishImage src={thumb(w.imageUrl, 480)} width={w.imageWidth} height={w.imageHeight} alt={w.title} />}
+                {w.imageUrl ? (
+                  <WishImage src={thumb(w.imageUrl, 480)} width={w.imageWidth} height={w.imageHeight} alt={w.title} />
+                ) : (
+                  <div className="flex aspect-[4/3] w-full items-center justify-center bg-muted/40">
+                    <ImageIcon className="h-6 w-6 text-muted-foreground/40" />
+                  </div>
+                )}
                 <div className="space-y-1.5 p-3">
                   <p className="line-clamp-2 text-xs font-medium">{w.title}</p>
                   <div className="flex items-center justify-between gap-2">

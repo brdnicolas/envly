@@ -2,7 +2,7 @@
 
 import { thumb } from "@/lib/image";
 import { WishImage } from "@/components/wish-image";
-import { WishOptionsLine } from "@/components/wish-options";
+import { WishOptionsPills } from "@/components/wish-options";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CancelReservationButton, getReservationToken } from "@/components/reserve-dialog";
@@ -116,7 +116,7 @@ export function WishCard({
         href={getProductUrl(wish.url)}
         target="_blank"
         rel="noopener noreferrer"
-        className={`block overflow-hidden bg-muted/20 ${wish.url ? "cursor-pointer" : "cursor-default"}`}
+        className={`relative block overflow-hidden bg-muted/20 ${wish.url ? "cursor-pointer" : "cursor-default"}`}
       >
         {wish.imageUrl ? (
           <WishImage
@@ -132,6 +132,7 @@ export function WishCard({
             <span className="text-2xl text-muted-foreground/20">?</span>
           </div>
         )}
+        <WishOptionsPills options={wish.options} />
       </a>
 
       {/* Priority toggle (top-left) */}
@@ -199,7 +200,6 @@ export function WishCard({
         ) : (
           <h3 className="text-xs font-medium leading-tight line-clamp-2">{wish.title}</h3>
         )}
-        <WishOptionsLine options={wish.options} />
         {wish.description && (
           <p className="text-[10px] text-muted-foreground line-clamp-2">{wish.description}</p>
         )}

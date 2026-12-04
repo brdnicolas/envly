@@ -11,20 +11,29 @@ const CARD_VALUES = 2;
 /** Rows shown in a detail view before "Voir les N autres". */
 const DETAIL_ROWS = 4;
 
-/** Card line: "M · Noir · +2" (values only, one line). */
-export function WishOptionsLine({ options, className = "" }: { options: unknown; className?: string }) {
+/**
+ * Card overlay: dark pills on the photo's bottom-left ("M", "Noir", "+2"), like the owner chip of the friends feed.
+ * Values only, one row; hover shows every detail.
+ */
+export function WishOptionsPills({ options }: { options: unknown }) {
   const list = wishOptions(options);
   if (!list.length) return null;
-  const shown = list.slice(0, CARD_VALUES).map((o) => o.value);
-  const rest = list.length - shown.length;
+  const rest = list.length - CARD_VALUES;
+  const pills = [...list.slice(0, CARD_VALUES).map((o) => o.value), ...(rest > 0 ? [`+${rest}`] : [])];
   return (
-    <p
-      className={`text-[11px] font-medium text-foreground/80 truncate ${className}`}
+    <div
+      className="absolute left-2 right-2 bottom-2 flex gap-1 overflow-hidden"
       title={list.map((o) => `${o.label} : ${o.value}`).join("\n")}
     >
-      {shown.join(" · ")}
-      {rest > 0 && <span className="text-muted-foreground"> · +{rest}</span>}
-    </p>
+      {pills.map((p, i) => (
+        <span
+          key={i}
+          className={`truncate rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-medium leading-none text-white backdrop-blur-sm ${i === CARD_VALUES ? "shrink-0" : "min-w-0"}`}
+        >
+          {p}
+        </span>
+      ))}
+    </div>
   );
 }
 

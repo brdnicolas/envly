@@ -225,7 +225,8 @@ function Masonry({ items, tileWidth }: { items: FeedWish[]; tileWidth: number })
   const heights = [0, 0];
   for (const w of items) {
     const ratio = w.imageWidth && w.imageHeight ? Math.min(Math.max(w.imageWidth / w.imageHeight, 0.6), 1.6) : 1;
-    const h = (w.imageUrl ? tileWidth / ratio : 0) + 74;
+    // No photo: a 4:3 placeholder, like the list cards.
+    const h = (w.imageUrl ? tileWidth / ratio : (tileWidth * 3) / 4) + 74;
     const i = heights[0] <= heights[1] ? 0 : 1;
     cols[i].push(w);
     heights[i] += h + GAP;
@@ -250,18 +251,22 @@ function FeedTile({ wish: w, width }: { wish: FeedWish; width: number }) {
     <Pressable
       onPress={() => router.push({ pathname: '/collection/[id]', params: { id: w.collection.id, name: w.collection.name } })}
       style={({ pressed }) => [styles.tile, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}>
-      {w.imageUrl && (
-        <View style={{ width, height: width / ratio, backgroundColor: '#FFFFFF' }}>
+      <View style={{ width, height: w.imageUrl ? width / ratio : (width * 3) / 4, backgroundColor: w.imageUrl ? '#FFFFFF' : Colors.muted }}>
+        {w.imageUrl ? (
           <Image source={thumb(w.imageUrl, 500)} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} recyclingKey={w.id} alt="" />
-          {/* Who wished for it: tap goes to their profile */}
-          <Pressable onPress={() => openProfile(w.owner)} hitSlop={6} style={styles.ownerChip}>
-            <Avatar uri={w.owner.image} name={w.owner.name} size={20} />
-            <Txt variant="micro" style={{ fontFamily: Fonts.medium, color: '#FFFFFF' }} numberOfLines={1}>
-              {firstName(w.owner.name) || 'Ami'}
-            </Txt>
-          </Pressable>
-        </View>
-      )}
+        ) : (
+          <View style={styles.noPhoto}>
+            <Icon name={Icons.photo} size={26} color={Colors.text3} />
+          </View>
+        )}
+        {/* Who wished for it: tap goes to their profile */}
+        <Pressable onPress={() => openProfile(w.owner)} hitSlop={6} style={styles.ownerChip}>
+          <Avatar uri={w.owner.image} name={w.owner.name} size={20} />
+          <Txt variant="micro" style={{ fontFamily: Fonts.medium, color: '#FFFFFF' }} numberOfLines={1}>
+            {firstName(w.owner.name) || 'Ami'}
+          </Txt>
+        </Pressable>
+      </View>
       <View style={styles.tileBody}>
         <Txt variant="callout" numberOfLines={2}>
           {w.title}
@@ -326,6 +331,7 @@ function LoadingState({ tileWidth }: { tileWidth: number }) {
 }
 
 const styles = StyleSheet.create({
+  noPhoto: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   stories: { paddingHorizontal: Space.lg, paddingTop: Space.sm, paddingBottom: Space.lg, gap: Space.lg, flexDirection: 'row' },
   story: { width: 66, alignItems: 'center', gap: 6 },
   ring: { width: 66, height: 66, borderRadius: 33, alignItems: 'center', justifyContent: 'center' },

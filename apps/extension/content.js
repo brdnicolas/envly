@@ -154,8 +154,23 @@
     const priceRaw = scrapePrice();
     const price = priceRaw ? parseFloat(String(priceRaw).replace(/\s/g, "").replace(",", ".")) : NaN;
     const images = scrapeImages().filter((u) => /^https?:/.test(u));
-    return { title, price: Number.isFinite(price) ? price : null, images };
+    return { title, price: Number.isFinite(price) ? price : null, images, options: scrapeOptions() };
   }
+
+  // Size / colour stated by a single product (not a group of variants) in JSON-LD.
+  function scrapeOptions() {
+    const p = ldProducts().find((n) => !/productgroup/i.test(String(n["@type"])) && (n.size || n.color));
+    if (!p) return [];
+    const text = (v) => (typeof v === "string" ? v : v && typeof v.name === "string" ? v.name : "").trim().slice(0, 60);
+    return [
+      { label: "Taille", value: text(p.size) },
+      { label: "Couleur", value: text(p.color) },
+    ].filter((o) => o.value);
+  }
+
+  const PRESETS = ["Taille", "Pointure", "Couleur"];
+  const MAX_OPTIONS = 6;
+  const PLACEHOLDER = { Taille: "M", Pointure: "42", Couleur: "Noir" };
 
   const send = (msg) =>
     new Promise((resolve) => {
@@ -243,6 +258,17 @@
     .price { position: relative; }
     .price span { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: #71717a; font-size: 14px; pointer-events: none; }
     select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 16px; padding-right: 32px; text-overflow: ellipsis; }
+    .opts { display: flex; flex-direction: column; gap: 8px; }
+    .opt { display: grid; grid-template-columns: 96px 1fr 28px; gap: 8px; align-items: center; }
+    .opt input { padding: 9px 11px; }
+    .opt .k { color: #a1a1aa; }
+    .opt .rm { width: 28px; height: 28px; border-radius: 50%; border: 0; background: transparent; color: #71717a; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .opt .rm:hover { background: rgba(255,255,255,.07); color: #d4d4d8; }
+    .opt .rm svg { width: 13px; height: 13px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); background: transparent; color: #e4e4e7; font-size: 12.5px; font-weight: 550; cursor: pointer; }
+    .chip:hover { background: rgba(255,255,255,.06); }
+    .hint { margin: 0; font-size: 12px; color: #71717a; }
     .foot { padding: 4px 18px 18px; }
     .cta { width: 100%; height: 50px; border-radius: 16px; border: 0; cursor: pointer; background: #f4f4f5; color: #0c0c0e; font-size: 15px; font-weight: 650; letter-spacing: -.1px; transition: transform .1s, opacity .15s, background .15s; }
     .cta:hover { background: #fff; } .cta:active { transform: scale(.98); }
@@ -321,6 +347,16 @@
               : `<div class="skel"></div>`
           }</div>
         </div>
+        <div class="opts">
+          <label style="margin:0">Précisions (optionnel)</label>
+          ${(d.options || []).map((o, i) => `<div class="opt" data-i="${i}">
+            <input class="k" value="${esc(o.label)}" placeholder="Matière" maxlength="24" aria-label="Nom de la précision">
+            <input class="v" value="${esc(o.value)}" placeholder="${esc(PLACEHOLDER[o.label] || "Laine")}" maxlength="60" aria-label="${esc(o.label || "Valeur")}">
+            <button class="rm" type="button" aria-label="Retirer">${CLOSE}</button>
+          </div>`).join("")}
+          ${(d.options || []).length < MAX_OPTIONS ? `<div class="chips">${[...PRESETS.filter((p) => !(d.options || []).some((o) => o.label.trim().toLowerCase() === p.toLowerCase())), "Autre"].map((p) => `<button class="chip" type="button" data-add="${p}">+ ${p}</button>`).join("")}</div>` : ""}
+          ${(d.options || []).length ? "" : `<p class="hint">Taille, couleur… ce qui évite une erreur à celui qui offre.</p>`}
+        </div>
       </div>
       <div class="foot">
         ${error ? `<p class="error">${esc(error)}</p>` : ""}
@@ -331,12 +367,30 @@
     content.querySelector(".prev")?.addEventListener("click", () => { state.imageIndex = (state.imageIndex - 1 + d.images.length) % d.images.length; keepFields(); renderForm(); });
     content.querySelector(".next")?.addEventListener("click", () => { state.imageIndex = (state.imageIndex + 1) % d.images.length; keepFields(); renderForm(); });
     content.querySelector(".cta").addEventListener("click", submit);
+    content.querySelectorAll(".chip").forEach((b) =>
+      b.addEventListener("click", () => {
+        keepFields();
+        d.options = [...(d.options || []), { label: b.dataset.add === "Autre" ? "" : b.dataset.add, value: "" }];
+        renderForm();
+        const rows = content.querySelectorAll(".opt");
+        rows[rows.length - 1]?.querySelector(b.dataset.add === "Autre" ? ".k" : ".v")?.focus();
+      })
+    );
+    content.querySelectorAll(".opt .rm").forEach((b) =>
+      b.addEventListener("click", () => {
+        keepFields();
+        d.options.splice(Number(b.closest(".opt").dataset.i), 1);
+        renderForm();
+      })
+    );
   }
 
   function keepFields() {
     const t = content.querySelector("#ev-title"), p = content.querySelector("#ev-price");
     if (t) state.data.title = t.value;
     if (p) { const v = parseFloat(p.value.replace(",", ".")); state.data.price = Number.isFinite(v) ? v : null; }
+    const rows = content.querySelectorAll(".opt");
+    if (rows.length) state.data.options = [...rows].map((r) => ({ label: r.querySelector(".k").value, value: r.querySelector(".v").value }));
   }
 
   function renderSignedOut() {
@@ -411,6 +465,9 @@
         url: location.href,
         imageUrl: state.data.images[state.imageIndex] || null,
         price: state.data.price,
+        options: (state.data.options || [])
+          .map((o) => ({ label: o.label.trim(), value: o.value.trim() }))
+          .filter((o) => o.label && o.value),
         collectionId,
       },
     });

@@ -12,19 +12,25 @@ const CARD_VALUES = 2;
 /** Rows shown in the detail before "Voir les N autres". */
 const DETAIL_ROWS = 4;
 
-/** Card line: "M · Noir · +2" (values only, never wraps). */
-export function WishOptionsLine({ options }: { options: WishOption[] | null | undefined }) {
+/**
+ * Card overlay: dark pills on the photo's bottom-left ("M", "Noir", "+2"), like the owner chip of the friends feed.
+ * Values only, one row, never wraps.
+ */
+export function WishOptionsPills({ options }: { options: WishOption[] | null | undefined }) {
   const list = sortedOptions(options);
   if (!list.length) return null;
   const rest = list.length - CARD_VALUES;
+  const pills = [...list.slice(0, CARD_VALUES).map((o) => o.value), ...(rest > 0 ? [`+${rest}`] : [])];
   return (
-    <Txt variant="caption" numberOfLines={1} accessibilityLabel={list.map((o) => `${o.label} ${o.value}`).join(', ')}>
-      {list
-        .slice(0, CARD_VALUES)
-        .map((o) => o.value)
-        .join(' · ')}
-      {rest > 0 && <Txt variant="caption" color="text3">{` · +${rest}`}</Txt>}
-    </Txt>
+    <View style={styles.pills} pointerEvents="none" accessibilityLabel={list.map((o) => `${o.label} ${o.value}`).join(', ')}>
+      {pills.map((p, i) => (
+        <View key={i} style={[styles.pill, i === CARD_VALUES && { flexShrink: 0 }]}>
+          <Txt variant="micro" numberOfLines={1} style={styles.pillLabel}>
+            {p}
+          </Txt>
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -127,6 +133,9 @@ export function WishOptionsEditor({ value, onChange }: { value: WishOption[]; on
 }
 
 const styles = StyleSheet.create({
+  pills: { position: 'absolute', left: 8, right: 8, bottom: 8, flexDirection: 'row', gap: 4, overflow: 'hidden' },
+  pill: { flexShrink: 1, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(10,10,10,0.72)' },
+  pillLabel: { color: '#FFFFFF', fontFamily: Fonts.medium },
   list: { borderRadius: Radius.lg, backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.border, paddingHorizontal: Space.lg },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.md, paddingVertical: 12 },
   rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border },
