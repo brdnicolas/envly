@@ -54,8 +54,9 @@ function SearchContent() {
   }
 
   function open(u: UserSearchResult) {
-    close();
-    router.push({ pathname: '/user/[id]', params: { id: u.id, name: u.name ?? '', image: u.image ?? '' } });
+    // Push once the sheet is gone: pushing first let close()'s router.back() pop the profile instead,
+    // leaving the invisible sheet on top (screen frozen).
+    close(() => router.push({ pathname: '/user/[id]', params: { id: u.id, name: u.name ?? '', image: u.image ?? '' } }));
   }
 
   const invite = () => void shareMyProfile(user?.slug);
