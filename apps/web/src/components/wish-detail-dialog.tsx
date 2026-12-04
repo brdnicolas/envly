@@ -70,16 +70,9 @@ export function WishDetailDialog({
         {wish && (
           <div className="grid md:grid-cols-[1.05fr_1fr]">
             {/* Product stage */}
-            <div className="relative flex items-center justify-center overflow-hidden bg-white p-4 md:p-6 min-h-[260px] md:min-h-[480px]">
-              {wish.imageUrl && (
-                // The same photo, blurred, fills the frame: white stays white for packshots, while real
-                // photos don't sit in a white border.
-                <div
-                  aria-hidden
-                  className="absolute -inset-12 bg-cover bg-center blur-2xl"
-                  style={{ backgroundImage: `url("${thumb(wish.imageUrl, 200)}")` }}
-                />
-              )}
+            {/* Product stage: the photo at its own proportions on the dialog's surface, no added background
+                (a packshot reads as a clean white card, a real photo shows as is). */}
+            <div className="relative flex items-center justify-center bg-muted/30 p-6 md:p-10 min-h-[260px] md:min-h-[480px]">
               {wish.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -88,10 +81,10 @@ export function WishDetailDialog({
                     if (wish.imageOriginalUrl && e.currentTarget.src !== wish.imageOriginalUrl) e.currentTarget.src = wish.imageOriginalUrl;
                   }}
                   alt={wish.title}
-                  className="relative max-h-[320px] md:max-h-[440px] w-full object-contain"
+                  className="h-auto max-h-[320px] w-auto max-w-full rounded-2xl shadow-lg shadow-black/30 md:max-h-[420px]"
                 />
               ) : (
-                <Gift className="h-12 w-12 text-neutral-300" />
+                <Gift className="h-12 w-12 text-muted-foreground/40" />
               )}
               {wish.isPriority && (
                 <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-semibold text-black">

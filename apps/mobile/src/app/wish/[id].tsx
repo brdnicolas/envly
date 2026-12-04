@@ -32,7 +32,7 @@ function WishDetail() {
   const toast = useToast();
   const { user } = useAuth();
   const myReservations = useMyReservations();
-  const { height } = useWindowDimensions();
+  const { height, width: screenWidth } = useWindowDimensions();
   const { id, collectionId } = useLocalSearchParams<{ id: string; collectionId: string }>();
   const { data, mutate } = useApi<CollectionDetail>(`/api/collections/${collectionId}`);
   const [burst, setBurst] = useState(0);
@@ -183,15 +183,12 @@ function WishDetail() {
           accessibilityLabel={isFriend ? 'Photo du produit' : 'Photo du produit. Toucher deux fois pour ajouter aux favoris.'}
           style={styles.imageCard}>
           {w.imageUrl ? (
-            // Behind the photo, the same photo blurred: white stays white for packshots, and real photos
-            // (taller or wider than the frame) don't end up in white bands.
-            <Image alt="" source={w.imageUrl} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={40} />
-          ) : null}
-          {w.imageUrl ? (
             <Image
               alt=""
               source={w.imageUrl}
-              style={{ width: '100%', aspectRatio: ratio, maxHeight: height * 0.38 }}
+              // Sized to the photo itself (no added background): a packshot is a clean white card, a real
+              // photo shows as is. Tall photos shrink in width rather than getting bands.
+              style={[styles.photo, { aspectRatio: ratio, height: Math.min((screenWidth - Space.lg * 2) / ratio, height * 0.42) }]}
               contentFit="contain"
               transition={150}
               onLoad={(e) => {
@@ -352,8 +349,9 @@ function Row({
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.lg, paddingTop: Space.xs, paddingBottom: Space.lg, gap: Space.lg },
-  imageCard: { borderRadius: Radius.xl, overflow: 'hidden', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  placeholder: { width: '100%', aspectRatio: 16 / 9, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.card },
+  imageCard: { alignItems: 'center', justifyContent: 'center' },
+  photo: { borderRadius: Radius.xl, overflow: 'hidden', maxWidth: '100%' },
+  placeholder: { width: '100%', aspectRatio: 16 / 9, borderRadius: Radius.xl, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.card },
   priorityTag: {
     position: 'absolute',
     top: 10,
