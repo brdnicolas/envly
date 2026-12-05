@@ -2,6 +2,9 @@ import { Image } from 'expo-image';
 import { useEffect, useState, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
+  InputAccessoryView,
+  Keyboard,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -141,6 +144,27 @@ export function IconButton({
 // Inputs
 // ---------------------------------------------------------------------------
 
+/** iOS keyboard bar with "OK" to hide the keyboard; every Field attaches to it (see KeyboardDoneBar). */
+export const KEYBOARD_DONE_ID = 'envly-keyboard-done';
+export const keyboardDoneProps = Platform.OS === 'ios' ? { inputAccessoryViewID: KEYBOARD_DONE_ID } : {};
+
+/**
+ * Native iOS bar above the keyboard with an "OK" button that hides it (Android keyboards have their own).
+ * Render it once in a screen that has text fields; Field and the option inputs attach to it.
+ */
+export function KeyboardDoneBar() {
+  if (Platform.OS !== 'ios') return null;
+  return (
+    <InputAccessoryView nativeID={KEYBOARD_DONE_ID} backgroundColor={Colors.card}>
+      <View style={styles.doneBar}>
+        <Pressable onPress={() => Keyboard.dismiss()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Masquer le clavier">
+          <Txt variant="bodyMedium">OK</Txt>
+        </Pressable>
+      </View>
+    </InputAccessoryView>
+  );
+}
+
 export function Field({
   label,
   style,
@@ -165,6 +189,7 @@ export function Field({
           selectionColor={Colors.text}
           cursorColor={Colors.text}
           keyboardAppearance="dark"
+          {...keyboardDoneProps}
           {...props}
           onFocus={(e) => {
             setFocused(true);
@@ -311,6 +336,15 @@ export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
 }
 
 const styles = StyleSheet.create({
+  doneBar: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    height: 44,
+    paddingHorizontal: Space.lg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
+  },
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.sm },
   field: {
     flexDirection: 'row',

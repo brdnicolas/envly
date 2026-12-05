@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Icon, Icons } from '@/components/icon';
-import { Txt } from '@/components/primitives';
+import { keyboardDoneProps, Txt } from '@/components/primitives';
 import { Colors, Fonts, Radius, Space, Type } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 import { MAX_WISH_OPTIONS, OPTION_PRESETS, sortedOptions, type WishOption } from '@/lib/wish-options';
@@ -83,6 +83,7 @@ export function WishOptionsEditor({ value, onChange }: { value: WishOption[]; on
             placeholderTextColor={Colors.text3}
             selectionColor={Colors.text}
             keyboardAppearance="dark"
+            {...keyboardDoneProps}
             maxLength={24}
             style={[styles.input, styles.labelInput]}
             accessibilityLabel="Nom de la précision"
@@ -94,6 +95,7 @@ export function WishOptionsEditor({ value, onChange }: { value: WishOption[]; on
             placeholderTextColor={Colors.text3}
             selectionColor={Colors.text}
             keyboardAppearance="dark"
+            {...keyboardDoneProps}
             maxLength={60}
             autoFocus={!o.value && i === value.length - 1}
             style={[styles.input, { flex: 1 }]}

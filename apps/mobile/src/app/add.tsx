@@ -11,7 +11,7 @@ import { Icon, Icons } from '@/components/icon';
 import { CollectionPicker } from '@/components/collection-picker';
 import { ImageChooser } from '@/components/image-chooser';
 import { usePageReader } from '@/components/page-reader';
-import { Button, Divider, ErrorText, Field, Skeleton, Txt } from '@/components/primitives';
+import { Button, Divider, ErrorText, Field, KeyboardDoneBar, Skeleton, Txt } from '@/components/primitives';
 import { GOLD, GOLD_SOFT } from '@/components/onboarding';
 import { useToast } from '@/components/toast';
 import { WishOptionsEditor } from '@/components/wish-options';
@@ -182,6 +182,7 @@ export default function AddWishScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: Colors.bg }}>
       {reader.element}
+      <KeyboardDoneBar />
       <View style={[styles.header, { marginTop: modalTop }]}>
         <Pressable onPress={() => router.back()} hitSlop={10} style={{ width: 70 }}>
           <Txt variant="bodyMedium" color="text2">
