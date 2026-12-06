@@ -15,11 +15,12 @@ import { haptic } from '@/lib/haptics';
 function CollectionFormScreenContent() {
   const toast = useToast();
   const { close } = useSheet();
-  const params = useLocalSearchParams<{ id?: string; name?: string; description?: string; isPublic?: string; eventDate?: string }>();
+  const params = useLocalSearchParams<{ id?: string; name?: string; description?: string; isPublic?: string; showReserved?: string; eventDate?: string }>();
   const editing = !!params.id;
   const [name, setName] = useState(params.name ?? '');
   const [description, setDescription] = useState(params.description ?? '');
   const [isPublic, setIsPublic] = useState(params.isPublic !== 'false');
+  const [showReserved, setShowReserved] = useState(params.showReserved === 'true');
   const [eventDate, setEventDate] = useState<Date | null>(fromIsoDay(params.eventDate));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +31,7 @@ function CollectionFormScreenContent() {
     setSaving(true);
     setError(null);
     try {
-      const body = { name: name.trim(), isPublic, eventDate: date, ...(editing && { description: description.trim() || null }) };
+      const body = { name: name.trim(), isPublic, showReserved, eventDate: date, ...(editing && { description: description.trim() || null }) };
       if (editing) await api(`/api/collections/${params.id}`, { method: 'PATCH', body });
       else await api('/api/collections', { method: 'POST', body });
       invalidate('/api/collections');
@@ -71,6 +72,15 @@ function CollectionFormScreenContent() {
           </Txt>
         </View>
         <Switch value={isPublic} onValueChange={setIsPublic} />
+      </View>
+      <View style={styles.row}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt variant="bodyMedium">Voir les cadeaux déjà réservés</Txt>
+          <Txt variant="footnote" color="text2">
+            Une pastille « Réservé » s’affiche sur les souhaits pris, pour éviter de vous les acheter vous-même. Vous ne saurez jamais qui offre quoi : la surprise reste entière.
+          </Txt>
+        </View>
+        <Switch value={showReserved} onValueChange={setShowReserved} />
       </View>
       <ErrorText message={error} />
       <Button title={editing ? 'Enregistrer' : 'Créer la collection'} onPress={create} loading={saving} disabled={!name.trim()} />

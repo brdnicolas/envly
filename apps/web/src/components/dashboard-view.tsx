@@ -24,6 +24,7 @@ interface Collection {
   description: string | null;
   slug: string;
   isPublic: boolean;
+  showReserved?: boolean;
   createdAt: string;
   _count: { wishes: number };
   wishes: { imageUrl: string | null }[];

@@ -30,6 +30,8 @@ interface Wish {
   creatorId?: string | null;
   creator?: { id: string; name: string | null } | null;
   receivedAt?: string | null;
+  /** Only with `showReserved`: someone offers it (never who). */
+  reserved?: boolean;
 }
 
 interface CollaboratorUser {
@@ -52,6 +54,7 @@ interface Collection {
   description: string | null;
   slug: string;
   isPublic: boolean;
+  showReserved?: boolean;
   wishes: Wish[];
   role: "owner" | "collaborator" | "viewer";
   user: CollaboratorUser;

@@ -1941,6 +1941,7 @@ export const CollectionScalarFieldEnum = {
   slug: 'slug',
   isPublic: 'isPublic',
   eventDate: 'eventDate',
+  showReserved: 'showReserved',
   userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

@@ -95,6 +95,8 @@ model Collection {
   isPublic      Boolean                  @default(false)
   /// Optional occasion (birthday, Christmas, wedding…): countdown on the list and reminders to followers.
   eventDate     DateTime?
+  /// Opt-in: the owner and editors see which wishes are already reserved (never by whom), to avoid buying them.
+  showReserved  Boolean                  @default(false)
   userId        String
   user          User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
   wishes        Wish[]

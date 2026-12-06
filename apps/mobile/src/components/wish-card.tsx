@@ -27,6 +27,7 @@ export function WishCard({
   actions,
   reserved,
   received,
+  takenForOwner,
   reservation,
 }: {
   wish: Wish;
@@ -37,6 +38,8 @@ export function WishCard({
   reserved?: boolean;
   /** The owner marked it as received. */
   received?: boolean;
+  /** My own list with `showReserved`: someone offers it (never who). */
+  takenForOwner?: boolean;
   /** Friends' lists: a visible "Réserver" button (free) or "Réservé par vous" (mine). */
   /** Friends: reservation status, shown as a badge (reserving / cancelling happens in the wish detail). */
   reservation?: { state: 'free' | 'mine' | 'taken' };
@@ -116,6 +119,15 @@ export function WishCard({
               {domain ?? ''}
             </Txt>
             {price && <Txt style={[Type.price, { color: Colors.text }]}>{price}</Txt>}
+          </View>
+        )}
+
+        {takenForOwner && !received && (
+          <View style={styles.status}>
+            <Icon name={Icons.gift} size={11} color={Colors.success} weight="semibold" />
+            <Txt variant="micro" style={{ color: Colors.success, fontFamily: Fonts.medium }}>
+              Réservé par un proche
+            </Txt>
           </View>
         )}
 

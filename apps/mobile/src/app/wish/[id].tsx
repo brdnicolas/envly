@@ -96,6 +96,8 @@ function WishDetail() {
           ? 'taken'
           : 'free';
   const reservedBy = w.reservation?.reservedBy?.trim();
+  // My own list with `showReserved`: someone offers it, never who.
+  const takenForOwner = !isFriend && !!w.reserved && !w.receivedAt;
   const domain = domainOf(w.url);
   const priceLabel = formatPrice(w.price);
 
@@ -262,8 +264,16 @@ function WishDetail() {
       </ScrollView>
 
       {/* Pinned actions: always in reach, whatever the length of the details / note. */}
-      {(reservation || w.url) && (
+      {(reservation || w.url || takenForOwner) && (
         <View style={styles.footer}>
+          {takenForOwner && (
+            <View style={styles.reservedNote}>
+              <Icon name={Icons.gift} size={16} color={Colors.success} />
+              <Txt variant="callout" style={{ flex: 1 }}>
+                Réservé par un proche : inutile de l’acheter.
+              </Txt>
+            </View>
+          )}
           {reservation && reservation !== 'free' && (
             <View style={styles.reservedNote}>
               <Icon name={reservation === 'mine' ? Icons.check : Icons.gift} size={16} color={reservation === 'mine' ? Colors.success : Colors.text2} />

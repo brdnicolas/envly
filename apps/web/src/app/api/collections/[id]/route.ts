@@ -51,8 +51,7 @@ export async function GET(
         orderBy: [{ isPriority: "desc" }, { position: "asc" }, { createdAt: "desc" }],
         include: {
           creator: { select: { id: true, name: true } },
-          // Surprise preserved: owners and collaborators never see who reserved what.
-          ...(role === "viewer" && { reservation: { select: { reservedBy: true } } }),
+          reservation: { select: { reservedBy: true } },
         },
       },
       collaborators: {
@@ -67,6 +66,16 @@ export async function GET(
 
   if (!collection) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  // Surprise preserved: owners and editors never see who reserved what. With `showReserved` they only
+  // learn *that* a wish is taken (`reserved: true`), so they don't buy it themselves.
+  if (role !== "viewer") {
+    const wishes = collection.wishes.map(({ reservation, ...wish }) => ({
+      ...wish,
+      ...(collection.showReserved && { reserved: !!reservation }),
+    }));
+    return NextResponse.json({ ...collection, wishes, role });
   }
 
   return NextResponse.json({ ...collection, role });
@@ -98,6 +107,7 @@ export async function PATCH(
       ...(body.name !== undefined && { name: body.name }),
       ...(body.description !== undefined && { description: body.description }),
       ...(body.isPublic !== undefined && { isPublic: body.isPublic }),
+      ...(typeof body.showReserved === "boolean" && { showReserved: body.showReserved }),
       ...(parseEventDate(body.eventDate) !== undefined && { eventDate: parseEventDate(body.eventDate) }),
     },
   });

@@ -23,6 +23,7 @@ interface Wish {
   price: number | null;
   isPriority?: boolean;
   reservation?: { reservedBy: string } | null;
+  reserved?: boolean;
   receivedAt?: string | null;
 }
 

@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Globe, Lock } from "lucide-react";
+import { EyeOff, Globe, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface CollectionData {
@@ -20,6 +20,7 @@ interface CollectionData {
   name: string;
   description: string | null;
   isPublic?: boolean;
+  showReserved?: boolean;
   eventDate?: string | Date | null;
 }
 
@@ -40,6 +41,7 @@ export function CollectionForm({
   const [description, setDescription] = useState(collection?.description || "");
   const [isPublic, setIsPublic] = useState(collection?.isPublic ?? false);
   const [eventDate, setEventDate] = useState(toDateValue(collection?.eventDate));
+  const [showReserved, setShowReserved] = useState(collection?.showReserved ?? false);
   const [loading, setLoading] = useState(false);
 
   const isEdit = !!collection;
@@ -54,6 +56,7 @@ export function CollectionForm({
     setDescription(collection?.description || "");
     setIsPublic(collection?.isPublic ?? false);
     setEventDate(toDateValue(collection?.eventDate));
+    setShowReserved(collection?.showReserved ?? false);
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -66,13 +69,14 @@ export function CollectionForm({
     const res = await fetch(url, {
       method,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, description, isPublic, eventDate: eventDate || null }),
+      body: JSON.stringify({ name, description, isPublic, showReserved, eventDate: eventDate || null }),
     });
 
     if (res.ok) {
       if (!isEdit) {
         setName("");
         setDescription("");
+        setShowReserved(false);
       }
       onSuccess();
       onOpenChange(false);
@@ -139,6 +143,34 @@ export function CollectionForm({
               </span>
             </button>
           </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showReserved}
+            onClick={() => setShowReserved(!showReserved)}
+            className={cn(
+              "flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left transition-all duration-200",
+              showReserved ? "border-primary bg-primary/5 shadow-sm" : "border-border/60 hover:border-foreground/20"
+            )}
+          >
+            <EyeOff className={cn("mt-0.5 h-4 w-4 shrink-0", showReserved ? "text-foreground" : "text-muted-foreground")} />
+            <span className="flex-1 space-y-0.5">
+              <span className="block text-sm font-medium">Voir les cadeaux déjà réservés</span>
+              <span className="block text-xs text-muted-foreground">
+                Une pastille « Réservé » s&apos;affiche sur les souhaits pris, pour éviter de vous les acheter vous-même. Vous
+                ne saurez jamais qui offre quoi : la surprise reste entière.
+              </span>
+            </span>
+            <span
+              aria-hidden
+              className={cn(
+                "mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                showReserved ? "bg-primary" : "bg-muted"
+              )}
+            >
+              <span className={cn("h-4 w-4 rounded-full bg-background shadow-sm transition-transform", showReserved && "translate-x-4")} />
+            </span>
+          </button>
 
           <Button type="submit" className="w-full rounded-xl" disabled={loading}>
             {loading

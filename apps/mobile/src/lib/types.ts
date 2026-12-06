@@ -23,6 +23,8 @@ export type CollectionSummary = {
   description: string | null;
   slug: string;
   isPublic: boolean;
+  /** Owner and editors see which wishes are reserved (never by whom). */
+  showReserved?: boolean;
   /** Occasion date (ISO), shown as a countdown. */
   eventDate?: string | null;
   _count: { wishes: number };
@@ -53,6 +55,8 @@ export type Wish = {
   creator?: { id: string; name: string | null } | null;
   /** Only sent to viewers (friends), never to the owner. */
   reservation?: { reservedBy: string } | null;
+  /** Owner / editors, on lists with `showReserved` only: someone offers it (never who). */
+  reserved?: boolean;
 };
 
 export type CollectionDetail = Omit<CollectionSummary, 'wishes' | 'role'> & {

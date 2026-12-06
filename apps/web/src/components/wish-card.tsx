@@ -23,6 +23,8 @@ interface Wish {
   price: number | null;
   isPriority?: boolean;
   reservation?: { reservedBy: string } | null;
+  /** Owner / editors of a list with `showReserved`: someone offers it (never who). */
+  reserved?: boolean;
   receivedAt?: string | null;
 }
 
@@ -225,6 +227,12 @@ export function WishCard({
             </span>
           )}
         </div>
+
+        {isOwner && wish.reserved && !received && (
+          <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-lg bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+            <Gift className="h-3 w-3" /> Réservé par un proche
+          </span>
+        )}
 
         {manageReceived && (
           <div className="mt-2 flex gap-1.5">

@@ -105,6 +105,8 @@ export default async function PublicWishlistPage({
     receivedAt: wish.receivedAt ? wish.receivedAt.toISOString() : null,
     // Only the display name: the token (which cancels the reservation) and the reserver stay server-side.
     reservation: isOwner || isCollaborator || !wish.reservation ? null : { reservedBy: wish.reservation.reservedBy },
+    // Owner / editors, only if the list opted in: taken or not, never by whom.
+    reserved: (isOwner || isCollaborator) && collection.showReserved ? !!wish.reservation : undefined,
   }));
 
   // Structured data: the list as an ItemList of products (rich results, Google Shopping signals).

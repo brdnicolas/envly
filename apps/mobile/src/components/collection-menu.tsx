@@ -96,9 +96,9 @@ export function CollectionMenu({ groups, size = 36 }: { groups: MenuItem[][]; si
 }
 
 /** Open the edit sheet for a collection. */
-export function editCollection(c: { id: string; name: string; description: string | null; isPublic: boolean; eventDate?: string | null }) {
+export function editCollection(c: { id: string; name: string; description: string | null; isPublic: boolean; showReserved?: boolean; eventDate?: string | null }) {
   router.push({
     pathname: '/new-collection',
-    params: { id: c.id, name: c.name, description: c.description ?? '', isPublic: String(c.isPublic), eventDate: c.eventDate ? c.eventDate.slice(0, 10) : '' },
+    params: { id: c.id, name: c.name, description: c.description ?? '', isPublic: String(c.isPublic), showReserved: String(!!c.showReserved), eventDate: c.eventDate ? c.eventDate.slice(0, 10) : '' },
   });
 }

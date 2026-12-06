@@ -294,6 +294,7 @@ export default function CollectionScreen() {
                 actions={cardActions(w)}
                 reserved={isViewer && (!!w.reservation || !!w.receivedAt) && !myReservations[w.id]}
                 received={!!w.receivedAt}
+                takenForOwner={!isViewer && !!w.reserved}
                 reservation={isViewer ? { state: myReservations[w.id] ? 'mine' : w.reservation || w.receivedAt ? 'taken' : 'free' } : undefined}
               />
             )}

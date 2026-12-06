@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { name, description, isPublic, eventDate } = await req.json();
+  const { name, description, isPublic, eventDate, showReserved } = await req.json();
 
   if (!name) {
     return NextResponse.json({ error: "Name is required" }, { status: 400 });
@@ -70,6 +70,7 @@ export async function POST(req: Request) {
       description,
       slug,
       isPublic: isPublic === true,
+      showReserved: showReserved === true,
       eventDate: parseEventDate(eventDate) ?? null,
       userId: session.user.id,
     },
