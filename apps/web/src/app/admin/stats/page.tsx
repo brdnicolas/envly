@@ -12,13 +12,12 @@ const DAY = 86_400_000;
 const NETWORK_LABEL: Record<string, string> = {
   amazon: "Amazon",
   awin: "Awin",
-  skimlinks: "Skimlinks",
   none: "Sans affiliation",
 };
 
 /**
  * Admin-only stats (ADMIN_EMAILS): affiliate clicks by network and shop, daily clicks, and a few growth numbers.
- * Shops with many clicks on "Skimlinks" are candidates for a direct Awin deal (no Skimlinks cut).
+ * Shops with many unaffiliated clicks are the ones to apply for on Awin.
  */
 export default async function AdminStatsPage() {
   if (!(await isAdmin())) notFound();
@@ -99,7 +98,7 @@ export default async function AdminStatsPage() {
         <section className="space-y-3">
           <h2 className="text-lg font-medium">Boutiques les plus cliquées · 30 j</h2>
           <p className="text-sm text-muted-foreground">
-            Une boutique très cliquée via Skimlinks mérite une inscription directe sur Awin (pas de commission partagée).
+            Une boutique très cliquée « Sans affiliation » mérite une candidature sur Awin.
           </p>
           <Table
             head={["Boutique", "Réseau", "Clics"]}

@@ -70,9 +70,8 @@ Every product click (website and app) goes through `/api/go?url=…`, which only
 | `AMAZON_AFFILIATE_TAG` | Amazon Partenaires | your tag, e.g. `envly-21` |
 | `AWIN_PUBLISHER_ID` | Awin | your publisher id |
 | `AWIN_MERCHANTS` | Awin | accepted merchants, `fnac.com:12345,darty.com:6789` (domain:advertiserId) |
-| `SKIMLINKS_ID` | Skimlinks | publisher id, catch-all for every other shop |
 
-Order: Amazon, then Awin merchants, then Skimlinks, else the plain link. Change a variable in Vercel and redeploy, no code change.
+Order: Amazon, then Awin merchants, else the plain link. Change a variable in Vercel and redeploy, no code change.
 
 Clicks per shop over the last 30 days (Prisma Studio or `psql`):
 
