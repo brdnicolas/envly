@@ -13,6 +13,8 @@ import {
   Heart,
   Link2,
   Lock,
+  PencilLine,
+  Ruler,
   Share,
   Smartphone,
   Sparkles,
@@ -23,6 +25,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { ExtensionCta } from "@/components/extension-cta";
+import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/stores";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const GOLD = "#E8C872";
@@ -176,6 +179,158 @@ function CardTitle({ icon: Icon, title, text, gold }: { icon: typeof Gift; title
   );
 }
 
+/** The system share sheet with Envly in it, as seen from a shop's page (iPhone & Android alike). */
+function ShareSheetMock() {
+  const apps = [
+    { name: "Messages", bg: "bg-gradient-to-b from-[#5BF675] to-[#0CBD2A]", glyph: "💬" },
+    { name: "Mail", bg: "bg-gradient-to-b from-[#1E9BFF] to-[#0A5CFF]", glyph: "✉️" },
+    { name: "Envly", envly: true },
+    { name: "Notes", bg: "bg-gradient-to-b from-[#FFE27A] to-[#F7C744]", glyph: "📝" },
+  ];
+  return (
+    <div className="relative mx-auto w-full max-w-[360px]">
+      {/* The shop's product page, behind the sheet */}
+      <div className="overflow-hidden rounded-[28px] border border-white/10 bg-[#0f0f11]">
+        <div className="flex items-center gap-2 border-b border-white/5 px-4 py-3">
+          <span className="h-2 w-2 rounded-full bg-white/15" />
+          <span className="truncate rounded-full bg-white/[0.06] px-3 py-1 font-mono text-[10px] text-white/40">boutique.fr/pull-col-rond</span>
+        </div>
+        <div className="flex gap-4 p-4 opacity-60">
+          <div className="flex h-28 w-24 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-200 to-indigo-400 text-4xl">🧶</div>
+          <div className="space-y-2 pt-1">
+            <p className="text-sm font-medium text-white">Pull col rond</p>
+            <p className="text-xs text-white/50">29,99 €</p>
+            <div className="flex gap-1">
+              {["S", "M", "L"].map((t) => (
+                <span key={t} className={`rounded-md border px-1.5 py-0.5 text-[10px] ${t === "M" ? "border-white/60 text-white" : "border-white/10 text-white/40"}`}>
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Share sheet */}
+        <motion.div
+          className="rounded-t-[24px] border-t border-white/10 bg-[#1c1c1f] px-4 pb-14 pt-2.5"
+          initial={{ y: 60, opacity: 0 }}
+          whileInView={{ y: 0, opacity: 1 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.7, delay: 0.2, ease: EASE }}
+        >
+          <span className="mx-auto block h-1 w-9 rounded-full bg-white/20" />
+          <p className="mt-3 text-center text-[11px] font-medium text-white/50">Partager</p>
+          <div className="mt-4 grid grid-cols-4 gap-2">
+            {apps.map((a) => (
+              <div key={a.name} className="flex flex-col items-center gap-1.5">
+                {a.envly ? (
+                  <motion.span
+                    className="relative flex h-14 w-14 items-center justify-center rounded-[16px] bg-black ring-2 ring-[#E8C872]"
+                    animate={{ boxShadow: ["0 0 0 0 rgba(232,200,114,0.5)", "0 0 0 10px rgba(232,200,114,0)"] }}
+                    transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/logo.svg" alt="" className="h-8 w-8" />
+                  </motion.span>
+                ) : (
+                  <span className={`flex h-14 w-14 items-center justify-center rounded-[16px] text-2xl ${a.bg}`}>{a.glyph}</span>
+                )}
+                <span className={`text-[10px] ${a.envly ? "font-semibold text-white" : "text-white/60"}`}>{a.name}</span>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Result */}
+      <motion.div
+        className="absolute -bottom-6 left-1/2 flex w-[88%] -translate-x-1/2 items-center gap-3 rounded-2xl border border-white/10 bg-[#141416]/95 p-3 shadow-2xl backdrop-blur-xl"
+        initial={{ opacity: 0, y: 16, scale: 0.96 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.6, delay: 0.9, ease: EASE }}
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-sky-200 to-indigo-400 text-lg">🧶</span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[13px] font-medium text-white">Pull col rond</p>
+          <p className="text-[11px] text-white/50">29,99 € · Taille M</p>
+        </div>
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-1 text-[11px] font-medium text-emerald-400">
+          <Check className="h-3 w-3" /> Ajouté
+        </span>
+      </motion.div>
+    </div>
+  );
+}
+
+function AppleLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 384 512" className={className} fill="currentColor" aria-hidden>
+      <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
+    </svg>
+  );
+}
+
+function PlayLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      <path fill="#34A853" d="M3.6 1.8 13.8 12 3.6 22.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1z" />
+      <path fill="#FBBC04" d="m17.2 8.6-3.4 3.4 3.4 3.4 3.9-2.2c.9-.5.9-1.9 0-2.4z" />
+      <path fill="#4285F4" d="M3.6 1.8c.3-.2.8-.2 1.2 0l12.4 6.8-3.4 3.4z" />
+      <path fill="#EA4335" d="m13.8 12 3.4 3.4-12.4 6.8c-.4.2-.9.2-1.2 0z" />
+    </svg>
+  );
+}
+
+function StoreBadge({ href, store }: { href: string; store: "apple" | "google" }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex h-14 items-center gap-3 rounded-2xl border border-white/15 bg-black px-5 text-white transition-colors hover:border-white/35"
+    >
+      {store === "apple" ? <AppleLogo className="h-6 w-6" /> : <PlayLogo className="h-6 w-6" />}
+      <span className="flex flex-col leading-tight">
+        <span className="text-[10px] text-white/60">{store === "apple" ? "Télécharger dans" : "Disponible sur"}</span>
+        <span className="text-[17px] font-semibold tracking-tight">{store === "apple" ? "l’App Store" : "Google Play"}</span>
+      </span>
+    </a>
+  );
+}
+
+const NOTIFICATIONS = [
+  { title: "Anniversaire de Céline 🎂", body: "C’est dans 2 semaines ! Jetez un œil à sa liste.", when: "maintenant" },
+  { title: "Noël en famille ✨", body: "Le tirage est fait : vous offrez à Jules.", when: "il y a 2 h" },
+  { title: "Un merci pour vous 💌", body: "Thomas a reçu votre cadeau et vous remercie.", when: "hier" },
+];
+
+/** Lock-screen style notification. */
+function NotificationCard({ n, i }: { n: (typeof NOTIFICATIONS)[number]; i: number }) {
+  return (
+    <motion.div
+      className="flex items-start gap-3 rounded-[22px] border border-white/10 bg-white/[0.07] p-3.5 shadow-2xl backdrop-blur-xl"
+      style={{ scale: 1 - i * 0.04, opacity: 1 - i * 0.22 }}
+      initial={{ opacity: 0, y: -24 }}
+      whileInView={{ opacity: 1 - i * 0.22, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.6, delay: 0.25 + (NOTIFICATIONS.length - i) * 0.18, ease: EASE }}
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-black ring-1 ring-white/10">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.svg" alt="" className="h-6 w-6" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="truncate text-[13px] font-semibold text-white">{n.title}</p>
+          <span className="shrink-0 text-[11px] text-white/40">{n.when}</span>
+        </div>
+        <p className="mt-0.5 text-[13px] leading-snug text-white/70">{n.body}</p>
+      </div>
+    </motion.div>
+  );
+}
+
 /* ─────────────────────────────── page ─────────────────────────────── */
 
 export function LandingPage() {
@@ -233,9 +388,9 @@ export function LandingPage() {
                   </Link>
                 </Button>
                 <Button size="lg" variant="ghost" className="h-12 rounded-full px-5 text-[15px] text-muted-foreground" asChild>
-                  <Link href="/install">
-                    <Smartphone className="h-4 w-4" /> Installer l&apos;app
-                  </Link>
+                  <a href="#app">
+                    <Smartphone className="h-4 w-4" /> Télécharger l&apos;app
+                  </a>
                 </Button>
               </motion.div>
 
@@ -407,26 +562,31 @@ export function LandingPage() {
               </div>
             </BentoCard>
 
-            {/* Everywhere */}
+            {/* Details */}
             <BentoCard className="md:col-span-2">
               <CardTitle
-                icon={Share}
-                title="Depuis le bouton Partager"
-                text="Sur iPhone, partagez une page Safari ou Amazon vers Envly : le produit est ajouté en un geste."
+                icon={Ruler}
+                title="Taille, couleur, pointure"
+                text="Précisez ce qu’il vous faut : vos proches le voient sur la photo, sans risque de se tromper."
               />
+              <div className="mt-5 flex flex-wrap gap-1.5">
+                {[
+                  ["Taille", "M"],
+                  ["Couleur", "Noir"],
+                  ["Pointure", "42"],
+                ].map(([l, v]) => (
+                  <span key={l} className="rounded-full bg-foreground/[0.08] px-2.5 py-1 text-xs">
+                    <span className="text-muted-foreground">{l}</span> <span className="font-semibold">{v}</span>
+                  </span>
+                ))}
+              </div>
             </BentoCard>
             <BentoCard className="md:col-span-2">
               <CardTitle
-                icon={Chrome}
-                title="Extension Chrome"
-                text="Un clic sur n’importe quelle fiche produit pour l’ajouter à votre liste, sans quitter le site."
+                icon={PencilLine}
+                title="Même sans lien"
+                text="Pas encore sorti, fait main, une simple idée : ajoutez-le avec votre photo, le lien viendra plus tard."
               />
-              <Link
-                href="/extension"
-                className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-foreground/80 after:absolute after:inset-0 hover:text-foreground"
-              >
-                Découvrir <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-              </Link>
             </BentoCard>
             <BentoCard className="md:col-span-2">
               <CardTitle
@@ -477,6 +637,101 @@ export function LandingPage() {
               />
             </div>
           </motion.div>
+        </section>
+
+        {/* ── Share from any app ── */}
+        <section id="partager" className="mx-auto max-w-6xl scroll-mt-20 px-6 pb-24 sm:pb-32">
+          <motion.div
+            {...reveal}
+            className="relative grid items-center gap-14 overflow-hidden rounded-[2rem] border border-[#E8C872]/20 bg-card p-7 pb-14 sm:p-12 sm:pb-16 lg:grid-cols-[1.1fr_1fr]"
+          >
+            <div aria-hidden className="pointer-events-none absolute -left-24 -bottom-24 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,rgba(232,200,114,0.18),transparent)]" />
+            <div className="relative order-2 lg:order-1">
+              <ShareSheetMock />
+            </div>
+            <div className="relative order-1 lg:order-2">
+              <Eyebrow gold>
+                <Share className="h-3.5 w-3.5" /> Sur votre téléphone
+              </Eyebrow>
+              <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
+                Partager,
+                <br />
+                <span style={{ color: GOLD }}>puis Envly.</span>
+              </h2>
+              <p className="mt-5 max-w-md leading-relaxed text-muted-foreground">
+                Dans Safari, Chrome ou l’app d’une boutique (Amazon, Zara, Vinted…), touchez « Partager » puis Envly.
+                Photo, titre, prix et même la taille choisie arrivent tout seuls dans votre liste.
+              </p>
+              <ul className="mt-6 space-y-2.5 text-sm">
+                {["Sur iPhone et Android", "Depuis n’importe quelle app qui partage un lien", "Sans copier-coller, sans quitter la boutique"].map((t) => (
+                  <li key={t} className="flex items-center gap-2.5">
+                    <Check className="h-4 w-4" style={{ color: GOLD }} /> {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </motion.div>
+        </section>
+
+        {/* ── The app ── */}
+        <section id="app" className="relative scroll-mt-20 overflow-hidden border-t border-border/60">
+          <div aria-hidden className="pointer-events-none absolute right-[-10%] top-1/2 h-[560px] w-[560px] -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.07),transparent)]" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-6 py-24 sm:py-32 lg:grid-cols-2">
+            <motion.div {...reveal}>
+              <Eyebrow>
+                <Smartphone className="h-3.5 w-3.5" /> L’app Envly
+              </Eyebrow>
+              <h2 className="mt-4 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
+                Vos listes dans la poche.
+                <br />
+                <span className="text-muted-foreground">Et plus jamais pris de court.</span>
+              </h2>
+              <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
+                Ajoutez une envie en deux secondes, réservez un cadeau entre deux stations, et laissez Envly vous
+                rappeler les anniversaires et les fêtes de vos proches.
+              </p>
+              <ul className="mt-8 space-y-4">
+                {[
+                  { icon: Bell, t: "Rappels au bon moment", d: "Deux semaines avant un anniversaire ou une liste datée, avec sa liste à portée de main." },
+                  { icon: Share, t: "Ajout depuis n’importe quelle app", d: "Le bouton Partager suffit, la fiche se remplit toute seule." },
+                  { icon: Gift, t: "Secret Santa et remerciements", d: "Tirage, invitations et petits mercis arrivent en notification." },
+                ].map(({ icon: Icon, t, d }) => (
+                  <li key={t} className="flex gap-4">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted/60">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="font-medium">{t}</p>
+                      <p className="text-sm text-muted-foreground">{d}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <StoreBadge store="apple" href={APP_STORE_URL} />
+                <StoreBadge store="google" href={PLAY_STORE_URL} />
+              </div>
+            </motion.div>
+
+            {/* Lock screen with Envly notifications */}
+            <motion.div
+              className="relative mx-auto w-full max-w-sm"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.9, ease: EASE }}
+            >
+              <div className="overflow-hidden rounded-[44px] border border-white/10 bg-[radial-gradient(120%_80%_at_50%_0%,#2a2416_0%,#121214_55%,#0b0b0c_100%)] px-5 pb-10 pt-12 shadow-[0_50px_120px_-30px_rgba(0,0,0,0.9)]">
+                <p className="text-center text-sm font-medium text-white/60">samedi 12 décembre</p>
+                <p className="text-center text-7xl font-semibold tracking-tight text-white/90">9:41</p>
+                <div className="mt-10 space-y-2.5">
+                  {NOTIFICATIONS.map((n, i) => (
+                    <NotificationCard key={n.title} n={n} i={i} />
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </section>
 
         {/* ── Secret Santa ── */}
