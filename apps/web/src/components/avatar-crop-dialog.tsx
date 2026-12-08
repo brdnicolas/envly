@@ -12,7 +12,6 @@ const SIZE = 512; // output: 512×512 JPEG, plenty for an avatar
 /** Draws the chosen square of the photo onto a canvas → JPEG data URL. */
 async function cropToDataUrl(src: string, area: Area): Promise<string> {
   const img = new Image();
-  img.crossOrigin = "anonymous"; // re-framing the current (hosted) photo: keep the canvas exportable
   img.src = src;
   await img.decode();
   const canvas = document.createElement("canvas");
@@ -56,7 +55,7 @@ export function AvatarCropDialog({
     try {
       onConfirm(await cropToDataUrl(src, area));
     } catch {
-      toast.error("Impossible de recadrer cette photo : choisissez-la à nouveau depuis votre appareil.");
+      toast.error("Impossible de lire cette photo, essayez-en une autre.");
     } finally {
       setBusy(false);
     }
