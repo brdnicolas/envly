@@ -7,6 +7,7 @@ import { releaseImages } from "@/lib/cloudinary";
 import { getCollectionAccess } from "@/lib/collection-access";
 import { isBlockedBetween } from "@/lib/blocks";
 import { isSantaOfCollection } from "@/lib/secret-santa";
+import { keyOpens, newShareKey } from "@/lib/share-link";
 
 export async function GET(
   req: Request,
@@ -28,9 +29,11 @@ export async function GET(
   // as a "viewer": read-only, and the only role that sees reservations.
   let role: "owner" | "collaborator" | "viewer" = "viewer";
   if (access === "none") {
-    const pub = await prisma.collection.findUnique({ where: { id }, select: { isPublic: true } });
-    // Private lists stay readable by the owner's Secret Santa (the list they shared for it).
-    if (!pub?.isPublic && !(await isSantaOfCollection(session.user.id, id))) {
+    const pub = await prisma.collection.findUnique({ where: { id }, select: { isPublic: true, shareKey: true } });
+    // Private lists stay readable by the owner's Secret Santa (the list they shared for it), and by anyone
+    // holding the list's share link (`?k=`, opened in the app).
+    const key = new URL(req.url).searchParams.get("k");
+    if (!pub?.isPublic && !keyOpens(pub?.shareKey, key) && !(await isSantaOfCollection(session.user.id, id))) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
     // Blocked either way: the list doesn't exist for this viewer.
@@ -45,6 +48,8 @@ export async function GET(
 
   const collection = await prisma.collection.findUnique({
     where: { id },
+    // The share link is the owner's to hand out.
+    omit: { shareKey: role !== "owner" },
     include: {
       user: { select: { id: true, name: true, image: true, slug: true } },
       wishes: {
@@ -95,15 +100,24 @@ export async function PATCH(
 
   const collection = await prisma.collection.findUnique({
     where: { id },
+    omit: { shareKey: false },
   });
 
   if (!collection || collection.userId !== session.user.id) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
+  // Share link of a private list: "on" creates it (keeps an existing one), "reset" replaces it (the old
+  // link stops working), "off" removes it.
+  const shareLink = body.shareLink as unknown;
+  const shareKey =
+    shareLink === "on" ? (collection.shareKey ?? newShareKey()) : shareLink === "reset" ? newShareKey() : shareLink === "off" ? null : undefined;
+
   const updated = await prisma.collection.update({
     where: { id },
+    omit: { shareKey: false },
     data: {
+      ...(shareKey !== undefined && { shareKey }),
       ...(body.name !== undefined && { name: body.name }),
       ...(body.description !== undefined && { description: body.description }),
       ...(body.isPublic !== undefined && { isPublic: body.isPublic }),

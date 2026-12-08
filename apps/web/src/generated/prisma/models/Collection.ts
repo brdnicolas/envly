@@ -32,6 +32,7 @@ export type CollectionMinAggregateOutputType = {
   isPublic: boolean | null
   eventDate: Date | null
   showReserved: boolean | null
+  shareKey: string | null
   userId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -45,6 +46,7 @@ export type CollectionMaxAggregateOutputType = {
   isPublic: boolean | null
   eventDate: Date | null
   showReserved: boolean | null
+  shareKey: string | null
   userId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -58,6 +60,7 @@ export type CollectionCountAggregateOutputType = {
   isPublic: number
   eventDate: number
   showReserved: number
+  shareKey: number
   userId: number
   createdAt: number
   updatedAt: number
@@ -73,6 +76,7 @@ export type CollectionMinAggregateInputType = {
   isPublic?: true
   eventDate?: true
   showReserved?: true
+  shareKey?: true
   userId?: true
   createdAt?: true
   updatedAt?: true
@@ -86,6 +90,7 @@ export type CollectionMaxAggregateInputType = {
   isPublic?: true
   eventDate?: true
   showReserved?: true
+  shareKey?: true
   userId?: true
   createdAt?: true
   updatedAt?: true
@@ -99,6 +104,7 @@ export type CollectionCountAggregateInputType = {
   isPublic?: true
   eventDate?: true
   showReserved?: true
+  shareKey?: true
   userId?: true
   createdAt?: true
   updatedAt?: true
@@ -185,6 +191,7 @@ export type CollectionGroupByOutputType = {
   isPublic: boolean
   eventDate: Date | null
   showReserved: boolean
+  shareKey: string | null
   userId: string
   createdAt: Date
   updatedAt: Date
@@ -219,6 +226,7 @@ export type CollectionWhereInput = {
   isPublic?: Prisma.BoolFilter<"Collection"> | boolean
   eventDate?: Prisma.DateTimeNullableFilter<"Collection"> | Date | string | null
   showReserved?: Prisma.BoolFilter<"Collection"> | boolean
+  shareKey?: Prisma.StringNullableFilter<"Collection"> | string | null
   userId?: Prisma.StringFilter<"Collection"> | string
   createdAt?: Prisma.DateTimeFilter<"Collection"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Collection"> | Date | string
@@ -237,6 +245,7 @@ export type CollectionOrderByWithRelationInput = {
   isPublic?: Prisma.SortOrder
   eventDate?: Prisma.SortOrderInput | Prisma.SortOrder
   showReserved?: Prisma.SortOrder
+  shareKey?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -250,6 +259,7 @@ export type CollectionOrderByWithRelationInput = {
 export type CollectionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   slug?: string
+  shareKey?: string
   AND?: Prisma.CollectionWhereInput | Prisma.CollectionWhereInput[]
   OR?: Prisma.CollectionWhereInput[]
   NOT?: Prisma.CollectionWhereInput | Prisma.CollectionWhereInput[]
@@ -266,7 +276,7 @@ export type CollectionWhereUniqueInput = Prisma.AtLeast<{
   followers?: Prisma.CollectionFollowListRelationFilter
   collaborators?: Prisma.CollectionCollaboratorListRelationFilter
   santaMembers?: Prisma.SecretSantaMemberListRelationFilter
-}, "id" | "slug">
+}, "id" | "slug" | "shareKey">
 
 export type CollectionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -276,6 +286,7 @@ export type CollectionOrderByWithAggregationInput = {
   isPublic?: Prisma.SortOrder
   eventDate?: Prisma.SortOrderInput | Prisma.SortOrder
   showReserved?: Prisma.SortOrder
+  shareKey?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -295,6 +306,7 @@ export type CollectionScalarWhereWithAggregatesInput = {
   isPublic?: Prisma.BoolWithAggregatesFilter<"Collection"> | boolean
   eventDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Collection"> | Date | string | null
   showReserved?: Prisma.BoolWithAggregatesFilter<"Collection"> | boolean
+  shareKey?: Prisma.StringNullableWithAggregatesFilter<"Collection"> | string | null
   userId?: Prisma.StringWithAggregatesFilter<"Collection"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Collection"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Collection"> | Date | string
@@ -308,6 +320,7 @@ export type CollectionCreateInput = {
   isPublic?: boolean
   eventDate?: Date | string | null
   showReserved?: boolean
+  shareKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCollectionsInput
@@ -325,6 +338,7 @@ export type CollectionUncheckedCreateInput = {
   isPublic?: boolean
   eventDate?: Date | string | null
   showReserved?: boolean
+  shareKey?: string | null
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -342,6 +356,7 @@ export type CollectionUpdateInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCollectionsNestedInput
@@ -359,6 +374,7 @@ export type CollectionUncheckedUpdateInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -376,6 +392,7 @@ export type CollectionCreateManyInput = {
   isPublic?: boolean
   eventDate?: Date | string | null
   showReserved?: boolean
+  shareKey?: string | null
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -389,6 +406,7 @@ export type CollectionUpdateManyMutationInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -401,6 +419,7 @@ export type CollectionUncheckedUpdateManyInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -424,6 +443,7 @@ export type CollectionCountOrderByAggregateInput = {
   isPublic?: Prisma.SortOrder
   eventDate?: Prisma.SortOrder
   showReserved?: Prisma.SortOrder
+  shareKey?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -437,6 +457,7 @@ export type CollectionMaxOrderByAggregateInput = {
   isPublic?: Prisma.SortOrder
   eventDate?: Prisma.SortOrder
   showReserved?: Prisma.SortOrder
+  shareKey?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -450,6 +471,7 @@ export type CollectionMinOrderByAggregateInput = {
   isPublic?: Prisma.SortOrder
   eventDate?: Prisma.SortOrder
   showReserved?: Prisma.SortOrder
+  shareKey?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -577,6 +599,7 @@ export type CollectionCreateWithoutUserInput = {
   isPublic?: boolean
   eventDate?: Date | string | null
   showReserved?: boolean
+  shareKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   wishes?: Prisma.WishCreateNestedManyWithoutCollectionInput
@@ -593,6 +616,7 @@ export type CollectionUncheckedCreateWithoutUserInput = {
   isPublic?: boolean
   eventDate?: Date | string | null
   showReserved?: boolean
+  shareKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   wishes?: Prisma.WishUncheckedCreateNestedManyWithoutCollectionInput
@@ -638,6 +662,7 @@ export type CollectionScalarWhereInput = {
   isPublic?: Prisma.BoolFilter<"Collection"> | boolean
   eventDate?: Prisma.DateTimeNullableFilter<"Collection"> | Date | string | null
   showReserved?: Prisma.BoolFilter<"Collection"> | boolean
+  shareKey?: Prisma.StringNullableFilter<"Collection"> | string | null
   userId?: Prisma.StringFilter<"Collection"> | string
   createdAt?: Prisma.DateTimeFilter<"Collection"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Collection"> | Date | string
@@ -651,6 +676,7 @@ export type CollectionCreateWithoutWishesInput = {
   isPublic?: boolean
   eventDate?: Date | string | null
   showReserved?: boolean
+  shareKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCollectionsInput
@@ -667,6 +693,7 @@ export type CollectionUncheckedCreateWithoutWishesInput = {
   isPublic?: boolean
   eventDate?: Date | string | null
   showReserved?: boolean
+  shareKey?: string | null
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -699,6 +726,7 @@ export type CollectionUpdateWithoutWishesInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCollectionsNestedInput
@@ -715,6 +743,7 @@ export type CollectionUncheckedUpdateWithoutWishesInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -731,6 +760,7 @@ export type CollectionCreateWithoutFollowersInput = {
   isPublic?: boolean
   eventDate?: Date | string | null
   showReserved?: boolean
+  shareKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCollectionsInput
@@ -747,6 +777,7 @@ export type CollectionUncheckedCreateWithoutFollowersInput = {
   isPublic?: boolean
   eventDate?: Date | string | null
   showReserved?: boolean
+  shareKey?: string | null
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -779,6 +810,7 @@ export type CollectionUpdateWithoutFollowersInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCollectionsNestedInput
@@ -795,6 +827,7 @@ export type CollectionUncheckedUpdateWithoutFollowersInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -811,6 +844,7 @@ export type CollectionCreateWithoutCollaboratorsInput = {
   isPublic?: boolean
   eventDate?: Date | string | null
   showReserved?: boolean
+  shareKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCollectionsInput
@@ -827,6 +861,7 @@ export type CollectionUncheckedCreateWithoutCollaboratorsInput = {
   isPublic?: boolean
   eventDate?: Date | string | null
   showReserved?: boolean
+  shareKey?: string | null
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -859,6 +894,7 @@ export type CollectionUpdateWithoutCollaboratorsInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCollectionsNestedInput
@@ -875,6 +911,7 @@ export type CollectionUncheckedUpdateWithoutCollaboratorsInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -891,6 +928,7 @@ export type CollectionCreateWithoutSantaMembersInput = {
   isPublic?: boolean
   eventDate?: Date | string | null
   showReserved?: boolean
+  shareKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCollectionsInput
@@ -907,6 +945,7 @@ export type CollectionUncheckedCreateWithoutSantaMembersInput = {
   isPublic?: boolean
   eventDate?: Date | string | null
   showReserved?: boolean
+  shareKey?: string | null
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -939,6 +978,7 @@ export type CollectionUpdateWithoutSantaMembersInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCollectionsNestedInput
@@ -955,6 +995,7 @@ export type CollectionUncheckedUpdateWithoutSantaMembersInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -971,6 +1012,7 @@ export type CollectionCreateManyUserInput = {
   isPublic?: boolean
   eventDate?: Date | string | null
   showReserved?: boolean
+  shareKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -983,6 +1025,7 @@ export type CollectionUpdateWithoutUserInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   wishes?: Prisma.WishUpdateManyWithoutCollectionNestedInput
@@ -999,6 +1042,7 @@ export type CollectionUncheckedUpdateWithoutUserInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   wishes?: Prisma.WishUncheckedUpdateManyWithoutCollectionNestedInput
@@ -1015,6 +1059,7 @@ export type CollectionUncheckedUpdateManyWithoutUserInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   showReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1085,6 +1130,7 @@ export type CollectionSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   isPublic?: boolean
   eventDate?: boolean
   showReserved?: boolean
+  shareKey?: boolean
   userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1104,6 +1150,7 @@ export type CollectionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   isPublic?: boolean
   eventDate?: boolean
   showReserved?: boolean
+  shareKey?: boolean
   userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1118,6 +1165,7 @@ export type CollectionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   isPublic?: boolean
   eventDate?: boolean
   showReserved?: boolean
+  shareKey?: boolean
   userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1132,12 +1180,13 @@ export type CollectionSelectScalar = {
   isPublic?: boolean
   eventDate?: boolean
   showReserved?: boolean
+  shareKey?: boolean
   userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CollectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "slug" | "isPublic" | "eventDate" | "showReserved" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["collection"]>
+export type CollectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "slug" | "isPublic" | "eventDate" | "showReserved" | "shareKey" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["collection"]>
 export type CollectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   wishes?: boolean | Prisma.Collection$wishesArgs<ExtArgs>
@@ -1176,6 +1225,11 @@ export type $CollectionPayload<ExtArgs extends runtime.Types.Extensions.Internal
      * Opt-in: the owner and editors see which wishes are already reserved (never by whom), to avoid buying them.
      */
     showReserved: boolean
+    /**
+     * Private list shared by link: anyone with /w/<slug>?k=<shareKey> can see it (and reserve), no account
+     * needed. Null = no link. Never sent to anyone but the owner (omitted by default, see lib/prisma.ts).
+     */
+    shareKey: string | null
     userId: string
     createdAt: Date
     updatedAt: Date
@@ -1614,6 +1668,7 @@ export interface CollectionFieldRefs {
   readonly isPublic: Prisma.FieldRef<"Collection", 'Boolean'>
   readonly eventDate: Prisma.FieldRef<"Collection", 'DateTime'>
   readonly showReserved: Prisma.FieldRef<"Collection", 'Boolean'>
+  readonly shareKey: Prisma.FieldRef<"Collection", 'String'>
   readonly userId: Prisma.FieldRef<"Collection", 'String'>
   readonly createdAt: Prisma.FieldRef<"Collection", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Collection", 'DateTime'>

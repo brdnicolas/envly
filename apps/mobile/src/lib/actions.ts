@@ -2,7 +2,7 @@ import { File, Paths } from 'expo-file-system';
 import { ActionSheetIOS, Alert, Linking, Platform, Share } from 'react-native';
 
 import { invalidate } from '@/hooks/use-api';
-import { API_URL, api, authHeaders, errorMessage, productLink, publicCollectionUrl } from '@/lib/api';
+import { API_URL, api, authHeaders, errorMessage, privateCollectionUrl, productLink, publicCollectionUrl } from '@/lib/api';
 import { haptic } from '@/lib/haptics';
 import { openOptions } from '@/lib/options';
 
@@ -70,31 +70,61 @@ export async function deleteCollection(id: string) {
   haptic.success();
 }
 
+/** Private list: turn its secret link on ("on" keeps an existing one), replace it ("reset") or turn it off. */
+export async function setShareLink(id: string, action: 'on' | 'reset' | 'off') {
+  const { shareKey } = await api<{ shareKey: string | null }>(`/api/collections/${id}`, { method: 'PATCH', body: { shareLink: action } });
+  invalidate('/api/collections');
+  haptic.success();
+  return shareKey;
+}
+
+type ShareResult = { isPublic?: boolean; shareKey?: string | null } | null;
+
 /**
- * Shares a list. Private lists must become public first (asks).
- * Returns true if the list was made public on the way.
+ * Shares a list. A private one is shared either by its secret link (it stays private: off the profile,
+ * visible to whoever has the link) or by making it public. Returns what changed on the list.
  */
-export async function shareCollection(c: { id: string; name: string; slug: string; isPublic: boolean }, canPublish: boolean) {
-  const share = () =>
-    shareLink(publicCollectionUrl(c.slug));
+export async function shareCollection(
+  c: { id: string; name: string; slug: string; isPublic: boolean; shareKey?: string | null },
+  canPublish: boolean
+): Promise<ShareResult> {
   if (c.isPublic) {
-    await share();
-    return false;
+    await shareLink(publicCollectionUrl(c.slug));
+    return null;
   }
   if (!canPublish) {
-    Alert.alert('Collection privée', 'Seul le propriétaire peut rendre cette collection publique.');
-    return false;
+    Alert.alert('Collection privée', 'Seul le propriétaire peut partager cette collection.');
+    return null;
   }
-  const ok = await confirm('Partager cette collection ?', 'Elle est privée. Pour la partager, elle doit devenir publique.', 'Rendre publique', false);
-  if (!ok) return false;
+  const choice = await new Promise<'link' | 'public' | null>((resolve) =>
+    openOptions(
+      'Partager cette collection',
+      [
+        { label: 'Partager un lien privé', onPress: () => resolve('link') },
+        { label: 'Rendre publique et partager', onPress: () => resolve('public') },
+      ],
+      {
+        message:
+          'Lien privé : la liste reste privée (absente de votre profil), mais toute personne qui a le lien peut la voir et réserver, même sans compte.',
+        onCancel: () => resolve(null),
+      }
+    )
+  );
   try {
-    await setCollectionPublic(c.id, true);
-    await share();
-    return true;
+    if (choice === 'link') {
+      const shareKey = await setShareLink(c.id, 'on');
+      if (shareKey) await shareLink(privateCollectionUrl(c.slug, shareKey));
+      return { shareKey };
+    }
+    if (choice === 'public') {
+      await setCollectionPublic(c.id, true);
+      await shareLink(publicCollectionUrl(c.slug));
+      return { isPublic: true };
+    }
   } catch (e) {
     Alert.alert('Erreur', errorMessage(e));
-    return false;
   }
+  return null;
 }
 
 export async function updateWish(id: string, patch: Record<string, unknown>) {

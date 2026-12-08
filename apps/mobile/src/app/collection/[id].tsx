@@ -15,8 +15,9 @@ import { useToast } from '@/components/toast';
 import { Masonry, WishCard, type CardAction } from '@/components/wish-card';
 import { Colors, Radius, Space } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
-import { confirm, deleteCollection, deleteWish, openProduct, setCollectionPublic, shareCollection, updateWish, shareCollectionStory } from '@/lib/actions';
-import { errorMessage, publicCollectionUrl } from '@/lib/api';
+import { confirm, deleteCollection, deleteWish, openProduct, setCollectionPublic, setShareLink, shareCollection, shareLink, updateWish, shareCollectionStory } from '@/lib/actions';
+import { openOptions } from '@/lib/options';
+import { collectionPath, errorMessage, privateCollectionUrl, publicCollectionUrl } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { cancelReservation, reserveWish, useMyReservations } from '@/lib/reservations';
@@ -26,8 +27,9 @@ export default function CollectionScreen() {
   const insets = useSafeAreaInsets();
   const reveal = useScrollReveal();
   const toast = useToast();
-  const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
-  const { data, error, loading, refreshing, refresh, mutate } = useApi<CollectionDetail>(`/api/collections/${id}`);
+  // `k`: opened from a private list's share link.
+  const { id, name, k } = useLocalSearchParams<{ id: string; name?: string; k?: string }>();
+  const { data, error, loading, refreshing, refresh, mutate } = useApi<CollectionDetail>(collectionPath(id, k));
   // Opened from a /w/<slug> link: switch to the real id so every action below targets it.
   useEffect(() => {
     if (data && data.id !== id) router.setParams({ id: data.id, name: data.name });
@@ -61,8 +63,40 @@ export default function CollectionScreen() {
 
   async function share() {
     if (!data) return;
-    const madePublic = await shareCollection(data, isOwner);
-    if (madePublic) mutate({ ...data, isPublic: true });
+    const changed = await shareCollection(data, isOwner);
+    if (changed) mutate({ ...data, ...changed });
+  }
+
+  /** Owner, private list shared by link: copy it, replace it (old link dies) or turn it off. */
+  function privateLink() {
+    if (!data?.shareKey) return;
+    const url = privateCollectionUrl(data.slug, data.shareKey);
+    const run = (action: 'reset' | 'off') => async () => {
+      try {
+        const shareKey = await setShareLink(data.id, action);
+        mutate({ ...data, shareKey });
+        toast(action === 'off' ? 'Lien désactivé' : 'Nouveau lien créé');
+      } catch (e) {
+        Alert.alert('Erreur', errorMessage(e));
+      }
+    };
+    openOptions(
+      'Lien privé',
+      [
+        { label: 'Partager le lien', onPress: () => void shareLink(url) },
+        {
+          label: 'Copier le lien',
+          onPress: () =>
+            void Clipboard.setStringAsync(url).then(() => {
+              haptic.success();
+              toast('Lien copié');
+            }),
+        },
+        { label: 'Créer un nouveau lien', onPress: () => void run('reset')() },
+        { label: 'Désactiver le lien', destructive: true, onPress: () => void run('off')() },
+      ],
+      { message: 'Toute personne qui a ce lien peut voir la liste et réserver, même sans compte. Un nouveau lien ou la désactivation coupe l’accès à l’ancien.' }
+    );
   }
 
   async function removeList() {
@@ -146,7 +180,7 @@ export default function CollectionScreen() {
     }
   }
 
-  const detail = (w: Wish) => router.push({ pathname: '/wish/[id]', params: { id: w.id, collectionId: id } });
+  const detail = (w: Wish) => router.push({ pathname: '/wish/[id]', params: { id: w.id, collectionId: id, ...(k && { k }) } });
   const edit = (w: Wish) => router.push({ pathname: '/wish-edit', params: { id: w.id, collectionId: id } });
 
   function cardActions(w: Wish): CardAction[] {
@@ -200,6 +234,7 @@ export default function CollectionScreen() {
                   share: () => void share(),
                   story: () => void shareCollectionStory(data),
                   copyLink: () => void copyLink(),
+                  privateLink,
                   togglePublic: () => void togglePublic(),
                   remove: () => void removeList(),
                 }),
@@ -288,7 +323,7 @@ export default function CollectionScreen() {
             render={(w) => (
               <WishCard
                 wish={w}
-                href={{ pathname: '/wish/[id]', params: { id: w.id, collectionId: id } }}
+                href={{ pathname: '/wish/[id]', params: { id: w.id, collectionId: id, ...(k && { k }) } }}
                 // My own lists: straight to the shop (details stay in the long-press menu). Friends: the detail.
                 onPress={!isViewer && w.url ? () => openProduct(w.url!) : undefined}
                 actions={cardActions(w)}

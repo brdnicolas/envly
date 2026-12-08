@@ -1,14 +1,16 @@
 import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
-
 function createPrismaClient() {
   const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
-  return new PrismaClient({ adapter });
+  // The secret share link of a private list must never leak through a generic query: opt in where needed
+  // with `omit: { shareKey: false }`.
+  return new PrismaClient({ adapter, omit: { collection: { shareKey: true } } });
 }
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: ReturnType<typeof createPrismaClient> | undefined;
+};
 
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 

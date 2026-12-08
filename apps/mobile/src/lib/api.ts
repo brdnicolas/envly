@@ -64,6 +64,10 @@ export async function api<T>(path: string, { method = 'GET', body }: Options = {
 /** Opens product links through the site's /api/go redirect (affiliate links). */
 export const productLink = (url: string) => `${API_URL}/api/go?url=${encodeURIComponent(url)}`;
 export const publicCollectionUrl = (slug: string) => `${API_URL}/w/${slug}`;
+/** Secret link of a private list: opens it for anyone, without an account. */
+export const privateCollectionUrl = (slug: string, key: string) => `${API_URL}/w/${slug}?k=${encodeURIComponent(key)}`;
+/** API path of a list; `k` = share key when it was opened from a private link. */
+export const collectionPath = (id: string, k?: string | null) => `/api/collections/${id}${k ? `?k=${encodeURIComponent(k)}` : ''}`;
 export const publicProfileUrl = (slug: string) => `${API_URL}/u/${slug}`;
 
 export function formatPrice(price: number | null | undefined, currency = 'EUR') {

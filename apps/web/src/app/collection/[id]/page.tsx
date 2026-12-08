@@ -11,7 +11,8 @@ import { WishCard } from "@/components/wish-card";
 import { EditWishDialog } from "@/components/edit-wish-dialog";
 import { CollectionForm } from "@/components/collection-form";
 import { InviteCollaboratorsDialog } from "@/components/invite-collaborators-dialog";
-import { Plus, ArrowLeft, Share2, Pencil, LogOut, Globe, Lock } from "lucide-react";
+import { ShareLinkDialog } from "@/components/share-link-dialog";
+import { Plus, ArrowLeft, Share2, Pencil, LogOut, Globe, Lock, Link2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { useCollection } from "@/hooks/use-data";
@@ -55,6 +56,8 @@ interface Collection {
   slug: string;
   isPublic: boolean;
   showReserved?: boolean;
+  /** Owner only: secret link of a private list (null = not shared by link). */
+  shareKey?: string | null;
   wishes: Wish[];
   role: "owner" | "collaborator" | "viewer";
   user: CollaboratorUser;
@@ -155,6 +158,7 @@ export default function CollectionPage() {
 
   // Share = copy the public link, with a small "Lien copié" that fades out on its own.
   const [copied, setCopied] = useState(false);
+  const [showShareLink, setShowShareLink] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(copiedTimer.current), []);
   const copyShareLink = async () => {
@@ -388,6 +392,20 @@ export default function CollectionPage() {
               </div>
             )}
 
+            {/* Private list: share by secret link (opt-in) */}
+            {isOwner && !collection.isPublic && (
+              <Button
+                variant={collection.shareKey ? "secondary" : "ghost"}
+                size="sm"
+                className="h-8 rounded-xl text-xs"
+                onClick={() => setShowShareLink(true)}
+                title="Partager par lien"
+              >
+                <Link2 className="h-3.5 w-3.5" />
+                {collection.shareKey ? "Lien actif" : "Partager par lien"}
+              </Button>
+            )}
+
             {isCollaborator && (
               <Button
                 variant="outline"
@@ -416,6 +434,15 @@ export default function CollectionPage() {
             onOpenChange={setShowEditCollection}
             onSuccess={() => mutateCollection()}
             collection={collection}
+          />
+        )}
+
+        {isOwner && (
+          <ShareLinkDialog
+            collection={collection}
+            open={showShareLink}
+            onOpenChange={setShowShareLink}
+            onChanged={(shareKey) => mutateCollection({ ...collection, shareKey }, { revalidate: false })}
           />
         )}
 

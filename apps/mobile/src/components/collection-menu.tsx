@@ -18,9 +18,18 @@ export type MenuItem = {
 
 /** The actions of a collection, grouped: edit · share · visibility · delete. Owner-only items are dropped for others. */
 export function collectionActions(
-  c: { isPublic: boolean },
+  c: { isPublic: boolean; shareKey?: string | null },
   isOwner: boolean,
-  h: { edit: () => void; share: () => void; story?: () => void; copyLink?: () => void; togglePublic: () => void; remove: () => void }
+  h: {
+    edit: () => void;
+    share: () => void;
+    story?: () => void;
+    copyLink?: () => void;
+    /** Private list shared by link: copy / replace / turn off the link. */
+    privateLink?: () => void;
+    togglePublic: () => void;
+    remove: () => void;
+  }
 ): MenuItem[][] {
   return [
     isOwner ? [{ label: 'Modifier', icon: 'pencil', onPress: h.edit }] : [],
@@ -28,6 +37,7 @@ export function collectionActions(
       { label: 'Partager', icon: 'square.and.arrow.up', onPress: h.share },
       ...(h.story && c.isPublic ? [{ label: 'Partager en story', icon: 'photo.on.rectangle', onPress: h.story }] : []),
       ...(h.copyLink && c.isPublic ? [{ label: 'Copier le lien', icon: 'link', onPress: h.copyLink }] : []),
+      ...(h.privateLink && isOwner && !c.isPublic && c.shareKey ? [{ label: 'Lien privé', icon: 'link', onPress: h.privateLink }] : []),
     ],
     isOwner
       ? [

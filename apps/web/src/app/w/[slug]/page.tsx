@@ -6,11 +6,20 @@ import { wishOptions } from "@/lib/wish-options";
 import { notFound } from "next/navigation";
 import { SITE_URL } from "@/lib/site";
 import { PublicCollectionView } from "@/components/public-collection-view";
+import { keyOpens } from "@/lib/share-link";
+
+type SearchParams = Promise<{ k?: string | string[] }>;
+const keyOf = async (searchParams: SearchParams) => {
+  const { k } = await searchParams;
+  return typeof k === "string" ? k : null;
+};
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: SearchParams;
 }): Promise<Metadata> {
   const { slug } = await params;
   const collection = await prisma.collection.findUnique({
@@ -19,6 +28,7 @@ export async function generateMetadata({
       name: true,
       description: true,
       isPublic: true,
+      shareKey: true,
       user: { select: { name: true } },
       _count: { select: { wishes: true } },
       wishes: { select: { title: true }, orderBy: [{ isPriority: "desc" }, { createdAt: "desc" }], take: 3 },
@@ -26,8 +36,9 @@ export async function generateMetadata({
   });
 
   if (!collection) return {};
-  // Private lists: no index, no details in previews.
-  if (!collection.isPublic) return { title: "Liste privée", robots: { index: false, follow: false } };
+  // Private lists: no index, no details in previews, except for whoever holds the share link.
+  const shared = !collection.isPublic && keyOpens(collection.shareKey, await keyOf(searchParams));
+  if (!collection.isPublic && !shared) return { title: "Liste privée", robots: { index: false, follow: false } };
 
   const owner = collection.user.name || "Quelqu’un";
   const n = collection._count.wishes;
@@ -36,6 +47,8 @@ export async function generateMetadata({
     collection.description ||
     `La liste d’envies de ${owner} : ${n} idée${n > 1 ? "s" : ""} cadeau${picks.length ? ` (${picks.join(", ")}…)` : ""}. Réservez un cadeau en secret sur Envly.`;
   const title = `${collection.name} — la liste de ${owner}`;
+
+  if (shared) return { title, description: description.slice(0, 300), robots: { index: false, follow: false } };
 
   return {
     title,
@@ -48,13 +61,16 @@ export async function generateMetadata({
 
 export default async function PublicWishlistPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: SearchParams;
 }) {
   const { slug } = await params;
 
   const collection = await prisma.collection.findUnique({
     where: { slug },
+    omit: { shareKey: false },
     include: {
       wishes: {
         include: { reservation: true },
@@ -86,8 +102,10 @@ export default async function PublicWishlistPage({
     isMember = accepted && collab?.role === "VIEWER";
   }
 
-  // Private lists exist only for their owner, editors and the people they're shared with.
-  if (!collection.isPublic && !isOwner && !isCollaborator && !isMember) notFound();
+  // Private lists exist only for their owner, editors, the people they're shared with, and anyone holding
+  // the list's share link (seen like a friend: can reserve, signed in or not).
+  const hasLink = keyOpens(collection.shareKey, await keyOf(searchParams));
+  if (!collection.isPublic && !isOwner && !isCollaborator && !isMember && !hasLink) notFound();
 
   // Key privacy logic: strip reservation data for the owner
   const wishes = collection.wishes.map((wish) => ({
@@ -131,7 +149,9 @@ export default async function PublicWishlistPage({
 
   return (
     <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd).replace(/</g, "\\u003c") }} />
+    {collection.isPublic && (
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd).replace(/</g, "\\u003c") }} />
+    )}
     <PublicCollectionView
       collection={{
         name: collection.name,

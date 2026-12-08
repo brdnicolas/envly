@@ -89,8 +89,8 @@ export default function HomeScreen() {
   }
 
   function share(c: CollectionSummary) {
-    void shareCollection(c, c.role !== 'collaborator').then((madePublic) => {
-      if (madePublic) mutate(lists.map((x) => (x.id === c.id ? { ...x, isPublic: true } : x)));
+    void shareCollection(c, c.role !== 'collaborator').then((changed) => {
+      if (changed?.isPublic) mutate(lists.map((x) => (x.id === c.id ? { ...x, isPublic: true } : x)));
     });
   }
 

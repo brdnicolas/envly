@@ -97,6 +97,9 @@ model Collection {
   eventDate     DateTime?
   /// Opt-in: the owner and editors see which wishes are already reserved (never by whom), to avoid buying them.
   showReserved  Boolean                  @default(false)
+  /// Private list shared by link: anyone with /w/<slug>?k=<shareKey> can see it (and reserve), no account
+  /// needed. Null = no link. Never sent to anyone but the owner (omitted by default, see lib/prisma.ts).
+  shareKey      String?                  @unique
   userId        String
   user          User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
   wishes        Wish[]

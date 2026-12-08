@@ -25,6 +25,8 @@ export type CollectionSummary = {
   isPublic: boolean;
   /** Owner and editors see which wishes are reserved (never by whom). */
   showReserved?: boolean;
+  /** Owner only: secret link of a private list (null = not shared by link). */
+  shareKey?: string | null;
   /** Occasion date (ISO), shown as a countdown. */
   eventDate?: string | null;
   _count: { wishes: number };
