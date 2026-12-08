@@ -73,7 +73,7 @@ export default function SettingsPage() {
   // Picking a photo opens the crop dialog; the framed square is what gets uploaded.
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const closeCrop = () => {
-    if (cropSrc?.startsWith("blob:")) URL.revokeObjectURL(cropSrc);
+    if (cropSrc) URL.revokeObjectURL(cropSrc);
     setCropSrc(null);
   };
 
@@ -251,14 +251,9 @@ export default function SettingsPage() {
                 <p className="font-medium">{name || "Anonyme"}</p>
                 <p className="text-sm text-muted-foreground">{profile.email}</p>
                 {image && (
-                  <div className="mt-0.5 flex gap-3">
-                    <button type="button" onClick={() => setCropSrc(image)} className="text-xs hover:underline">
-                      Recadrer
-                    </button>
-                    <button type="button" onClick={() => setImage("")} className="text-xs text-destructive hover:underline">
-                      Supprimer la photo
-                    </button>
-                  </div>
+                  <button type="button" onClick={() => setImage("")} className="text-xs text-destructive hover:underline mt-0.5">
+                    Supprimer la photo
+                  </button>
                 )}
               </div>
             </div>
