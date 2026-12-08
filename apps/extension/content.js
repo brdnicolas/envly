@@ -5,7 +5,26 @@
   // On Envly itself: just tell the site the extension is installed (it hides its "install" CTAs).
   if (/(^|\.)envly\.fr$/.test(location.hostname) || location.hostname === "localhost") {
     document.documentElement.dataset.envlyExtension = chrome.runtime.getManifest().version;
+    syncToken();
     return;
+  }
+
+  // On envly.fr, swap the site's session cookie for a token the extension can use everywhere
+  // (Safari doesn't send the cookie with extension requests). Signed out → the token is dropped.
+  async function syncToken() {
+    try {
+      const session = await (await fetch("/api/auth/session", { credentials: "same-origin" })).json();
+      const userId = session?.user?.id ?? null;
+      if (!userId) return chrome.runtime.sendMessage({ type: "SET_TOKEN", token: null });
+      chrome.runtime.sendMessage({ type: "TOKEN_STALE", userId }, async (res) => {
+        if (chrome.runtime.lastError || !res?.stale) return;
+        const r = await fetch("/api/extension/token", { method: "POST", credentials: "same-origin" });
+        const { token } = await r.json().catch(() => ({}));
+        if (r.ok && token) chrome.runtime.sendMessage({ type: "SET_TOKEN", token, userId });
+      });
+    } catch {
+      // Offline or API down: keep whatever we had.
+    }
   }
 
   // All schema.org Product nodes in JSON-LD, including ones nested in @graph / ProductGroup

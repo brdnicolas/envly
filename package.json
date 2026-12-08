@@ -36,6 +36,7 @@
     "db:status": "yarn workspace @envly/web db:status",
     "db:studio": "yarn workspace @envly/web db:studio",
     "extension:zip": "sh apps/extension/zip.sh",
+    "extension:safari": "sh apps/extension/safari.sh",
     "brand": "node scripts/brand/render.mjs",
     "scrape:bench": "yarn workspace @envly/web scrape:bench"
   },

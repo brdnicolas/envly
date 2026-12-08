@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Envly — Ajouter à ma wishlist",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Ajoutez n'importe quel produit à votre liste Envly sans quitter la page. Photo, titre et prix sont récupérés automatiquement.",
-  "permissions": ["activeTab"],
+  "permissions": ["activeTab", "storage"],
   "host_permissions": ["https://www.envly.fr/*", "https://envly.fr/*"],
   "background": {
     "service_worker": "background.js"
