@@ -3,7 +3,7 @@ import { ExtensionPage } from "@/components/extension-page";
 import { EXTENSION_URL, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Extension Chrome : ajoutez une envie en un clic",
+  title: "Extension Chrome et Safari : ajoutez une envie en un clic",
   description:
     "L’extension Envly ajoute n’importe quel produit à votre liste d’envies depuis Amazon, Zara, Fnac, IKEA… Photo, titre et prix remplis automatiquement. Gratuit, sans publicité.",
   alternates: { canonical: "/extension" },
@@ -19,7 +19,7 @@ const jsonLd = {
   "@type": "SoftwareApplication",
   name: "Envly : ajouter à ma wishlist",
   applicationCategory: "BrowserApplication",
-  operatingSystem: "Chrome, Edge, Brave, Arc, Opera",
+  operatingSystem: "Chrome, Safari (macOS), Edge, Brave, Arc, Opera",
   url: `${SITE_URL}/extension`,
   installUrl: EXTENSION_URL,
   offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },

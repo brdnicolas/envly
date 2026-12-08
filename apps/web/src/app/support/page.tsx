@@ -28,7 +28,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
         Sur iPhone, partagez la page du produit vers Envly depuis Safari ou l’app de la boutique. Sur ordinateur,
         installez{" "}
         <Link href="/extension" className="underline underline-offset-4 hover:text-foreground">
-          l’extension Chrome
+          l’extension Chrome ou Safari
         </Link>
         . Vous pouvez aussi coller un lien avec le bouton « Ajouter ».
       </>
@@ -94,7 +94,7 @@ export default function SupportPage() {
         <section className="mx-auto grid max-w-3xl gap-3 px-6 pb-24 sm:grid-cols-3">
           {[
             { href: "/install", icon: Smartphone, label: "Installer l’app" },
-            { href: "/extension", icon: Puzzle, label: "Extension Chrome" },
+            { href: "/extension", icon: Puzzle, label: "Extension navigateur" },
             { href: "/privacy.html", icon: ShieldCheck, label: "Confidentialité" },
           ].map((l) => (
             <Link

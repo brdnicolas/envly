@@ -29,7 +29,7 @@ const SLIDES = [
 
 const SHOPS = ["Amazon", "Zara", "Fnac", "IKEA", "Sézane", "Etsy", "Decathlon", "Sephora", "Darty", "Nike", "Cos", "La Redoute", "Apple", "Muji"];
 
-const BROWSERS = ["Chrome", "Edge", "Brave", "Arc", "Opera", "Dia"];
+const BROWSERS = ["Chrome", "Safari", "Edge", "Brave", "Arc", "Opera", "Dia"];
 
 const FAQ = [
   {
@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: "Sur quels navigateurs ça marche ?",
-    a: "Tous les navigateurs basés sur Chromium, sur ordinateur : Chrome, Edge, Brave, Arc, Opera, Dia… Safari et Firefox ne sont pas encore pris en charge. Sur iPhone, utilisez l’app Envly et le bouton Partager.",
+    a: "Sur ordinateur : Chrome et tous les navigateurs basés sur Chromium (Edge, Brave, Arc, Opera, Dia…), et Safari sur Mac via l’app « Envly for Safari » du Mac App Store. Firefox n’est pas encore pris en charge. Sur téléphone, utilisez l’app Envly et le bouton Partager.",
   },
   {
     q: "Sur quels sites puis-je ajouter un produit ?",
@@ -46,7 +46,7 @@ const FAQ = [
   },
   {
     q: "Qu’est-ce que l’extension voit de ma navigation ?",
-    a: "Rien qui quitte votre navigateur. Elle lit uniquement la page produit sur laquelle vous cliquez, au moment où vous l’ajoutez. Aucun historique n’est collecté ni revendu.",
+    a: "Le strict nécessaire. Sur une fiche produit, elle envoie à Envly l’adresse de la page, uniquement pour savoir si le produit est déjà dans vos listes (rien n’est enregistré), puis le produit que vous choisissez d’ajouter. Votre historique de navigation n’est ni collecté ni revendu.",
   },
   {
     q: "Je dois créer un compte ?",
@@ -204,8 +204,8 @@ export function ExtensionPage() {
           </motion.h2>
           <div className="mt-16 grid gap-10 md:grid-cols-3">
             {[
-              { icon: Puzzle, t: "Installez l’extension", d: "Depuis le Chrome Web Store, en un clic. Épinglez-la si vous voulez la garder sous la main." },
-              { icon: UserRound, t: "Connectez-vous à Envly", d: "Une seule fois, sur envly.fr. L’extension utilise votre session, pas besoin de mot de passe en plus." },
+              { icon: Puzzle, t: "Installez l’extension", d: "Depuis le Chrome Web Store, ou le Mac App Store pour Safari. Épinglez-la si vous voulez la garder sous la main." },
+              { icon: UserRound, t: "Connectez-vous à Envly", d: "Une seule fois, sur envly.fr. L’extension reprend votre connexion, pas besoin de mot de passe en plus." },
               { icon: MousePointerClick, t: "Cliquez sur « Ajouter »", d: "Sur une fiche produit, le bouton Envly apparaît. Vérifiez, choisissez la liste, c’est rangé." },
             ].map((s, i) => (
               <motion.div key={s.t} {...reveal} transition={{ ...reveal.transition, delay: i * 0.08 }}>

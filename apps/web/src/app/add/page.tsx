@@ -363,7 +363,7 @@ function AddPageContent() {
               <Puzzle className="h-4 w-4 text-muted-foreground" />
             </div>
             <p className="text-xs text-muted-foreground">
-              <span className="font-medium text-foreground">Astuce :</span> <Link href="/extension" className="underline underline-offset-4 hover:text-foreground transition-colors">Installez notre extension Chrome</Link> pour ajouter des souhaits directement depuis n&apos;importe quel site.
+              <span className="font-medium text-foreground">Astuce :</span> <Link href="/extension" className="underline underline-offset-4 hover:text-foreground transition-colors">Installez notre extension (Chrome ou Safari)</Link> pour ajouter des souhaits directement depuis n&apos;importe quel site.
             </p>
           </div>
         )}

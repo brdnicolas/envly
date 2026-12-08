@@ -1,17 +1,18 @@
 "use client";
 
-import { ArrowRight, Check, Chrome, Laptop } from "lucide-react";
+import { ArrowRight, Check, Chrome, Compass, Laptop } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { EXTENSION_URL, useExtension } from "@/lib/extension";
+import { useExtension } from "@/lib/extension";
 
 /**
  * "Ajouter à Chrome" that adapts to the visitor:
- * installed → confirmation · desktop Chromium → Web Store · elsewhere (phone, Safari) → explains it's for desktop.
+ * installed → confirmation · desktop Chromium → Web Store · Safari on a Mac → Mac App Store · elsewhere (phone) → explains it's for desktop.
  */
 export function ExtensionCta({ size = "lg", className, showHint = true }: { size?: "default" | "lg"; className?: string; showHint?: boolean }) {
-  const { installed, supported } = useExtension();
+  const { installed, supported, browser, installUrl, storeLabel } = useExtension();
+  const Icon = browser === "safari" ? Compass : Chrome;
   const h = size === "lg" ? "h-12 px-6 text-[15px]" : "h-10 px-4";
 
   if (installed) {
@@ -28,15 +29,17 @@ export function ExtensionCta({ size = "lg", className, showHint = true }: { size
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <Button size="lg" className={cn("group w-fit rounded-full", h)} asChild>
-        <a href={EXTENSION_URL} target="_blank" rel="noopener noreferrer">
-          <Chrome className="h-4 w-4" />
-          Ajouter à Chrome, c’est gratuit
+        <a href={installUrl} target="_blank" rel="noopener noreferrer">
+          <Icon className="h-4 w-4" />
+          {storeLabel}, c’est gratuit
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
         </a>
       </Button>
       {showHint && (
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          {supported ? (
+          {browser === "safari" ? (
+            "Sur Mac · installez l’app, puis activez Envly dans les réglages de Safari"
+          ) : supported ? (
             "Chrome, Edge, Brave, Arc… · 10 secondes à installer"
           ) : (
             <>

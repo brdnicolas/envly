@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { BirthdayPrompt } from "@/components/birthday-prompt";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { EXTENSION_URL } from "@/lib/extension";
+import { EXTENSION_URL, SAFARI_EXTENSION_URL } from "@/lib/extension";
 
 const STEPS = [
   {
@@ -15,9 +15,13 @@ const STEPS = [
     body: (
       <>
         <p>
-          Sur ordinateur, installe{" "}
+          Sur ordinateur, installe l&apos;extension pour{" "}
           <a href={EXTENSION_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-            l&apos;extension Chrome
+            Chrome
+          </a>{" "}
+          ou{" "}
+          <a href={SAFARI_EXTENSION_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+            Safari
           </a>{" "}
           : un bouton « Ajouter à Envly » apparaît sur toutes les fiches produit. Ou colle simplement le lien du produit dans « Ajouter ».
         </p>

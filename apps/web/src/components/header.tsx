@@ -74,7 +74,7 @@ export function Header() {
                   <DropdownMenuItem asChild>
                     <Link href="/extension" className="flex items-center gap-2">
                       <Puzzle className="h-4 w-4" />
-                      Extension Chrome
+                      Extension navigateur
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>

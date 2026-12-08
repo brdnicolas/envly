@@ -15,7 +15,7 @@ import { InviteFriendsButton } from "@/components/invite-friends-button";
 import { Plus, Puzzle, X, Copy, Check, Settings, Users } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { EXTENSION_URL, useExtension } from "@/lib/extension";
+import { useExtension } from "@/lib/extension";
 import { useCollections, useProfile, useFollowStats, useFriendCollections } from "@/hooks/use-data";
 
 interface Collection {
@@ -321,17 +321,17 @@ export function DashboardView() {
               <p className="text-xs text-muted-foreground mt-0.5">
                 {extension.supported
                   ? "L’extension Envly ajoute un bouton sur toutes les fiches produit."
-                  : "Extension Chrome sur ordinateur, bouton Partager sur iPhone."}
+                  : "Extension Chrome ou Safari sur ordinateur, bouton Partager sur téléphone."}
               </p>
             </div>
             {extension.supported ? (
               <a
-                href={EXTENSION_URL}
+                href={extension.installUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="shrink-0 text-xs font-medium bg-foreground text-background px-3 py-1.5 rounded-lg hover:opacity-90 transition-opacity"
               >
-                Ajouter à Chrome
+                {extension.storeLabel}
               </a>
             ) : (
               <Link
