@@ -36,6 +36,8 @@ type AuthContextValue = AuthState & {
   welcomePending: boolean;
   /** Leave the welcome tour; it never comes back. */
   finishWelcome: () => void;
+  /** Profile edited in the app (photo…): keep the cached user in step. */
+  updateUser: (patch: Partial<User>) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -68,6 +70,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await SecureStore.setItemAsync(USER_KEY, JSON.stringify(user));
     setAuthToken(token);
     setState({ loading: false, token, user });
+  }
+
+  function updateUser(patch: Partial<User>) {
+    setState((s) => {
+      if (!s.user) return s;
+      const user = { ...s.user, ...patch };
+      void SecureStore.setItemAsync(USER_KEY, JSON.stringify(user));
+      return { ...s, user };
+    });
   }
 
   async function signInWithEmail(email: string, password: string) {
@@ -144,7 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setOnUnauthorized(null);
   });
 
-  return <AuthContext value={{ ...state, signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple, signOut, welcomePending, finishWelcome }}>{children}</AuthContext>;
+  return <AuthContext value={{ ...state, signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple, signOut, welcomePending, finishWelcome, updateUser }}>{children}</AuthContext>;
 }
 
 export function useAuth() {
