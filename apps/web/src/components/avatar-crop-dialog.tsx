@@ -9,6 +9,33 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 
 const SIZE = 512; // output: 512×512 JPEG, plenty for an avatar
 
+const MAX_SOURCE = 2048; // longest side kept for cropping: smooth even with 48 MP photos
+
+/**
+ * Decodes a picked file into a JPEG data URL the cropper can always show.
+ * Rejects when the browser can't read the format (e.g. HEIC in Chrome).
+ */
+export async function loadPhoto(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    if (!img.naturalWidth || !img.naturalHeight) throw new Error("empty image");
+    const scale = Math.min(1, MAX_SOURCE / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.92);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 /** Draws the chosen square of the photo onto a canvas → JPEG data URL. */
 async function cropToDataUrl(src: string, area: Area): Promise<string> {
   const img = new Image();
@@ -30,7 +57,7 @@ export function AvatarCropDialog({
   onCancel,
   onConfirm,
 }: {
-  /** Object URL of the picked file; null = closed. */
+  /** Photo from loadPhoto(); null = closed. */
   src: string | null;
   onCancel: () => void;
   onConfirm: (dataUrl: string) => void;

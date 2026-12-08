@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { AvatarCropDialog } from "@/components/avatar-crop-dialog";
+import { AvatarCropDialog, loadPhoto } from "@/components/avatar-crop-dialog";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Sun, Moon, Monitor, Check, X, Camera } from "lucide-react";
@@ -72,12 +72,9 @@ export default function SettingsPage() {
 
   // Picking a photo opens the crop dialog; the framed square is what gets uploaded.
   const [cropSrc, setCropSrc] = useState<string | null>(null);
-  const closeCrop = () => {
-    if (cropSrc) URL.revokeObjectURL(cropSrc);
-    setCropSrc(null);
-  };
+  const closeCrop = () => setCropSrc(null);
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
@@ -89,7 +86,11 @@ export default function SettingsPage() {
       toast.error("L'image doit faire moins de 20 Mo");
       return;
     }
-    setCropSrc(URL.createObjectURL(file));
+    try {
+      setCropSrc(await loadPhoto(file));
+    } catch {
+      toast.error("Ce format de photo n’est pas lisible par votre navigateur (HEIC ?). Choisissez une photo JPG ou PNG.");
+    }
   };
 
   const uploadCropped = async (dataUrl: string) => {
