@@ -1131,6 +1131,7 @@ __metadata:
     eslint: "npm:^9"
     eslint-config-next: "npm:16.1.6"
     framer-motion: "npm:^12.35.0"
+    heic2any: "npm:0.0.4"
     jose: "npm:^6.2.17"
     lucide-react: "npm:^0.577.0"
     next: "npm:16.1.6"
@@ -9004,6 +9005,13 @@ __metadata:
     "@types/set-cookie-parser": "npm:^2.4.10"
     set-cookie-parser: "npm:^3.0.1"
   checksum: 10c0/c269730a88a12c88718037aa71f178601f2b193ba8a37e276b6ced6b8f7e06fc1ac051f2a7acb0a8b4cc878407066555fdcdbb270e90374baaa472cb26af0c30
+  languageName: node
+  linkType: hard
+
+"heic2any@npm:0.0.4":
+  version: 0.0.4
+  resolution: "heic2any@npm:0.0.4"
+  checksum: 10c0/36a22e1df08de088322ac018d8e5de24911f93d6c2d8b3bd2ea9baeeb8630c031bc1eb9eaa10d4c6c3b4780ed3410e7eb0283ffd3dfb441e370bec8634003c43
   languageName: node
   linkType: hard
 

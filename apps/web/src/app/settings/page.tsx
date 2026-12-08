@@ -86,11 +86,13 @@ export default function SettingsPage() {
       toast.error("L'image doit faire moins de 20 Mo");
       return;
     }
+    setUploadingImage(true); // HEIC conversion can take a second or two
     try {
       setCropSrc(await loadPhoto(file));
     } catch {
-      toast.error("Ce format de photo n’est pas lisible par votre navigateur (HEIC ?). Choisissez une photo JPG ou PNG.");
+      toast.error("Impossible de lire cette photo. Essayez une photo JPG ou PNG.");
     }
+    setUploadingImage(false);
   };
 
   const uploadCropped = async (dataUrl: string) => {

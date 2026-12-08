@@ -11,11 +11,30 @@ const SIZE = 512; // output: 512×512 JPEG, plenty for an avatar
 
 const MAX_SOURCE = 2048; // longest side kept for cropping: smooth even with 48 MP photos
 
+const isHeic = (file: File) => /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
+
+/** Chrome / Firefox can't read iPhone & Mac HEIC photos: convert them in the browser (lazy, ~1 MB). */
+async function heicToJpeg(file: File): Promise<Blob> {
+  const { default: heic2any } = await import("heic2any");
+  const out = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.92 });
+  return Array.isArray(out) ? out[0] : out;
+}
+
 /**
  * Decodes a picked file into a JPEG data URL the cropper can always show.
- * Rejects when the browser can't read the format (e.g. HEIC in Chrome).
+ * HEIC is converted when the browser can't read it natively (Safari can).
+ * Rejects when the photo still can't be read.
  */
 export async function loadPhoto(file: File): Promise<string> {
+  try {
+    return await decodeToJpeg(file);
+  } catch (err) {
+    if (!isHeic(file)) throw err;
+    return decodeToJpeg(await heicToJpeg(file));
+  }
+}
+
+async function decodeToJpeg(file: Blob): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
