@@ -1,19 +1,24 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Icons, type IconName } from '@/components/icon';
 import { NavBar } from '@/components/nav-bar';
 import { Avatar, Divider, Txt } from '@/components/primitives';
+import { useToast } from '@/components/toast';
 import { Colors, Radius, Space } from '@/constants/theme';
-import { useApi } from '@/hooks/use-api';
+import { invalidate, useApi } from '@/hooks/use-api';
 import { confirm } from '@/lib/actions';
-import { API_URL } from '@/lib/api';
+import { API_URL, api, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { AFFILIATE_DISCLOSURE } from '@/lib/affiliate-disclosure';
 import { formatBirthday } from '@/lib/format';
+import { haptic } from '@/lib/haptics';
+import { openOptions } from '@/lib/options';
+import { pickAndUploadImage } from '@/lib/pick-image';
 import { shareMyProfile } from '@/lib/social';
 import type { User } from '@/lib/types';
 
@@ -26,9 +31,50 @@ const openWeb = (path: string) =>
 
 export default function AccountScreen() {
   const insets = useSafeAreaInsets();
-  const { user: cached, signOut } = useAuth();
-  const { data } = useApi<User>('/api/profile');
+  const { user: cached, signOut, updateUser } = useAuth();
+  const { data, mutate } = useApi<User>('/api/profile');
   const user = data ?? cached;
+  const toast = useToast();
+  const [savingPhoto, setSavingPhoto] = useState(false);
+
+  async function savePhoto(image: string | null) {
+    await api('/api/profile', { method: 'PATCH', body: { image: image ?? '' } });
+    if (data) mutate({ ...data, image });
+    updateUser({ image });
+    invalidate('/api/profile');
+    haptic.success();
+  }
+
+  /** Pick a photo and frame it in the system cropper (square → the circle), or remove the current one. */
+  async function changePhoto() {
+    setSavingPhoto(true);
+    try {
+      const url = await pickAndUploadImage({ square: true });
+      if (url) {
+        await savePhoto(url);
+        toast('Photo de profil mise à jour');
+      }
+    } catch (e) {
+      Alert.alert('Erreur', errorMessage(e));
+    } finally {
+      setSavingPhoto(false);
+    }
+  }
+
+  function editPhoto() {
+    if (!user?.image) return void changePhoto();
+    openOptions('Photo de profil', [
+      { label: 'Choisir une nouvelle photo', onPress: () => void changePhoto() },
+      {
+        label: 'Supprimer la photo',
+        destructive: true,
+        onPress: () =>
+          void savePhoto(null)
+            .then(() => toast('Photo supprimée'))
+            .catch((e) => Alert.alert('Erreur', errorMessage(e))),
+      },
+    ]);
+  }
 
   async function logout() {
     if (await confirm('Se déconnecter ?', 'Vous pourrez vous reconnecter à tout moment.', 'Se déconnecter', false)) await signOut();
@@ -41,7 +87,17 @@ export default function AccountScreen() {
         style={{ backgroundColor: Colors.bg }}
         contentContainerStyle={{ paddingTop: Space.lg, paddingBottom: insets.bottom + Space.x3, gap: Space.xxl }}>
         <View style={styles.identity}>
-          <Avatar uri={user?.image} name={user?.name} size={56} />
+          <Pressable
+            onPress={editPhoto}
+            disabled={savingPhoto}
+            accessibilityRole="button"
+            accessibilityLabel="Changer la photo de profil"
+            style={({ pressed }) => pressed && { opacity: 0.7 }}>
+            <Avatar uri={user?.image} name={user?.name} size={56} />
+            <View style={styles.photoBadge}>
+              {savingPhoto ? <ActivityIndicator size="small" color={Colors.text} /> : <Icon name={Icons.photo} size={12} color={Colors.text} />}
+            </View>
+          </Pressable>
           <View style={{ flex: 1, gap: 2 }}>
             <Txt variant="headline">{user?.name ?? ''}</Txt>
             <Txt variant="footnote" color="text2">
@@ -124,6 +180,19 @@ function Row({ icon, label, onPress, danger, chevron = true }: { icon: IconName;
 }
 
 const styles = StyleSheet.create({
+  photoBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: Colors.card,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   identity: { flexDirection: 'row', alignItems: 'center', gap: Space.lg, marginHorizontal: Space.lg },
   section: {
     marginHorizontal: Space.lg,

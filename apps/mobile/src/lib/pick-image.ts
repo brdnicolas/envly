@@ -4,16 +4,22 @@ import * as ImagePicker from 'expo-image-picker';
 import { api } from '@/lib/api';
 
 /**
- * Lets the user pick a photo from the library, shrinks it (1200 px wide, JPEG) and uploads it.
+ * Lets the user pick a photo from the library, shrinks it (JPEG) and uploads it.
+ * `square`: profile photo, framed by the user in the system cropper (move + pinch), 512 px.
  * Returns the hosted image URL, or null if they cancelled.
  */
-export async function pickAndUploadImage(): Promise<string | null> {
-  const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+export async function pickAndUploadImage({ square = false }: { square?: boolean } = {}): Promise<string | null> {
+  const picked = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    quality: 1,
+    ...(square && { allowsEditing: true, aspect: [1, 1] as [number, number] }),
+  });
   const asset = picked.canceled ? null : picked.assets[0];
   if (!asset) return null;
 
+  const maxWidth = square ? 512 : 1200;
   const ctx = ImageManipulator.manipulate(asset.uri);
-  if (asset.width > 1200) ctx.resize({ width: 1200 });
+  if (asset.width > maxWidth) ctx.resize({ width: maxWidth });
   const image = await (await ctx.renderAsync()).saveAsync({ compress: 0.8, format: SaveFormat.JPEG, base64: true });
   if (!image.base64) throw new Error('Impossible de lire cette photo.');
 

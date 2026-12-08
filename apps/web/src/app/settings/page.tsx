@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AvatarCropDialog } from "@/components/avatar-crop-dialog";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Sun, Moon, Monitor, Check, X, Camera } from "lucide-react";
@@ -69,40 +70,48 @@ export default function SettingsPage() {
       });
   }, []);
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Picking a photo opens the crop dialog; the framed square is what gets uploaded.
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
+  const closeCrop = () => {
+    if (cropSrc?.startsWith("blob:")) URL.revokeObjectURL(cropSrc);
+    setCropSrc(null);
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       toast.error("Veuillez sélectionner une image");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("L'image doit faire moins de 5 Mo");
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error("L'image doit faire moins de 20 Mo");
       return;
     }
+    setCropSrc(URL.createObjectURL(file));
+  };
+
+  const uploadCropped = async (dataUrl: string) => {
+    closeCrop();
     setUploadingImage(true);
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const res = await fetch("/api/images/upload", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ imageUrl: reader.result }),
-        });
-        const data = await res.json();
-        if (res.ok && data.cdnUrl) {
-          setImage(data.cdnUrl);
-          toast.success("Image téléchargée");
-        } else {
-          toast.error("Échec du téléchargement");
-        }
-      } catch {
-        toast.error("Upload failed");
+    try {
+      const res = await fetch("/api/images/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageUrl: dataUrl }),
+      });
+      const data = await res.json();
+      if (res.ok && data.cdnUrl) {
+        setImage(data.cdnUrl);
+        toast.success("Photo prête : pensez à enregistrer");
+      } else {
+        toast.error("Échec du téléchargement");
       }
-      setUploadingImage(false);
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
+    } catch {
+      toast.error("Échec du téléchargement");
+    }
+    setUploadingImage(false);
   };
 
   const checkSlug = (val: string) => {
@@ -242,16 +251,18 @@ export default function SettingsPage() {
                 <p className="font-medium">{name || "Anonyme"}</p>
                 <p className="text-sm text-muted-foreground">{profile.email}</p>
                 {image && (
-                  <button
-                    type="button"
-                    onClick={() => setImage("")}
-                    className="text-xs text-destructive hover:underline mt-0.5"
-                  >
-                    Supprimer la photo
-                  </button>
+                  <div className="mt-0.5 flex gap-3">
+                    <button type="button" onClick={() => setCropSrc(image)} className="text-xs hover:underline">
+                      Recadrer
+                    </button>
+                    <button type="button" onClick={() => setImage("")} className="text-xs text-destructive hover:underline">
+                      Supprimer la photo
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
+            <AvatarCropDialog src={cropSrc} onCancel={closeCrop} onConfirm={(url) => void uploadCropped(url)} />
 
             {/* Name */}
             <div className="space-y-1.5">
