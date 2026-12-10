@@ -115,7 +115,7 @@ export function AvatarCropDialog({
           <DialogDescription>Faites glisser la photo et zoomez pour la placer dans le cercle.</DialogDescription>
         </DialogHeader>
 
-        <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-black">
+        <div data-no-sheet-drag className="relative aspect-square w-full overflow-hidden rounded-2xl bg-black">
           {src && (
             <Cropper
               image={src}

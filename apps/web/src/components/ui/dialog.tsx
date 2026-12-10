@@ -84,6 +84,93 @@ function useKeyboardInset() {
   }, [])
 }
 
+/**
+ * Phones: drag the sheet down to close it, like a native bottom sheet. Starts only when
+ * the content is scrolled to the top, and never inside [data-no-sheet-drag] (e.g. the
+ * photo cropper, which uses drags itself).
+ */
+function useSwipeToClose(
+  contentRef: React.RefObject<HTMLDivElement | null>,
+  closeRef: React.RefObject<HTMLButtonElement | null>
+) {
+  React.useEffect(() => {
+    const el = contentRef.current
+    if (!el || !window.matchMedia("(max-width: 639px)").matches) return
+    let startX = 0, startY = 0, startT = 0, dy = 0
+    let state: "idle" | "maybe" | "drag" | "off" = "idle"
+
+    const scrolledAbove = (target: EventTarget | null) => {
+      for (let n = target as HTMLElement | null; n && n !== el.parentElement; n = n.parentElement) {
+        if (n.scrollTop > 0) return true
+      }
+      return false
+    }
+    const onStart = (e: TouchEvent) => {
+      const t = e.target as HTMLElement
+      if (e.touches.length !== 1 || t.closest("[data-no-sheet-drag], input[type=range]") || scrolledAbove(t)) {
+        state = "off"
+        return
+      }
+      startX = e.touches[0].clientX
+      startY = e.touches[0].clientY
+      startT = Date.now()
+      dy = 0
+      state = "maybe"
+    }
+    const onMove = (e: TouchEvent) => {
+      if (state === "off" || state === "idle") return
+      const mx = e.touches[0].clientX - startX
+      const my = e.touches[0].clientY - startY
+      if (state === "maybe") {
+        if (Math.abs(mx) < 6 && Math.abs(my) < 6) return
+        if (my <= 0 || Math.abs(mx) > my) { state = "off"; return }
+        state = "drag"
+        el.style.animation = "none"
+        el.style.transition = "none"
+      }
+      e.preventDefault() // the sheet moves, not the content
+      dy = Math.max(0, my)
+      el.style.transform = `translateY(${dy}px)`
+    }
+    const onEnd = () => {
+      if (state !== "drag") { state = "idle"; return }
+      state = "idle"
+      const fast = dy / Math.max(1, Date.now() - startT) > 0.5
+      el.style.transition = "transform 200ms ease-out"
+      if (dy > Math.min(120, el.offsetHeight / 3) || (fast && dy > 30)) {
+        el.style.transform = "translateY(100%)"
+        // No exit animation: the sheet is already off screen.
+        setTimeout(() => closeRef.current?.click(), 180)
+      } else {
+        el.style.transform = ""
+      }
+    }
+    el.addEventListener("touchstart", onStart, { passive: true })
+    el.addEventListener("touchmove", onMove, { passive: false })
+    el.addEventListener("touchend", onEnd)
+    el.addEventListener("touchcancel", onEnd)
+    return () => {
+      el.removeEventListener("touchstart", onStart)
+      el.removeEventListener("touchmove", onMove)
+      el.removeEventListener("touchend", onEnd)
+      el.removeEventListener("touchcancel", onEnd)
+    }
+  }, [contentRef, closeRef])
+}
+
+/** Rendered inside the open dialog only, so closed dialogs add no listeners. */
+function SheetBehaviour({
+  contentRef,
+  closeRef,
+}: {
+  contentRef: React.RefObject<HTMLDivElement | null>
+  closeRef: React.RefObject<HTMLButtonElement | null>
+}) {
+  useKeyboardInset()
+  useSwipeToClose(contentRef, closeRef)
+  return null
+}
+
 function DialogContent({
   className,
   children,
@@ -92,11 +179,13 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
-  useKeyboardInset()
+  const contentRef = React.useRef<HTMLDivElement>(null)
+  const closeRef = React.useRef<HTMLButtonElement>(null)
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
+        ref={contentRef}
         data-slot="dialog-content"
         className={cn(
           // Phone: bottom sheet sitting on top of the keyboard (--kb) and never taller than what's visible (--vvh).
@@ -107,6 +196,8 @@ function DialogContent({
         )}
         {...props}
       >
+        <SheetBehaviour contentRef={contentRef} closeRef={closeRef} />
+        <DialogPrimitive.Close ref={closeRef} tabIndex={-1} aria-hidden className="hidden" />
         <div aria-hidden className="absolute top-2 left-1/2 z-10 h-1 w-10 -translate-x-1/2 rounded-full bg-muted-foreground/30 sm:hidden" />
         {children}
         {showCloseButton && (
