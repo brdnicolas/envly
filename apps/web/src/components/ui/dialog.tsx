@@ -47,6 +47,33 @@ function DialogOverlay({
   )
 }
 
+/**
+ * Phones: the on-screen keyboard shrinks the visual viewport but not the layout one
+ * (iOS Safari), so a bottom sheet would sit behind it. Expose the keyboard height
+ * (--kb) and the visible height (--vvh) as CSS variables while a dialog is open.
+ */
+function useKeyboardInset() {
+  React.useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const root = document.documentElement
+    const update = () => {
+      const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+      root.style.setProperty("--kb", `${Math.round(kb)}px`)
+      root.style.setProperty("--vvh", `${Math.round(vv.height)}px`)
+    }
+    update()
+    vv.addEventListener("resize", update)
+    vv.addEventListener("scroll", update)
+    return () => {
+      vv.removeEventListener("resize", update)
+      vv.removeEventListener("scroll", update)
+      root.style.removeProperty("--kb")
+      root.style.removeProperty("--vvh")
+    }
+  }, [])
+}
+
 function DialogContent({
   className,
   children,
@@ -55,17 +82,22 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  useKeyboardInset()
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg",
+          // Phone: bottom sheet sitting on top of the keyboard (--kb) and never taller than what's visible (--vvh).
+          "fixed inset-x-0 bottom-(--kb,0px) z-50 grid w-full gap-4 overflow-y-auto overscroll-contain rounded-t-3xl border border-b-0 bg-background p-6 pt-7 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lg duration-200 outline-none max-h-[calc(var(--vvh,100dvh)-1.5rem)] data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom",
+          // Tablet / desktop: centred modal.
+          "sm:inset-x-auto sm:top-[50%] sm:bottom-auto sm:left-[50%] sm:max-h-[calc(100dvh-2rem)] sm:max-w-lg sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg sm:border-b sm:pb-6 sm:pt-6 sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:fade-out-0 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:fade-in-0 sm:data-[state=open]:zoom-in-95",
           className
         )}
         {...props}
       >
+        <div aria-hidden className="absolute top-2 left-1/2 z-10 h-1 w-10 -translate-x-1/2 rounded-full bg-muted-foreground/30 sm:hidden" />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close

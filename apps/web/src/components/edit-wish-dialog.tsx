@@ -179,7 +179,7 @@ export function EditWishDialog({
 
   return (
     <Dialog open={!!wish} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-h-[90vh]">
         <DialogHeader>
           <DialogTitle>Modifier le souhait</DialogTitle>
         </DialogHeader>

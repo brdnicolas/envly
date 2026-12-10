@@ -115,7 +115,7 @@ export function WishDetailDialog({
     <Dialog open={!!wish} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="gap-0 overflow-hidden rounded-3xl border-border/60 p-0 sm:max-w-3xl max-h-[92vh] overflow-y-auto md:overflow-hidden"
+        className="gap-0 overflow-hidden border-border/60 p-0 sm:max-w-3xl sm:rounded-3xl sm:max-h-[92vh] sm:pt-0 sm:pb-0 md:overflow-hidden"
       >
         {wish && (
           <div className="grid md:grid-cols-[1.05fr_1fr]">

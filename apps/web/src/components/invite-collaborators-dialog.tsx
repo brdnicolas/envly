@@ -132,7 +132,7 @@ export function InviteCollaboratorsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md rounded-2xl">
+      <DialogContent className="sm:max-w-md sm:rounded-2xl">
         <DialogHeader>
           <DialogTitle className="truncate pr-6">Partager « {collectionName} »</DialogTitle>
         </DialogHeader>
