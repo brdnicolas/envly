@@ -48,26 +48,36 @@ function DialogOverlay({
 }
 
 /**
- * Phones: the on-screen keyboard shrinks the visual viewport but not the layout one
- * (iOS Safari), so a bottom sheet would sit behind it. Expose the keyboard height
- * (--kb) and the visible height (--vvh) as CSS variables while a dialog is open.
+ * Phones: `bottom: 0` is the bottom of the *layout* viewport, which can sit behind the
+ * on-screen keyboard (iOS Safari) or a browser toolbar (Chrome / Google app on iOS).
+ * Measure what's really hidden at the bottom (layout viewport bottom − visual viewport
+ * bottom) and expose it as --kb, plus the visible height as --vvh, while a dialog is open.
  */
 function useKeyboardInset() {
   React.useEffect(() => {
     const vv = window.visualViewport
     if (!vv) return
     const root = document.documentElement
+    // A fixed top:0 / bottom:0 probe has exactly the height `bottom: 0` is measured against.
+    const probe = document.createElement("div")
+    probe.setAttribute("aria-hidden", "true")
+    probe.style.cssText = "position:fixed;top:0;bottom:0;width:0;visibility:hidden;pointer-events:none"
+    document.body.appendChild(probe)
     const update = () => {
-      const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
-      root.style.setProperty("--kb", `${Math.round(kb)}px`)
+      const layoutBottom = probe.getBoundingClientRect().bottom
+      const hidden = Math.max(0, layoutBottom - (vv.offsetTop + vv.height))
+      root.style.setProperty("--kb", `${Math.round(hidden)}px`)
       root.style.setProperty("--vvh", `${Math.round(vv.height)}px`)
     }
     update()
     vv.addEventListener("resize", update)
     vv.addEventListener("scroll", update)
+    window.addEventListener("resize", update)
     return () => {
       vv.removeEventListener("resize", update)
       vv.removeEventListener("scroll", update)
+      window.removeEventListener("resize", update)
+      probe.remove()
       root.style.removeProperty("--kb")
       root.style.removeProperty("--vvh")
     }
