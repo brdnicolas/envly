@@ -53,33 +53,50 @@ function DialogOverlay({
  * Measure what's really hidden at the bottom (layout viewport bottom − visual viewport
  * bottom) and expose it as --kb, plus the visible height as --vvh, while a dialog is open.
  */
+let insetUsers = 0
+let stopInset: (() => void) | null = null
+
+function startInset() {
+  const vv = window.visualViewport
+  if (!vv) return null
+  const root = document.documentElement
+  // A fixed top:0 / bottom:0 probe has exactly the height `bottom: 0` is measured against.
+  const probe = document.createElement("div")
+  probe.setAttribute("aria-hidden", "true")
+  probe.style.cssText = "position:fixed;top:0;bottom:0;width:0;visibility:hidden;pointer-events:none"
+  document.body.appendChild(probe)
+  const update = () => {
+    const layoutBottom = probe.getBoundingClientRect().bottom
+    const hidden = Math.max(0, layoutBottom - (vv.offsetTop + vv.height))
+    root.style.setProperty("--kb", `${Math.round(hidden)}px`)
+    root.style.setProperty("--vvh", `${Math.round(vv.height)}px`)
+  }
+  update()
+  vv.addEventListener("resize", update)
+  vv.addEventListener("scroll", update)
+  window.addEventListener("resize", update)
+  return () => {
+    vv.removeEventListener("resize", update)
+    vv.removeEventListener("scroll", update)
+    window.removeEventListener("resize", update)
+    probe.remove()
+    root.style.removeProperty("--kb")
+    root.style.removeProperty("--vvh")
+  }
+}
+
+/**
+ * Shared by every open dialog: one dialog closing while the next one opens (wish detail →
+ * reserve) must not wipe the variables the new one relies on.
+ */
 function useKeyboardInset() {
   React.useEffect(() => {
-    const vv = window.visualViewport
-    if (!vv) return
-    const root = document.documentElement
-    // A fixed top:0 / bottom:0 probe has exactly the height `bottom: 0` is measured against.
-    const probe = document.createElement("div")
-    probe.setAttribute("aria-hidden", "true")
-    probe.style.cssText = "position:fixed;top:0;bottom:0;width:0;visibility:hidden;pointer-events:none"
-    document.body.appendChild(probe)
-    const update = () => {
-      const layoutBottom = probe.getBoundingClientRect().bottom
-      const hidden = Math.max(0, layoutBottom - (vv.offsetTop + vv.height))
-      root.style.setProperty("--kb", `${Math.round(hidden)}px`)
-      root.style.setProperty("--vvh", `${Math.round(vv.height)}px`)
-    }
-    update()
-    vv.addEventListener("resize", update)
-    vv.addEventListener("scroll", update)
-    window.addEventListener("resize", update)
+    if (insetUsers++ === 0) stopInset = startInset()
     return () => {
-      vv.removeEventListener("resize", update)
-      vv.removeEventListener("scroll", update)
-      window.removeEventListener("resize", update)
-      probe.remove()
-      root.style.removeProperty("--kb")
-      root.style.removeProperty("--vvh")
+      if (--insetUsers === 0) {
+        stopInset?.()
+        stopInset = null
+      }
     }
   }, [])
 }
