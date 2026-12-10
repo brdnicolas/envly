@@ -184,6 +184,8 @@ function DialogContent({
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
+      {/* Phone: fills the space behind the keyboard / its translucent accessory bar, so the sheet looks attached to it. */}
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-50 h-(--kb,0px) bg-background sm:hidden" />
       <DialogPrimitive.Content
         ref={contentRef}
         data-slot="dialog-content"
