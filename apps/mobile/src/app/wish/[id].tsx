@@ -67,7 +67,7 @@ function WishDetail() {
                 .catch((e) => Alert.alert('Erreur', errorMessage(e))),
           },
         ],
-        { message: `Réservez « ${w.title} » pour que personne d’autre ne l’offre.`, cancelLabel: 'Pas encore' },
+        { message: `Réservez « ${w.title} » pour que personne d’autre ne l’offre.`, cancelLabel: 'Pas encore' }
       );
     });
     return () => sub.remove();
@@ -148,7 +148,7 @@ function WishDetail() {
       `« ${w.title} » redeviendra disponible pour les autres.`,
       'Annuler la réservation',
       true,
-      'Garder',
+      'Garder'
     );
     if (!ok) return;
     try {
@@ -179,8 +179,10 @@ function WishDetail() {
   }
 
   return (
-    <View style={{ flexShrink: 1 }}>
+    // Fills an expanded sheet with the buttons kept at the bottom.
+    <View style={{ flexShrink: 1, flexGrow: 1, justifyContent: 'space-between' }}>
       <ScrollView
+        alwaysBounceVertical={false}
         style={{ flexShrink: 1 }}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

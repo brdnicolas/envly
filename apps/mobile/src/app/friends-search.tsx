@@ -79,7 +79,11 @@ function SearchContent() {
         />
       </View>
 
-      <ScrollView style={{ maxHeight: 380 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingVertical: Space.sm }}>
+      <ScrollView
+        alwaysBounceVertical={false}
+        style={{ maxHeight: 380 }}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingVertical: Space.sm }}>
         {shown.map((u) => (
           <Pressable key={u.id} onPress={() => open(u)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: Colors.card }]}>
             <Avatar uri={u.image} name={u.name} size={44} />

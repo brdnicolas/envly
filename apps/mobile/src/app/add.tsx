@@ -190,10 +190,11 @@ function AddWishContent() {
       <KeyboardDoneBar />
       <SheetHeader title="Nouveau souhait" />
       <ScrollView
+        alwaysBounceVertical={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         contentContainerStyle={styles.content}
-        style={{ flexGrow: 0 }}>
+        style={{ flexGrow: 1 }}>
         <Field
           label={showForm ? 'Lien du produit (optionnel)' : 'Lien du produit'}
           value={url}

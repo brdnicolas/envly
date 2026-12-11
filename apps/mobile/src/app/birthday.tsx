@@ -62,12 +62,11 @@ function BirthdayContent() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView alwaysBounceVertical={false} contentContainerStyle={styles.container}>
       <View style={{ gap: Space.xs }}>
         <Txt variant="title2">{prompted ? 'Quand est votre anniversaire ? 🎂' : 'Mon anniversaire'}</Txt>
         <Txt variant="subhead" color="text2">
-          Vos amis recevront un rappel deux semaines avant pour découvrir vos envies. Seuls le jour et le mois sont demandés, et c’est
-          facultatif.
+          Vos amis recevront un rappel deux semaines avant pour découvrir vos envies. Seuls le jour et le mois sont demandés, et c’est facultatif.
         </Txt>
       </View>
       <BirthdayPicker

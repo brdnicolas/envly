@@ -1,15 +1,7 @@
 import { router } from 'expo-router';
 import { createContext, use, useEffect, useMemo, type ReactNode } from 'react';
 import { PanResponder, Pressable, type PanResponderGestureState, StyleSheet, useWindowDimensions, View, type DimensionValue } from 'react-native';
-import Animated, {
-  Easing,
-  runOnJS,
-  useAnimatedKeyboard,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { Easing, runOnJS, useAnimatedKeyboard, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { Icon, Icons } from '@/components/icon';
 import { Txt } from '@/components/primitives';
@@ -72,10 +64,9 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
   const fullH = screen - top; // expanded: up to just below the status bar
   const expand = useSharedValue(0); // 0 = content-sized, 1 = full screen
   const natural = useSharedValue(0); // panel height when not expanded
-  const height = useSharedValue(0); // current panel height
 
   /**
-   * Native-like drags: down closes; up on the grabber / title area pulls the sheet to full screen,
+   * Native-like drags: down closes; up on the grabber pulls the sheet to full screen,
    * and down from there brings it back first. Moves inside the content only claim downward drags,
    * so lists and inputs keep working.
    */
@@ -111,16 +102,14 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
       onPanResponderTerminate: (_: unknown, g: PanResponderGestureState) => settle(g.vy),
     };
     const vertical = (g: PanResponderGestureState) => Math.abs(g.dy) > 6 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5;
-    // Top of the panel on screen, to tell a drag on the title area from one in the content.
-    const panelTop = () => screen - height.get();
     return {
       grabber: PanResponder.create({ onStartShouldSetPanResponder: () => true, onMoveShouldSetPanResponder: (_, g) => vertical(g), ...handlers }),
       content: PanResponder.create({
-        onMoveShouldSetPanResponder: (_, g) => vertical(g) && (g.dy > 0 || g.y0 - panelTop() < 90),
+        onMoveShouldSetPanResponder: (_, g) => vertical(g) && g.dy > 0,
         ...handlers,
       }),
     };
-  }, [ctx, offset, backdrop, expand, natural, height, fullH, screen]);
+  }, [ctx, offset, backdrop, expand, natural, fullH]);
 
   const panelStyle = useAnimatedStyle(() => {
     const lift = Math.max(0, keyboard.height.get() - insets.bottom);
@@ -143,15 +132,14 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
         </Animated.View>
         <Animated.View
           onLayout={(e) => {
-            const h = e.nativeEvent.layout.height;
-            height.set(h);
-            if (expand.get() === 0) natural.set(h);
+            if (expand.get() === 0) natural.set(e.nativeEvent.layout.height);
           }}
           style={[styles.panel, { paddingBottom: insets.bottom + Space.sm }, panelStyle]}>
           <View {...pan.grabber.panHandlers} style={styles.grabberZone}>
             <View style={styles.grabber} />
           </View>
-          <View {...pan.content.panHandlers} style={{ flexShrink: 1 }}>
+          {/* Grows when the sheet is expanded; a [content, footer] pair keeps the footer at the bottom. */}
+          <View {...pan.content.panHandlers} style={styles.body}>
             {children}
           </View>
         </Animated.View>
@@ -183,6 +171,7 @@ export function SheetHeader({ title, subtitle, onClose }: { title: string; subti
 }
 
 const styles = StyleSheet.create({
+  body: { flexShrink: 1, flexGrow: 1, justifyContent: 'space-between' },
   header: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.lg, paddingTop: 2, paddingBottom: Space.md },
   closeBtn: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.muted },
   backdrop: { backgroundColor: 'rgba(0,0,0,0.7)' },

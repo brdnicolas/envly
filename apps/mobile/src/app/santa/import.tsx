@@ -94,7 +94,10 @@ function ImportContent() {
           {budget ? `Vos idées à moins de ${budget} € d’abord.` : 'Piochez dans vos autres listes.'}
         </Txt>
       </View>
-      <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: Space.lg, paddingBottom: Space.lg, gap: Space.md }}>
+      <ScrollView
+        alwaysBounceVertical={false}
+        style={{ flexGrow: 0 }}
+        contentContainerStyle={{ paddingHorizontal: Space.lg, paddingBottom: Space.lg, gap: Space.md }}>
         {!wishes ? (
           <View style={styles.grid}>
             {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -141,7 +144,15 @@ export default function ImportSheet() {
 const styles = StyleSheet.create({
   head: { paddingHorizontal: Space.lg, paddingTop: Space.sm, paddingBottom: Space.md, gap: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm, rowGap: Space.md },
-  tileImage: { borderRadius: Radius.md, overflow: 'hidden', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'transparent' },
+  tileImage: {
+    borderRadius: Radius.md,
+    overflow: 'hidden',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
   tileOn: { borderColor: GOLD },
   check: {
     position: 'absolute',

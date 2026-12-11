@@ -36,7 +36,7 @@ function BlockedContent() {
           Ils ne voient plus votre profil ni vos listes dans l’app, et ne peuvent plus vous suivre.
         </Txt>
       </View>
-      <ScrollView style={{ maxHeight: 420 }}>
+      <ScrollView alwaysBounceVertical={false} style={{ maxHeight: 420 }}>
         {data?.length === 0 && (
           <Txt variant="subhead" color="text3" center style={{ padding: Space.xl }}>
             Vous n’avez bloqué personne.
@@ -66,5 +66,13 @@ export default function BlockedSheet() {
 
 const styles = StyleSheet.create({
   head: { paddingHorizontal: Space.lg, paddingTop: Space.sm, paddingBottom: Space.md, gap: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.lg, paddingVertical: Space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.md,
+    paddingHorizontal: Space.lg,
+    paddingVertical: Space.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
+  },
 });

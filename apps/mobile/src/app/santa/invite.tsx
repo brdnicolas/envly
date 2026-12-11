@@ -65,6 +65,7 @@ function InviteSheetContent() {
         </Txt>
       </View>
       <FlatList
+        alwaysBounceVertical={false}
         style={{ flexGrow: 0 }}
         data={people}
         keyExtractor={(p) => p.id}
@@ -122,9 +123,23 @@ function InviteSheetContent() {
 const styles = StyleSheet.create({
   header: { paddingHorizontal: Space.xl, paddingTop: Space.md, paddingBottom: Space.lg, gap: Space.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.xl, paddingVertical: 10 },
-  check: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: Colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  check: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.5,
+    borderColor: Colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   checkOn: { backgroundColor: Colors.text, borderColor: Colors.text },
-  footer: { paddingHorizontal: Space.xl, paddingTop: Space.md, gap: Space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border },
+  footer: {
+    paddingHorizontal: Space.xl,
+    paddingTop: Space.md,
+    gap: Space.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
+  },
 });
 
 export default function InviteSheet() {

@@ -93,7 +93,7 @@ function AccountSettingsContent() {
   return (
     <>
       <KeyboardDoneBar />
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <ScrollView alwaysBounceVertical={false} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={{ gap: Space.xs }}>
           <Txt variant="title2">Paramètres du compte</Txt>
           <Txt variant="subhead" color="text2">

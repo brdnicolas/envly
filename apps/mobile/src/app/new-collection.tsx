@@ -15,7 +15,14 @@ import { haptic } from '@/lib/haptics';
 function CollectionFormScreenContent() {
   const toast = useToast();
   const { close } = useSheet();
-  const params = useLocalSearchParams<{ id?: string; name?: string; description?: string; isPublic?: string; showReserved?: string; eventDate?: string }>();
+  const params = useLocalSearchParams<{
+    id?: string;
+    name?: string;
+    description?: string;
+    isPublic?: string;
+    showReserved?: string;
+    eventDate?: string;
+  }>();
   const editing = !!params.id;
   const [name, setName] = useState(params.name ?? '');
   const [description, setDescription] = useState(params.description ?? '');
@@ -46,7 +53,7 @@ function CollectionFormScreenContent() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+    <ScrollView alwaysBounceVertical={false} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Txt variant="title2">{editing ? 'Modifier la collection' : 'Nouvelle collection'}</Txt>
       <Field
         label="Nom"
@@ -77,7 +84,8 @@ function CollectionFormScreenContent() {
         <View style={{ flex: 1, gap: 2 }}>
           <Txt variant="bodyMedium">Voir les cadeaux déjà réservés</Txt>
           <Txt variant="footnote" color="text2">
-            Une pastille « Réservé » s’affiche sur les souhaits pris, pour éviter de vous les acheter vous-même. Vous ne saurez jamais qui offre quoi : la surprise reste entière.
+            Une pastille « Réservé » s’affiche sur les souhaits pris, pour éviter de vous les acheter vous-même. Vous ne saurez jamais qui offre quoi
+            : la surprise reste entière.
           </Txt>
         </View>
         <Switch value={showReserved} onValueChange={setShowReserved} />
@@ -90,7 +98,16 @@ function CollectionFormScreenContent() {
 
 const styles = StyleSheet.create({
   container: { paddingHorizontal: Space.xl, paddingTop: Space.md, paddingBottom: Space.md, gap: Space.xl },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.lg, padding: Space.lg, borderRadius: Radius.lg, backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.border },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.lg,
+    padding: Space.lg,
+    borderRadius: Radius.lg,
+    backgroundColor: Colors.card,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
 });
 
 export default function CollectionFormScreen() {

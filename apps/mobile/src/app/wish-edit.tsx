@@ -95,9 +95,10 @@ function EditForm({ wish, collectionId, canMove }: { wish: Wish; collectionId: s
 
   return (
     // Fields scroll, Annuler / Enregistrer stay pinned at the bottom of the sheet (above the keyboard too).
-    <View style={{ flexShrink: 1 }}>
+    <View style={{ flexShrink: 1, flexGrow: 1, justifyContent: 'space-between' }}>
       <KeyboardDoneBar />
       <ScrollView
+        alwaysBounceVertical={false}
         style={{ flexShrink: 1 }}
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"

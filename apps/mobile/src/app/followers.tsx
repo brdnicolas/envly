@@ -67,7 +67,7 @@ function FollowersContent() {
           ]}
         />
       </View>
-      <ScrollView style={{ maxHeight: 480 }}>
+      <ScrollView alwaysBounceVertical={false} style={{ maxHeight: 480 }}>
         {data?.length === 0 && (
           <Txt variant="subhead" color="text3" center style={{ padding: Space.xl }}>
             {tab === 'followers' ? 'Personne ne vous suit encore.' : 'Vous ne suivez personne pour le moment.'}

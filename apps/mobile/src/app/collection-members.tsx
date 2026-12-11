@@ -75,7 +75,11 @@ function MembersContent() {
   const owner = collection?.user ?? user;
 
   return (
-    <ScrollView style={{ maxHeight: 620 }} contentContainerStyle={{ paddingBottom: Space.lg }} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      alwaysBounceVertical={false}
+      style={{ maxHeight: 620 }}
+      contentContainerStyle={{ paddingBottom: Space.lg }}
+      keyboardShouldPersistTaps="handled">
       <View style={styles.head}>
         <Txt variant="title2" numberOfLines={1}>
           Partager « {collection?.name ?? 'la liste'} »
@@ -146,7 +150,10 @@ function MembersContent() {
                     {m.role === r && <Icon name={Icons.check} size={16} color={Colors.text} weight="semibold" />}
                   </Pressable>
                 ))}
-                <Pressable onPress={() => void remove(m)} accessibilityRole="button" style={({ pressed }) => [styles.option, pressed && { opacity: 0.6 }]}>
+                <Pressable
+                  onPress={() => void remove(m)}
+                  accessibilityRole="button"
+                  style={({ pressed }) => [styles.option, pressed && { opacity: 0.6 }]}>
                   <Txt variant="callout" style={{ color: Colors.danger, fontFamily: Fonts.medium }}>
                     Retirer l’accès
                   </Txt>

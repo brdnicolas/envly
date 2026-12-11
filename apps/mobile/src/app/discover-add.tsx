@@ -62,7 +62,7 @@ function DiscoverAddContent() {
       {!!p.url && <Button title="Voir le produit" variant="outline" iconRight={Icons.arrowUpRight} onPress={() => openProduct(p.url!)} />}
 
       <Txt variant="headline">Ajouter à une liste</Txt>
-      <ScrollView style={{ maxHeight: 340 }} contentContainerStyle={{ gap: Space.sm }}>
+      <ScrollView alwaysBounceVertical={false} style={{ maxHeight: 340 }} contentContainerStyle={{ gap: Space.sm }}>
         {mine.map((c) => {
           const { emoji, label } = splitEmoji(c.name);
           return (
