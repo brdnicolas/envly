@@ -1,11 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
-import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-
-import { useModalInsets, useModalTop } from '@/hooks/use-modal-top';
 
 import { Icon, Icons } from '@/components/icon';
 import { CollectionPicker } from '@/components/collection-picker';
@@ -13,6 +10,7 @@ import { ImageChooser } from '@/components/image-chooser';
 import { usePageReader } from '@/components/page-reader';
 import { Button, ErrorText, Field, KeyboardDoneBar, Skeleton, Txt } from '@/components/primitives';
 import { GOLD, GOLD_SOFT } from '@/components/onboarding';
+import { Sheet, SheetHeader, useSheet } from '@/components/sheet';
 import { useToast } from '@/components/toast';
 import { WishOptionsEditor } from '@/components/wish-options';
 import { Colors, Fonts, Radius, Space } from '@/constants/theme';
@@ -27,8 +25,15 @@ import { cleanOptions, type WishOption } from '@/lib/wish-options';
 import LOGO from '../../assets/images/logo-mark.png';
 
 export default function AddWishScreen() {
-  const modalTop = useModalTop();
-  const { bottom: modalBottom } = useModalInsets();
+  return (
+    <Sheet>
+      <AddWishContent />
+    </Sheet>
+  );
+}
+
+function AddWishContent() {
+  const { close } = useSheet();
   const toast = useToast();
   const params = useLocalSearchParams<{ url?: string; collectionId?: string; title?: string; price?: string; images?: string; via?: string }>();
   const shared = parseShared(params);
@@ -172,8 +177,7 @@ export default function AddWishScreen() {
       // Nudge towards "Partager → Envly": a tip after a pasted link, a cheer after the first share.
       const nudge = await recordAdd(params.via === 'share' ? 'share' : url.trim() ? 'paste' : 'manual').catch(() => null);
       toast(nudge === 'celebrate' ? 'Ajouté depuis la boutique, bien joué !' : 'Souhait ajouté');
-      router.back();
-      if (nudge === 'tip') setTimeout(() => router.push('/share-tip'), 400);
+      close(nudge === 'tip' ? () => setTimeout(() => router.push('/share-tip'), 400) : undefined);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -182,167 +186,152 @@ export default function AddWishScreen() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.bg }}>
+    <>
       {reader.element}
       <KeyboardDoneBar />
-      <View style={[styles.header, { marginTop: modalTop }]}>
-        <Pressable onPress={() => router.back()} hitSlop={10} style={{ width: 70 }}>
-          <Txt variant="bodyMedium" color="text2">
-            Annuler
-          </Txt>
-        </Pressable>
-        <Txt variant="headline">Nouveau souhait</Txt>
-        <View style={{ width: 70 }} />
-      </View>
-
-      <View style={{ flex: 1 }}>
-        <KeyboardAwareScrollView
-          bottomOffset={showForm ? 170 : 24}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="interactive"
-          contentContainerStyle={styles.content}>
-          <Field
-            label={showForm ? 'Lien du produit (optionnel)' : 'Lien du produit'}
-            value={url}
-            onChangeText={(v) => {
-              setUrl(v);
-              setError(null);
-            }}
-            placeholder="https://"
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-            returnKeyType="go"
-            onSubmitEditing={() => scrape(url)}
-            onEndEditing={() => url && scrape(url)}
-            right={
-              scraping ? (
-                <ActivityIndicator color={Colors.text2} />
-              ) : (
-                <Pressable onPress={paste} hitSlop={8} style={styles.paste}>
-                  <Txt variant="caption">Coller</Txt>
-                </Pressable>
-              )
-            }
-          />
-
-          {clipboardHasUrl && !showForm && (
-            <Pressable onPress={paste} style={({ pressed }) => [styles.clipboard, pressed && { opacity: 0.6 }]}>
-              <Icon name={Icons.paste} size={16} color={Colors.text2} />
-              <Txt variant="callout" style={{ flex: 1 }}>
-                Utiliser le lien copié
-              </Txt>
-              <Icon name={Icons.chevronRight} size={13} color={Colors.text3} />
-            </Pressable>
-          )}
-
-          {!showForm && !scraping && (
-            <View style={{ gap: Space.xl, marginTop: Space.sm }}>
-              {/* The faster way, shown as the three taps it takes: share from the shop. */}
-              <Pressable
-                onPress={() => router.push('/share-tip')}
-                accessibilityRole="button"
-                accessibilityLabel="Le plus rapide : depuis la boutique, touchez Partager puis Envly. Voir comment"
-                style={({ pressed }) => [styles.shareTip, pressed && { opacity: 0.8 }]}>
-                <View style={styles.shareTipTop}>
-                  <Txt variant="footnote" style={{ color: GOLD, fontFamily: Fonts.semibold }}>
-                    Le plus rapide
-                  </Txt>
-                  <Txt variant="footnote" color="text2">
-                    Voir comment
-                  </Txt>
-                </View>
-                <View style={styles.flow}>
-                  <FlowStep label={Platform.OS === 'ios' ? 'Safari' : 'Chrome'} icon={<Icon name={Icons.globe} size={15} color={Colors.text} />} />
-                  <Icon name={Icons.chevronRight} size={11} color={Colors.text3} />
-                  <FlowStep label="Partager" icon={<Icon name={Icons.share} size={15} color={Colors.text} />} />
-                  <Icon name={Icons.chevronRight} size={11} color={Colors.text3} />
-                  <FlowStep label="Envly" icon={<Image source={LOGO} style={styles.flowLogo} />} gold />
-                </View>
-                <Txt variant="footnote" color="text3">
-                  Photo et prix se remplissent tout seuls.
-                </Txt>
+      <SheetHeader title="Nouveau souhait" />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        contentContainerStyle={styles.content}
+        style={{ flexGrow: 0 }}>
+        <Field
+          label={showForm ? 'Lien du produit (optionnel)' : 'Lien du produit'}
+          value={url}
+          onChangeText={(v) => {
+            setUrl(v);
+            setError(null);
+          }}
+          placeholder="https://"
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="url"
+          returnKeyType="go"
+          onSubmitEditing={() => scrape(url)}
+          onEndEditing={() => url && scrape(url)}
+          right={
+            scraping ? (
+              <ActivityIndicator color={Colors.text2} />
+            ) : (
+              <Pressable onPress={paste} hitSlop={8} style={styles.paste}>
+                <Txt variant="caption">Coller</Txt>
               </Pressable>
-              {/* Not out yet, handmade, just an idea: add it now, the link can come later. */}
-              <Pressable
-                onPress={() => setShowForm(true)}
-                accessibilityRole="button"
-                hitSlop={8}
-                style={({ pressed }) => [styles.noLink, pressed && { opacity: 0.6 }]}>
-                <Txt variant="footnote" color="text3">
-                  Pas encore de lien ?
-                </Txt>
+            )
+          }
+        />
+
+        {clipboardHasUrl && !showForm && (
+          <Pressable onPress={paste} style={({ pressed }) => [styles.clipboard, pressed && { opacity: 0.6 }]}>
+            <Icon name={Icons.paste} size={16} color={Colors.text2} />
+            <Txt variant="callout" style={{ flex: 1 }}>
+              Utiliser le lien copié
+            </Txt>
+            <Icon name={Icons.chevronRight} size={13} color={Colors.text3} />
+          </Pressable>
+        )}
+
+        {!showForm && !scraping && (
+          <View style={{ gap: Space.xl, marginTop: Space.sm }}>
+            {/* The faster way, shown as the three taps it takes: share from the shop. */}
+            <Pressable
+              onPress={() => router.push('/share-tip')}
+              accessibilityRole="button"
+              accessibilityLabel="Le plus rapide : depuis la boutique, touchez Partager puis Envly. Voir comment"
+              style={({ pressed }) => [styles.shareTip, pressed && { opacity: 0.8 }]}>
+              <View style={styles.shareTipTop}>
                 <Txt variant="footnote" style={{ fontFamily: Fonts.semibold }}>
-                  Ajouter sans lien
+                  Le plus rapide
                 </Txt>
-              </Pressable>
-            </View>
-          )}
-
-          {scraping && (
-            <View style={{ gap: Space.md }}>
-              <View style={{ flexDirection: 'row', gap: Space.sm }}>
-                {[0, 1, 2].map((i) => (
-                  <Skeleton key={i} style={{ width: 96, height: 96, borderRadius: Radius.md }} />
-                ))}
+                <Txt variant="footnote" color="text2">
+                  Voir comment
+                </Txt>
               </View>
-              <Skeleton style={{ height: 48 }} />
-              <Skeleton style={{ height: 48 }} />
+              <View style={styles.flow}>
+                <FlowStep label={Platform.OS === 'ios' ? 'Safari' : 'Chrome'} icon={<Icon name={Icons.globe} size={15} color={Colors.text} />} />
+                <Icon name={Icons.chevronRight} size={11} color={Colors.text3} />
+                <FlowStep label="Partager" icon={<Icon name={Icons.share} size={15} color={Colors.text} />} />
+                <Icon name={Icons.chevronRight} size={11} color={Colors.text3} />
+                <FlowStep label="Envly" icon={<Image source={LOGO} style={styles.flowLogo} />} gold />
+              </View>
+              <Txt variant="footnote" color="text3">
+                Photo et prix se remplissent tout seuls.
+              </Txt>
+            </Pressable>
+            {/* Not out yet, handmade, just an idea: add it now, the link can come later. */}
+            <Pressable
+              onPress={() => setShowForm(true)}
+              accessibilityRole="button"
+              hitSlop={8}
+              style={({ pressed }) => [styles.noLink, pressed && { opacity: 0.6 }]}>
+              <Txt variant="footnote" color="text3">
+                Pas encore de lien ?
+              </Txt>
+              <Txt variant="footnote" style={{ fontFamily: Fonts.semibold }}>
+                Ajouter sans lien
+              </Txt>
+            </Pressable>
+          </View>
+        )}
+
+        {scraping && (
+          <View style={{ gap: Space.md }}>
+            <View style={{ flexDirection: 'row', gap: Space.sm }}>
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} style={{ width: 96, height: 96, borderRadius: Radius.md }} />
+              ))}
             </View>
-          )}
-
-          {showForm && !scraping && (
-            <Animated.View entering={FadeIn.duration(200)} style={{ gap: Space.xl }}>
-              {notice && (
-                <View style={styles.notice}>
-                  <Txt variant="footnote" color="text2">
-                    {notice}
-                  </Txt>
-                </View>
-              )}
-
-              <ImageChooser
-                images={images}
-                value={imageUrl}
-                onChange={setImageUrl}
-                onImagesChange={setImages}
-                hint={domain ?? (url.trim() ? null : 'Pas de lien ? Ajoutez-le plus tard depuis « Modifier ».')}
-              />
-
-              <Field label="Titre" value={title} onChangeText={setTitle} placeholder="Nom du produit" multiline style={{ minHeight: 0 }} />
-              <Field
-                label="Prix (optionnel)"
-                value={price}
-                onChangeText={setPrice}
-                placeholder="29,90"
-                keyboardType="decimal-pad"
-                right={<Txt color="text3">€</Txt>}
-              />
-              <WishOptionsEditor value={options} onChange={setOptions} />
-              <Field label="Note (optionnel)" value={note} onChangeText={setNote} placeholder="Un détail en plus…" multiline />
-
-              <CollectionPicker collections={collections} value={selectedCollectionId} onChange={setCollectionId} />
-            </Animated.View>
-          )}
-          <ErrorText message={error} />
-        </KeyboardAwareScrollView>
+            <Skeleton style={{ height: 48 }} />
+            <Skeleton style={{ height: 48 }} />
+          </View>
+        )}
 
         {showForm && !scraping && (
-          // Rides on top of the keyboard; the home-indicator padding is dropped while it's open.
-          <KeyboardStickyView offset={{ closed: 0, opened: modalBottom }}>
-            <View style={[styles.footer, { paddingBottom: modalBottom + Space.sm }]}>
-              <Button title="Ajouter le souhait" onPress={save} loading={saving} />
-            </View>
-          </KeyboardStickyView>
+          <Animated.View entering={FadeIn.duration(200)} style={{ gap: Space.xl }}>
+            {notice && (
+              <View style={styles.notice}>
+                <Txt variant="footnote" color="text2">
+                  {notice}
+                </Txt>
+              </View>
+            )}
+
+            <ImageChooser
+              images={images}
+              value={imageUrl}
+              onChange={setImageUrl}
+              onImagesChange={setImages}
+              hint={domain ?? (url.trim() ? null : 'Pas de lien ? Ajoutez-le plus tard depuis « Modifier ».')}
+            />
+
+            <Field label="Titre" value={title} onChangeText={setTitle} placeholder="Nom du produit" multiline style={{ minHeight: 0 }} />
+            <Field
+              label="Prix (optionnel)"
+              value={price}
+              onChangeText={setPrice}
+              placeholder="29,90"
+              keyboardType="decimal-pad"
+              right={<Txt color="text3">€</Txt>}
+            />
+            <WishOptionsEditor value={options} onChange={setOptions} />
+            <Field label="Note (optionnel)" value={note} onChangeText={setNote} placeholder="Un détail en plus…" multiline />
+
+            <CollectionPicker collections={collections} value={selectedCollectionId} onChange={setCollectionId} />
+          </Animated.View>
         )}
-      </View>
-    </View>
+        <ErrorText message={error} />
+      </ScrollView>
+
+      {showForm && !scraping && (
+        <View style={styles.footer}>
+          <Button title="Ajouter le souhait" onPress={save} loading={saving} />
+        </View>
+      )}
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Space.lg, height: 56 },
-  content: { padding: Space.lg, paddingBottom: 40, gap: Space.lg },
+  content: { paddingHorizontal: Space.lg, paddingTop: Space.xs, paddingBottom: Space.lg, gap: Space.lg },
   paste: { paddingHorizontal: 10, height: 28, borderRadius: Radius.sm, backgroundColor: Colors.muted, justifyContent: 'center' },
   shareTip: {
     gap: Space.md,

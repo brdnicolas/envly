@@ -59,7 +59,6 @@ function App() {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
 
-
   if (!ready) return null;
 
   return (
@@ -88,12 +87,10 @@ function App() {
             <Stack.Screen name="s/[code]" />
 
             <Stack.Screen name="santa/new" options={{ presentation: 'fullScreenModal' }} />
+            <Stack.Screen name="crop-avatar" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
             <Stack.Screen name="santa/import" options={SHEET} />
             <Stack.Screen name="santa/chat" />
-            <Stack.Screen
-              name="santa/invite"
-              options={SHEET}
-            />
+            <Stack.Screen name="santa/invite" options={SHEET} />
             <Stack.Screen name="birthday" options={SHEET} />
             <Stack.Screen name="account-settings" options={SHEET} />
             <Stack.Screen name="thanks" options={SHEET} />
@@ -106,11 +103,8 @@ function App() {
             <Stack.Screen name="collection-members" options={SHEET} />
             <Stack.Screen name="santa/exclusion" options={SHEET} />
             <Stack.Screen name="wish/[id]" options={SHEET} />
-            <Stack.Screen name="add" options={{ presentation: 'modal', headerShown: false }} />
-            <Stack.Screen
-              name="new-collection"
-              options={SHEET}
-            />
+            <Stack.Screen name="add" options={SHEET} />
+            <Stack.Screen name="new-collection" options={SHEET} />
           </Stack.Protected>
           <Stack.Protected guard={!token}>
             <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
@@ -121,12 +115,7 @@ function App() {
         {/* Welcome tour right after creating an account. A native Modal is its own window, above every
             screen (an overlay view can end up under Android's elevated native screens). Leaving it is final;
             the Android back button counts as "Passer". */}
-        <Modal
-          visible={!!token && welcomePending}
-          animationType="fade"
-          statusBarTranslucent
-          navigationBarTranslucent
-          onRequestClose={finishWelcome}>
+        <Modal visible={!!token && welcomePending} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={finishWelcome}>
           <SafeAreaProvider>
             <Onboarding onDone={finishWelcome} />
           </SafeAreaProvider>

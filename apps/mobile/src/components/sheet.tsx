@@ -3,6 +3,7 @@ import { createContext, use, useEffect, useMemo, type ReactNode } from 'react';
 import { PanResponder, Pressable, StyleSheet, useWindowDimensions, View, type DimensionValue } from 'react-native';
 import Animated, {
   Easing,
+  LinearTransition,
   runOnJS,
   useAnimatedKeyboard,
   useAnimatedStyle,
@@ -11,6 +12,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { Icon, Icons } from '@/components/icon';
+import { Txt } from '@/components/primitives';
 import { Colors, Space } from '@/constants/theme';
 import { useModalInsets } from '@/hooks/use-modal-top';
 
@@ -53,7 +56,7 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
       offset.set(
         withTiming(screen, CLOSE, (finished) => {
           if (finished) runOnJS(done)();
-        })
+        }),
       );
     };
     return { close };
@@ -76,13 +79,25 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
           }
         },
       }),
-    [ctx, offset, backdrop]
+    [ctx, offset, backdrop],
   );
 
-  const panelStyle = useAnimatedStyle(() => ({
-    // Follow the keyboard; its height already covers the home-indicator area.
-    transform: [{ translateY: offset.get() - Math.max(0, keyboard.height.get() - insets.bottom) }],
-  }));
+  // Content-sized up to `maxHeight`; with the keyboard open the panel rides on it, so it gets that much shorter.
+  const maxPx =
+    typeof maxHeight === 'number'
+      ? maxHeight
+      : typeof maxHeight === 'string' && maxHeight.endsWith('%')
+        ? (screen * parseFloat(maxHeight)) / 100
+        : screen * 0.92;
+  const top = insets.top + Space.sm;
+  const panelStyle = useAnimatedStyle(() => {
+    const lift = Math.max(0, keyboard.height.get() - insets.bottom);
+    return {
+      // Follow the keyboard; its height already covers the home-indicator area.
+      transform: [{ translateY: offset.get() - lift }],
+      maxHeight: Math.min(maxPx, screen - top - lift),
+    };
+  });
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdrop.get() }));
 
   return (
@@ -91,7 +106,7 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
         <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => ctx.close()} accessibilityLabel="Fermer" />
         </Animated.View>
-        <Animated.View style={[styles.panel, { maxHeight, paddingBottom: insets.bottom + Space.sm }, panelStyle]}>
+        <Animated.View layout={LinearTransition.duration(220)} style={[styles.panel, { paddingBottom: insets.bottom + Space.sm }, panelStyle]}>
           <View {...pan.panHandlers} style={styles.grabberZone}>
             <View style={styles.grabber} />
           </View>
@@ -104,7 +119,31 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
   );
 }
 
+/** Sheet title row: title on the left, a round close button on the right. */
+export function SheetHeader({ title, subtitle, onClose }: { title: string; subtitle?: string; onClose?: () => void }) {
+  const { close } = useSheet();
+  return (
+    <View style={styles.header}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt variant="headline" style={{ fontSize: 19 }}>
+          {title}
+        </Txt>
+        {subtitle ? (
+          <Txt variant="footnote" color="text3">
+            {subtitle}
+          </Txt>
+        ) : null}
+      </View>
+      <Pressable onPress={onClose ?? (() => close())} hitSlop={10} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Fermer">
+        <Icon name={Icons.close} size={12} color={Colors.text2} />
+      </Pressable>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.lg, paddingTop: 2, paddingBottom: Space.md },
+  closeBtn: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.muted },
   backdrop: { backgroundColor: 'rgba(0,0,0,0.55)' },
   panel: {
     position: 'absolute',
@@ -112,9 +151,10 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     backgroundColor: Colors.bg,
-    borderTopLeftRadius: 40,
-    borderTopRightRadius: 40,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    overflow: 'hidden',
   },
-  grabberZone: { alignItems: 'center', paddingTop: 10, paddingBottom: 6 },
+  grabberZone: { alignItems: 'center', paddingTop: 8, paddingBottom: 8 },
   grabber: { width: 36, height: 5, borderRadius: 3, backgroundColor: Colors.borderStrong },
 });
