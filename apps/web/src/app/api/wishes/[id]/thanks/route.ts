@@ -49,7 +49,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const fromName = session.user.name ?? "Votre ami";
   after(async () => {
     await prisma.notification.create({
-      data: { userId: reserverId, type: "THANKS", data: { fromName, wishTitle: wish.title, message } },
+      data: { userId: reserverId, type: "THANKS", data: { fromId: session.user.id, fromName, wishTitle: wish.title, message } },
     });
     await sendPush([reserverId], {
       title: `${fromName} vous dit merci 💛`,

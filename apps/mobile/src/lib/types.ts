@@ -207,3 +207,29 @@ export type BlockedUser = { id: string; name: string | null; image: string | nul
 /** One anonymous Secret Santa message: no author, only whether I wrote it. */
 export type SantaMessage = { id: string; body: string; createdAt: string; mine: boolean };
 export type SantaThreads = { recipient: SantaMessage[]; santa: SantaMessage[] };
+
+/** In-app notification (same list as the website's bell). */
+export type AppNotification = {
+  id: string;
+  type: 'NEW_FOLLOWER' | 'COLLABORATION_INVITE' | 'THANKS' | (string & {});
+  data: {
+    collectionId?: string;
+    collectionName?: string;
+    invitedByName?: string;
+    collaboratorId?: string;
+    added?: boolean;
+    role?: 'EDITOR' | 'VIEWER';
+    followerName?: string;
+    fromName?: string;
+    wishTitle?: string;
+    message?: string;
+  };
+  read: boolean;
+  createdAt: string;
+  /** Who it's about, with their current name and photo. */
+  actor: { id: string; name: string | null; image: string | null; slug: string | null } | null;
+  /** I already follow the actor. */
+  following: boolean;
+  /** Old-style invitation still waiting for an answer. */
+  pending: boolean;
+};

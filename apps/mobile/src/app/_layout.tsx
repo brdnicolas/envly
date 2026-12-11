@@ -82,6 +82,7 @@ function App() {
             <Stack.Screen name="friends-search" options={SHEET} />
             <Stack.Screen name="blocked" options={SHEET} />
             <Stack.Screen name="delete-account" />
+            <Stack.Screen name="notifications" />
             <Stack.Screen name="santa/index" />
             <Stack.Screen name="santa/[id]" />
             <Stack.Screen name="s/[code]" />
