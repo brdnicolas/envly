@@ -1,8 +1,8 @@
-import { DateTimePicker as MaterialDatePicker, Host as ComposeHost } from '@expo/ui/jetpack-compose';
 import { DatePicker, Host } from '@expo/ui/swift-ui';
 import { datePickerStyle, tint } from '@expo/ui/swift-ui/modifiers';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { Calendar } from '@/components/calendar';
 import { Icon, Icons } from '@/components/icon';
 import { Txt } from '@/components/primitives';
 import { Colors, Radius, Space } from '@/constants/theme';
@@ -42,19 +42,7 @@ export function EventDatePicker({ value, onChange }: { value: Date | null; onCha
         </Host>
       )}
       {on && Platform.OS === 'android' && (
-        <ComposeHost colorScheme="dark" matchContents>
-          <MaterialDatePicker
-            initialDate={value!.toISOString()}
-            onDateSelected={(d: Date | null) => d && onChange(d)}
-            selectableDates={{ start: new Date() }}
-            variant="picker"
-            showVariantToggle={false}
-            showTitle={false}
-            showHeadline={false}
-            color={GOLD}
-            elementColors={{ containerColor: Colors.card, selectedDayContainerColor: GOLD, selectedDayContentColor: Colors.bg, todayDateBorderColor: GOLD, todayContentColor: GOLD }}
-          />
-        </ComposeHost>
+        <Calendar value={value!} onChange={onChange} min={new Date()} accent={GOLD} style={{ padding: 0, backgroundColor: 'transparent' }} />
       )}
     </View>
   );

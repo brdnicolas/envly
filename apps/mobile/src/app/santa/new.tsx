@@ -1,4 +1,3 @@
-import { DateTimePicker as MaterialDatePicker, Host as ComposeHost } from '@expo/ui/jetpack-compose';
 import { DatePicker, Host } from '@expo/ui/swift-ui';
 import { datePickerStyle, tint } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
@@ -19,6 +18,7 @@ import Animated, {
 
 import { useModalInsets } from '@/hooks/use-modal-top';
 
+import { Calendar } from '@/components/calendar';
 import { Icon, Icons } from '@/components/icon';
 import { Avatar, Button, ErrorText, IconButton, Txt } from '@/components/primitives';
 import { SantaEyebrow } from '@/components/santa';
@@ -356,20 +356,8 @@ function DateStep({ date, setDate, noDate, setNoDate }: { date: Date; setDate: (
         </View>
       )}
       {Platform.OS === 'android' && (
-        <View style={[styles.calendar, noDate && { opacity: 0.35 }]} pointerEvents={noDate ? 'none' : 'auto'}>
-          <ComposeHost colorScheme="dark" matchContents>
-            <MaterialDatePicker
-              initialDate={date.toISOString()}
-              onDateSelected={(d: Date | null) => d && setDate(d)}
-              selectableDates={{ start: new Date() }}
-              variant="picker"
-              showVariantToggle={false}
-              showTitle={false}
-              showHeadline={false}
-              color={GOLD}
-              elementColors={{ containerColor: Colors.card, selectedDayContainerColor: GOLD, selectedDayContentColor: Colors.bg, todayDateBorderColor: GOLD, todayContentColor: GOLD }}
-            />
-          </ComposeHost>
+        <View style={noDate && { opacity: 0.35 }} pointerEvents={noDate ? 'none' : 'auto'}>
+          <Calendar value={date} onChange={setDate} min={new Date()} accent={GOLD} />
         </View>
       )}
       <Pressable
