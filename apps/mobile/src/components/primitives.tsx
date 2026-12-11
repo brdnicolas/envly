@@ -154,14 +154,18 @@ export const keyboardDoneProps = Platform.OS === 'ios' ? { inputAccessoryViewID:
  */
 export function KeyboardDoneBar() {
   if (Platform.OS !== 'ios') return null;
+  // With the new architecture the bar is also laid out where it is rendered: keep that copy out of sight
+  // (a zero-size box), the keyboard shows its own.
   return (
-    <InputAccessoryView nativeID={KEYBOARD_DONE_ID} backgroundColor={Colors.card}>
-      <View style={styles.doneBar}>
-        <Pressable onPress={() => Keyboard.dismiss()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Masquer le clavier">
-          <Txt variant="bodyMedium">OK</Txt>
-        </Pressable>
-      </View>
-    </InputAccessoryView>
+    <View style={styles.doneBarHost} pointerEvents="box-none">
+      <InputAccessoryView nativeID={KEYBOARD_DONE_ID} backgroundColor={Colors.card}>
+        <View style={styles.doneBar}>
+          <Pressable onPress={() => Keyboard.dismiss()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Masquer le clavier">
+            <Txt variant="bodyMedium">OK</Txt>
+          </Pressable>
+        </View>
+      </InputAccessoryView>
+    </View>
   );
 }
 
@@ -177,12 +181,7 @@ export function Field({
   return (
     <View style={[{ gap: Space.sm }, containerStyle]}>
       {label && <Txt variant="callout">{label}</Txt>}
-      <View
-        style={[
-          styles.field,
-          { borderColor: focused ? Colors.text3 : Colors.border },
-          props.multiline && { alignItems: 'flex-start' },
-        ]}>
+      <View style={[styles.field, { borderColor: focused ? Colors.text3 : Colors.border }, props.multiline && { alignItems: 'flex-start' }]}>
         <TextInput
           ref={ref}
           placeholderTextColor={Colors.text3}
@@ -246,10 +245,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
   return (
     <Touchable
       onPress={onPress}
-      style={[
-        styles.chip,
-        selected ? { backgroundColor: Colors.primary, borderColor: Colors.primary } : { borderColor: Colors.border },
-      ]}>
+      style={[styles.chip, selected ? { backgroundColor: Colors.primary, borderColor: Colors.primary } : { borderColor: Colors.border }]}>
       <Txt variant="callout" style={{ color: selected ? Colors.onPrimary : Colors.text }}>
         {label}
       </Txt>
@@ -292,10 +288,18 @@ export function Avatar({ uri, name, size = 40 }: { uri?: string | null; name?: s
   return uri ? (
     <Image alt="" source={uri} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Colors.muted }} transition={150} />
   ) : (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Colors.muted, alignItems: 'center', justifyContent: 'center' }}>
+    <View
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Colors.muted, alignItems: 'center', justifyContent: 'center' }}>
       {/* Line height = circle height, so the letter is truly centred whatever the size. */}
       <Txt
-        style={{ fontFamily: Fonts.semibold, fontSize: Math.round(size * 0.42), lineHeight: size, height: size, textAlign: 'center', includeFontPadding: false }}
+        style={{
+          fontFamily: Fonts.semibold,
+          fontSize: Math.round(size * 0.42),
+          lineHeight: size,
+          height: size,
+          textAlign: 'center',
+          includeFontPadding: false,
+        }}
         color="text2">
         {initial}
       </Txt>
@@ -336,6 +340,7 @@ export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
 }
 
 const styles = StyleSheet.create({
+  doneBarHost: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' },
   doneBar: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
@@ -360,5 +365,13 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 14, height: 36, borderRadius: Radius.pill, justifyContent: 'center', borderWidth: 1 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, height: 24, borderRadius: Radius.pill, borderWidth: 1 },
   empty: { alignItems: 'center', justifyContent: 'center', paddingVertical: 64, paddingHorizontal: Space.xxl, gap: Space.sm },
-  emptyIcon: { width: 48, height: 48, borderRadius: Radius.md, backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: Space.sm },
+  emptyIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Space.sm,
+  },
 });

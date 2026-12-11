@@ -29,16 +29,18 @@ const MESSAGES: Record<string, string> = {
   'Email already in use': 'Cet email est déjà utilisé.',
   'Name is required': 'Le nom est requis.',
   'Title and collection are required': 'Le titre et la collection sont requis.',
-  'Could not extract product info. Please fill in the details manually.':
-    "Impossible de lire ce produit. Complétez les infos manuellement.",
-  'Failed to fetch URL. Please fill in the details manually.':
-    "Ce site bloque la lecture automatique. Complétez les infos manuellement.",
+  'Could not extract product info. Please fill in the details manually.': 'Impossible de lire ce produit. Complétez les infos manuellement.',
+  'Failed to fetch URL. Please fill in the details manually.': 'Ce site bloque la lecture automatique. Complétez les infos manuellement.',
   'Invalid URL.': 'Lien invalide.',
 };
 
 export function errorMessage(e: unknown): string {
   if (e instanceof ApiError) return MESSAGES[e.message] ?? e.message;
-  if (e instanceof TypeError) return 'Pas de connexion au serveur.';
+  // Network failure: TypeError from React Native's fetch, "fetch failed: …" from expo/fetch.
+  if (e instanceof TypeError || (e instanceof Error && /^(fetch failed|network request failed)/i.test(e.message))) {
+    // In development the app talks to EXPO_PUBLIC_API_URL: say which server could not be reached.
+    return __DEV__ ? `Pas de connexion au serveur (${API_URL}). Le serveur est-il lancé ?` : 'Pas de connexion au serveur.';
+  }
   if (e instanceof Error && e.message) return e.message;
   return 'Une erreur est survenue.';
 }

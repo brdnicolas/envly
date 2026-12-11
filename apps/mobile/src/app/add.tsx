@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -11,7 +11,7 @@ import { Icon, Icons } from '@/components/icon';
 import { CollectionPicker } from '@/components/collection-picker';
 import { ImageChooser } from '@/components/image-chooser';
 import { usePageReader } from '@/components/page-reader';
-import { Button, Divider, ErrorText, Field, KeyboardDoneBar, Skeleton, Txt } from '@/components/primitives';
+import { Button, ErrorText, Field, KeyboardDoneBar, Skeleton, Txt } from '@/components/primitives';
 import { GOLD, GOLD_SOFT } from '@/components/onboarding';
 import { useToast } from '@/components/toast';
 import { WishOptionsEditor } from '@/components/wish-options';
@@ -23,6 +23,8 @@ import { domainOf, parsePriceInput } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import type { CollectionSummary, ScrapeResult } from '@/lib/types';
 import { cleanOptions, type WishOption } from '@/lib/wish-options';
+
+import LOGO from '../../assets/images/logo-mark.png';
 
 export default function AddWishScreen() {
   const modalTop = useModalTop();
@@ -192,10 +194,13 @@ export default function AddWishScreen() {
         <Txt variant="headline">Nouveau souhait</Txt>
         <View style={{ width: 70 }} />
       </View>
-      <Divider />
 
       <View style={{ flex: 1 }}>
-        <KeyboardAwareScrollView bottomOffset={showForm ? 170 : 24} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={styles.content}>
+        <KeyboardAwareScrollView
+          bottomOffset={showForm ? 170 : 24}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          contentContainerStyle={styles.content}>
           <Field
             label={showForm ? 'Lien du produit (optionnel)' : 'Lien du produit'}
             value={url}
@@ -232,41 +237,44 @@ export default function AddWishScreen() {
           )}
 
           {!showForm && !scraping && (
-            <View style={{ gap: Space.lg }}>
-              {/* The faster way, made hard to miss: share from the shop. */}
+            <View style={{ gap: Space.xl, marginTop: Space.sm }}>
+              {/* The faster way, shown as the three taps it takes: share from the shop. */}
               <Pressable
                 onPress={() => router.push('/share-tip')}
                 accessibilityRole="button"
-                accessibilityLabel="Plus rapide : ajouter depuis la boutique. Voir comment"
+                accessibilityLabel="Le plus rapide : depuis la boutique, touchez Partager puis Envly. Voir comment"
                 style={({ pressed }) => [styles.shareTip, pressed && { opacity: 0.8 }]}>
-                <View style={styles.shareTipIcon}>
-                  <Icon name={Icons.share} size={20} color={Colors.bg} />
-                </View>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Txt variant="bodyMedium">Plus rapide : depuis la boutique</Txt>
+                <View style={styles.shareTipTop}>
+                  <Txt variant="footnote" style={{ color: GOLD, fontFamily: Fonts.semibold }}>
+                    Le plus rapide
+                  </Txt>
                   <Txt variant="footnote" color="text2">
-                    Dans {Platform.OS === 'ios' ? 'Safari' : 'Chrome'} ou l’app de la boutique, touchez « Partager » puis Envly : photo et prix se remplissent tout seuls.
-                  </Txt>
-                  <Txt variant="footnote" style={{ color: GOLD, fontFamily: Fonts.semibold, marginTop: 4 }}>
-                    Voir comment →
+                    Voir comment
                   </Txt>
                 </View>
+                <View style={styles.flow}>
+                  <FlowStep label={Platform.OS === 'ios' ? 'Safari' : 'Chrome'} icon={<Icon name={Icons.globe} size={15} color={Colors.text} />} />
+                  <Icon name={Icons.chevronRight} size={11} color={Colors.text3} />
+                  <FlowStep label="Partager" icon={<Icon name={Icons.share} size={15} color={Colors.text} />} />
+                  <Icon name={Icons.chevronRight} size={11} color={Colors.text3} />
+                  <FlowStep label="Envly" icon={<Image source={LOGO} style={styles.flowLogo} />} gold />
+                </View>
+                <Txt variant="footnote" color="text3">
+                  Photo et prix se remplissent tout seuls.
+                </Txt>
               </Pressable>
               {/* Not out yet, handmade, just an idea: add it now, the link can come later. */}
               <Pressable
                 onPress={() => setShowForm(true)}
                 accessibilityRole="button"
+                hitSlop={8}
                 style={({ pressed }) => [styles.noLink, pressed && { opacity: 0.6 }]}>
-                <View style={styles.noLinkIcon}>
-                  <Icon name={Icons.pencil} size={18} color={Colors.text} />
-                </View>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Txt variant="bodyMedium">Pas encore de lien ?</Txt>
-                  <Txt variant="footnote" color="text2">
-                    Pas encore sorti, fait main, une idée… Ajoutez-le quand même, avec votre photo. Le lien pourra venir plus tard.
-                  </Txt>
-                </View>
-                <Icon name={Icons.chevronRight} size={13} color={Colors.text3} />
+                <Txt variant="footnote" color="text3">
+                  Pas encore de lien ?
+                </Txt>
+                <Txt variant="footnote" style={{ fontFamily: Fonts.semibold }}>
+                  Ajouter sans lien
+                </Txt>
               </Pressable>
             </View>
           )}
@@ -337,16 +345,27 @@ const styles = StyleSheet.create({
   content: { padding: Space.lg, paddingBottom: 40, gap: Space.lg },
   paste: { paddingHorizontal: 10, height: 28, borderRadius: Radius.sm, backgroundColor: Colors.muted, justifyContent: 'center' },
   shareTip: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
     gap: Space.md,
     padding: Space.lg,
     borderRadius: Radius.lg,
     backgroundColor: GOLD_SOFT,
     borderWidth: 1,
-    borderColor: 'rgba(232,200,114,0.35)',
+    borderColor: 'rgba(232,200,114,0.25)',
   },
-  shareTipIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: GOLD },
+  shareTipTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  flow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  flowStep: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+  flowStepGold: { backgroundColor: 'rgba(232,200,114,0.18)' },
+  flowLogo: { width: 16, height: 16, borderRadius: 4 },
   clipboard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -358,19 +377,27 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   notice: { padding: Space.md, borderRadius: Radius.md, backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.border },
-  noLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.md,
-    padding: Space.lg,
-    borderRadius: Radius.lg,
-    backgroundColor: Colors.card,
-    borderWidth: 1,
-    borderColor: Colors.border,
+  noLink: { flexDirection: 'row', justifyContent: 'center', gap: 4, paddingVertical: Space.sm },
+  footer: {
+    paddingHorizontal: Space.lg,
+    paddingTop: Space.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
+    backgroundColor: Colors.bg,
   },
-  noLinkIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.muted },
-  footer: { paddingHorizontal: Space.lg, paddingTop: Space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border, backgroundColor: Colors.bg },
 });
+
+/** One tap of the share flow: a small pill with an icon. */
+function FlowStep({ label, icon, gold }: { label: string; icon: ReactNode; gold?: boolean }) {
+  return (
+    <View style={[styles.flowStep, gold && styles.flowStepGold]}>
+      {icon}
+      <Txt variant="caption" style={gold ? { color: GOLD, fontFamily: Fonts.semibold } : undefined}>
+        {label}
+      </Txt>
+    </View>
+  );
+}
 
 /** Product data extracted by the iOS share extension, if any. */
 function parseShared(p: { title?: string; price?: string; images?: string }) {

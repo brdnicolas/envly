@@ -66,7 +66,8 @@ export default function AccountScreen() {
   function editPhoto() {
     if (!user?.image) return void changePhoto();
     openOptions('Photo de profil', [
-      { label: 'Choisir une nouvelle photo', onPress: () => void changePhoto() },
+      // Wait for the options sheet to be gone: iOS won't present the picker over a closing modal.
+      { label: 'Choisir une nouvelle photo', onPress: () => setTimeout(() => void changePhoto(), 450) },
       {
         label: 'Supprimer la photo',
         destructive: true,
@@ -138,11 +139,7 @@ export default function AccountScreen() {
           <Row icon={Icons.hand} label="Utilisateurs bloqués" onPress={() => router.push('/blocked')} />
           {/* Import reads a file: done on the website (no file picker in the app yet). */}
           <Row icon={Icons.importFile} label="Importer depuis Listy" onPress={() => void openWeb('/settings#donnees')} />
-          <Row
-            icon={Icons.download}
-            label="Exporter mes listes"
-            onPress={() => router.push('/export')}
-          />
+          <Row icon={Icons.download} label="Exporter mes listes" onPress={() => router.push('/export')} />
           <Row icon={Icons.envelope} label="Aide et contact" onPress={() => void openWeb('/support')} />
           <Row icon={Icons.hand} label="Confidentialité" onPress={() => void openWeb('/privacy.html')} />
           <Row icon={Icons.hand} label="Conditions et mentions légales" onPress={() => void openWeb('/conditions')} />
@@ -185,7 +182,19 @@ function Section({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Row({ icon, label, onPress, danger, chevron = true }: { icon: IconName; label: string; onPress: () => void; danger?: boolean; chevron?: boolean }) {
+function Row({
+  icon,
+  label,
+  onPress,
+  danger,
+  chevron = true,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  danger?: boolean;
+  chevron?: boolean;
+}) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && { backgroundColor: Colors.elevated }]}>
       <Icon name={icon} size={18} color={danger ? Colors.danger : Colors.text2} />
