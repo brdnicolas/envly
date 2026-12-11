@@ -138,9 +138,6 @@ const styles = StyleSheet.create({
     gap: Space.sm,
     paddingHorizontal: Space.xl,
     paddingTop: Space.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Colors.border,
-    backgroundColor: Colors.bg,
   },
 });
 

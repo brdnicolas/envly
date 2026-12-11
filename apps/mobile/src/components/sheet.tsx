@@ -144,13 +144,18 @@ export function SheetHeader({ title, subtitle, onClose }: { title: string; subti
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.lg, paddingTop: 2, paddingBottom: Space.md },
   closeBtn: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.muted },
-  backdrop: { backgroundColor: 'rgba(0,0,0,0.55)' },
+  backdrop: { backgroundColor: 'rgba(0,0,0,0.7)' },
   panel: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: Colors.bg,
+    // Raised above the page (same black otherwise), with a faint light edge on top.
+    backgroundColor: Colors.elevated,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderLeftWidth: StyleSheet.hairlineWidth,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,0.12)',
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
     overflow: 'hidden',

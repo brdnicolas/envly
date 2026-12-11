@@ -67,7 +67,7 @@ function WishDetail() {
                 .catch((e) => Alert.alert('Erreur', errorMessage(e))),
           },
         ],
-        { message: `Réservez « ${w.title} » pour que personne d’autre ne l’offre.`, cancelLabel: 'Pas encore' }
+        { message: `Réservez « ${w.title} » pour que personne d’autre ne l’offre.`, cancelLabel: 'Pas encore' },
       );
     });
     return () => sub.remove();
@@ -143,7 +143,13 @@ function WishDetail() {
   }
 
   async function unreserve() {
-    const ok = await confirm('Annuler votre réservation ?', `« ${w.title} » redeviendra disponible pour les autres.`, 'Annuler la réservation', true, 'Garder');
+    const ok = await confirm(
+      'Annuler votre réservation ?',
+      `« ${w.title} » redeviendra disponible pour les autres.`,
+      'Annuler la réservation',
+      true,
+      'Garder',
+    );
     if (!ok) return;
     try {
       await cancelReservation(w.id);
@@ -223,11 +229,7 @@ function WishDetail() {
             <Txt variant="footnote" color="text3" numberOfLines={1} style={{ flex: 1 }}>
               {[domain, collection.name].filter(Boolean).join(' · ')}
             </Txt>
-            <IconButton
-              icon={Icons.share}
-              label="Partager"
-              onPress={() => void Share.share({ message: w.url ? `${w.title} ${w.url}` : w.title })}
-            />
+            <IconButton icon={Icons.share} label="Partager" onPress={() => void Share.share({ message: w.url ? `${w.title} ${w.url}` : w.title })} />
           </View>
           <Txt variant="title2">{w.title}</Txt>
           {priceLabel && <Txt style={[Type.priceLarge, { color: Colors.text }]}>{priceLabel}</Txt>}
@@ -276,7 +278,11 @@ function WishDetail() {
           )}
           {reservation && reservation !== 'free' && (
             <View style={styles.reservedNote}>
-              <Icon name={reservation === 'mine' ? Icons.check : Icons.gift} size={16} color={reservation === 'mine' ? Colors.success : Colors.text2} />
+              <Icon
+                name={reservation === 'mine' ? Icons.check : Icons.gift}
+                size={16}
+                color={reservation === 'mine' ? Colors.success : Colors.text2}
+              />
               <Txt variant="callout" color={reservation === 'mine' ? 'text' : 'text2'} style={{ flex: 1 }}>
                 {reservation === 'mine'
                   ? 'Vous offrez ce cadeau'
@@ -361,7 +367,14 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.lg, paddingTop: Space.xs, paddingBottom: Space.lg, gap: Space.lg },
   imageCard: { alignItems: 'center', justifyContent: 'center' },
   photo: { width: '100%', borderRadius: Radius.xl, overflow: 'hidden', backgroundColor: '#FFFFFF' },
-  placeholder: { width: '100%', aspectRatio: 16 / 9, borderRadius: Radius.xl, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.card },
+  placeholder: {
+    width: '100%',
+    aspectRatio: 16 / 9,
+    borderRadius: Radius.xl,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.card,
+  },
   priorityTag: {
     position: 'absolute',
     top: 10,
@@ -383,9 +396,6 @@ const styles = StyleSheet.create({
     gap: Space.sm,
     paddingHorizontal: Space.lg,
     paddingTop: Space.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Colors.border,
-    backgroundColor: Colors.bg,
   },
   reservedNote: {
     flexDirection: 'row',

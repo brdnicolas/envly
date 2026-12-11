@@ -369,10 +369,7 @@ const styles = StyleSheet.create({
   noLink: { flexDirection: 'row', justifyContent: 'center', gap: 4, paddingVertical: Space.sm },
   footer: {
     paddingHorizontal: Space.lg,
-    paddingTop: Space.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Colors.border,
-    backgroundColor: Colors.bg,
+    paddingTop: Space.sm,
   },
 });
 
