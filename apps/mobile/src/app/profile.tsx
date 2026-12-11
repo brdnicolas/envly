@@ -116,7 +116,7 @@ export default function AccountScreen() {
         </Section>
 
         <Section>
-          <Row icon={Icons.gear} label="Paramètres du compte" onPress={() => void openWeb('/settings')} />
+          <Row icon={Icons.gear} label="Paramètres du compte" onPress={() => router.push('/account-settings')} />
           <Row icon={Icons.hand} label="Utilisateurs bloqués" onPress={() => router.push('/blocked')} />
           {/* Import reads a file: done on the website (no file picker in the app yet). */}
           <Row icon={Icons.importFile} label="Importer depuis Listy" onPress={() => void openWeb('/settings#donnees')} />
