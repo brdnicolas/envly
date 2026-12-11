@@ -9,7 +9,6 @@ import { CollectionPicker } from '@/components/collection-picker';
 import { ImageChooser } from '@/components/image-chooser';
 import { usePageReader } from '@/components/page-reader';
 import { Button, ErrorText, Field, KeyboardDoneBar, Skeleton, Txt } from '@/components/primitives';
-import { GOLD, GOLD_SOFT } from '@/components/onboarding';
 import { Sheet, SheetHeader, useSheet } from '@/components/sheet';
 import { useToast } from '@/components/toast';
 import { WishOptionsEditor } from '@/components/wish-options';
@@ -337,9 +336,9 @@ const styles = StyleSheet.create({
     gap: Space.md,
     padding: Space.lg,
     borderRadius: Radius.lg,
-    backgroundColor: GOLD_SOFT,
+    backgroundColor: 'rgba(255,255,255,0.04)',
     borderWidth: 1,
-    borderColor: 'rgba(232,200,114,0.25)',
+    borderColor: Colors.border,
   },
   shareTipTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   flow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -353,7 +352,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: 'rgba(255,255,255,0.06)',
   },
-  flowStepGold: { backgroundColor: 'rgba(232,200,114,0.18)' },
+  flowStepGold: { backgroundColor: Colors.text },
   flowLogo: { width: 16, height: 16, borderRadius: 4 },
   clipboard: {
     flexDirection: 'row',
@@ -378,7 +377,7 @@ function FlowStep({ label, icon, gold }: { label: string; icon: ReactNode; gold?
   return (
     <View style={[styles.flowStep, gold && styles.flowStepGold]}>
       {icon}
-      <Txt variant="caption" style={gold ? { color: GOLD, fontFamily: Fonts.semibold } : undefined}>
+      <Txt variant="caption" style={gold ? { color: Colors.onPrimary, fontFamily: Fonts.semibold } : undefined}>
         {label}
       </Txt>
     </View>

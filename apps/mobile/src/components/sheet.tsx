@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { createContext, use, useEffect, useMemo, type ReactNode } from 'react';
-import { PanResponder, Pressable, StyleSheet, useWindowDimensions, View, type DimensionValue } from 'react-native';
+import { PanResponder, Pressable, type PanResponderGestureState, StyleSheet, useWindowDimensions, View, type DimensionValue } from 'react-native';
 import Animated, {
   Easing,
   LinearTransition,
@@ -56,31 +56,11 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
       offset.set(
         withTiming(screen, CLOSE, (finished) => {
           if (finished) runOnJS(done)();
-        }),
+        })
       );
     };
     return { close };
   }, [backdrop, offset, screen, closing]);
-
-  // Drag down to dismiss (only claims clearly vertical, downward moves so inputs and lists keep working).
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5,
-        onPanResponderMove: (_, g) => {
-          offset.set(Math.max(0, g.dy));
-          backdrop.set(Math.max(0, 1 - g.dy / 400));
-        },
-        onPanResponderRelease: (_, g) => {
-          if (g.dy > 110 || g.vy > 0.9) ctx.close();
-          else {
-            offset.set(withSpring(0, { damping: 22, stiffness: 260 }));
-            backdrop.set(withTiming(1, { duration: 150 }));
-          }
-        },
-      }),
-    [ctx, offset, backdrop],
-  );
 
   // Content-sized up to `maxHeight`; with the keyboard open the panel rides on it, so it gets that much shorter.
   const maxPx =
@@ -90,12 +70,68 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
         ? (screen * parseFloat(maxHeight)) / 100
         : screen * 0.92;
   const top = insets.top + Space.sm;
+  const fullH = screen - top; // expanded: up to just below the status bar
+  const expand = useSharedValue(0); // 0 = content-sized, 1 = full screen
+  const natural = useSharedValue(0); // panel height when not expanded
+  const height = useSharedValue(0); // current panel height
+
+  /**
+   * Native-like drags: down closes; up on the grabber / title area pulls the sheet to full screen,
+   * and down from there brings it back first. Moves inside the content only claim downward drags,
+   * so lists and inputs keep working.
+   */
+  const pan = useMemo(() => {
+    const drag = { start: 0 };
+    const range = () => Math.max(1, fullH - natural.get());
+    const settle = (vy: number) => {
+      if (offset.get() > 110 || (offset.get() > 20 && vy > 0.9)) return ctx.close();
+      offset.set(withSpring(0, { damping: 22, stiffness: 260 }));
+      backdrop.set(withTiming(1, { duration: 150 }));
+      const open = vy < -0.5 || (expand.get() > 0.5 && vy < 0.5);
+      expand.set(withSpring(open ? 1 : 0, { damping: 24, stiffness: 240 }));
+    };
+    const handlers = {
+      onPanResponderGrant: () => {
+        drag.start = expand.get();
+      },
+      onPanResponderMove: (_: unknown, g: PanResponderGestureState) => {
+        const p = drag.start - g.dy / range();
+        if (p >= 0) {
+          expand.set(Math.min(1, p));
+          offset.set(0);
+          backdrop.set(1);
+        } else {
+          // Below the content-sized height: dismissing.
+          const over = -p * range();
+          expand.set(0);
+          offset.set(over);
+          backdrop.set(Math.max(0, 1 - over / 400));
+        }
+      },
+      onPanResponderRelease: (_: unknown, g: PanResponderGestureState) => settle(g.vy),
+      onPanResponderTerminate: (_: unknown, g: PanResponderGestureState) => settle(g.vy),
+    };
+    const vertical = (g: PanResponderGestureState) => Math.abs(g.dy) > 6 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5;
+    // Top of the panel on screen, to tell a drag on the title area from one in the content.
+    const panelTop = () => screen - height.get();
+    return {
+      grabber: PanResponder.create({ onStartShouldSetPanResponder: () => true, onMoveShouldSetPanResponder: (_, g) => vertical(g), ...handlers }),
+      content: PanResponder.create({
+        onMoveShouldSetPanResponder: (_, g) => vertical(g) && (g.dy > 0 || g.y0 - panelTop() < 90),
+        ...handlers,
+      }),
+    };
+  }, [ctx, offset, backdrop, expand, natural, height, fullH, screen]);
+
   const panelStyle = useAnimatedStyle(() => {
     const lift = Math.max(0, keyboard.height.get() - insets.bottom);
+    const e = expand.get();
+    const max = Math.min(maxPx + (fullH - maxPx) * e, fullH) - lift;
     return {
       // Follow the keyboard; its height already covers the home-indicator area.
       transform: [{ translateY: offset.get() - lift }],
-      maxHeight: Math.min(maxPx, screen - top - lift),
+      maxHeight: max,
+      minHeight: e > 0 ? Math.min(natural.get() + (fullH - natural.get()) * e, max) : 0,
     };
   });
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdrop.get() }));
@@ -106,11 +142,18 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
         <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => ctx.close()} accessibilityLabel="Fermer" />
         </Animated.View>
-        <Animated.View layout={LinearTransition.duration(220)} style={[styles.panel, { paddingBottom: insets.bottom + Space.sm }, panelStyle]}>
-          <View {...pan.panHandlers} style={styles.grabberZone}>
+        <Animated.View
+          layout={LinearTransition.duration(220)}
+          onLayout={(e) => {
+            const h = e.nativeEvent.layout.height;
+            height.set(h);
+            if (expand.get() === 0) natural.set(h);
+          }}
+          style={[styles.panel, { paddingBottom: insets.bottom + Space.sm }, panelStyle]}>
+          <View {...pan.grabber.panHandlers} style={styles.grabberZone}>
             <View style={styles.grabber} />
           </View>
-          <View {...pan.panHandlers} style={{ flexShrink: 1 }}>
+          <View {...pan.content.panHandlers} style={{ flexShrink: 1 }}>
             {children}
           </View>
         </Animated.View>
@@ -151,7 +194,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     // Raised above the page (same black otherwise), with a faint light edge on top.
-    backgroundColor: Colors.elevated,
+    backgroundColor: '#111111',
     borderTopWidth: StyleSheet.hairlineWidth,
     borderLeftWidth: StyleSheet.hairlineWidth,
     borderRightWidth: StyleSheet.hairlineWidth,
@@ -160,6 +203,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 32,
     overflow: 'hidden',
   },
-  grabberZone: { alignItems: 'center', paddingTop: 8, paddingBottom: 8 },
+  grabberZone: { alignItems: 'center', paddingTop: 10, paddingBottom: 10 },
   grabber: { width: 36, height: 5, borderRadius: 3, backgroundColor: Colors.borderStrong },
 });
