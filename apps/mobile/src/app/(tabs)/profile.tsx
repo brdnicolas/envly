@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Icons, type IconName } from '@/components/icon';
 import { NavBar } from '@/components/nav-bar';
+import { TAB_BAR_SPACE } from '@/components/tab-bar';
 import { Avatar, Divider, Txt } from '@/components/primitives';
 import { useToast } from '@/components/toast';
 import { Colors, Radius, Space } from '@/constants/theme';
@@ -33,6 +34,7 @@ export default function AccountScreen() {
   const insets = useSafeAreaInsets();
   const { user: cached, signOut, updateUser } = useAuth();
   const { data, mutate } = useApi<User>('/api/profile');
+  const { data: stats } = useApi<{ followersCount: number; followingCount: number }>('/api/follows/me?tab=stats');
   const user = data ?? cached;
   const toast = useToast();
   const [savingPhoto, setSavingPhoto] = useState(false);
@@ -82,10 +84,10 @@ export default function AccountScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.bg }}>
-      <NavBar title="Compte" />
+      <NavBar back={false} title="Profil" />
       <ScrollView
         style={{ backgroundColor: Colors.bg }}
-        contentContainerStyle={{ paddingTop: Space.lg, paddingBottom: insets.bottom + Space.x3, gap: Space.xxl }}>
+        contentContainerStyle={{ paddingTop: Space.lg, paddingBottom: insets.bottom + TAB_BAR_SPACE, gap: Space.xxl }}>
         <View style={styles.identity}>
           <Pressable
             onPress={editPhoto}
@@ -100,7 +102,23 @@ export default function AccountScreen() {
           </Pressable>
           <View style={{ flex: 1, gap: 2 }}>
             <Txt variant="headline">{user?.name ?? ''}</Txt>
-            <Txt variant="footnote" color="text2">
+            {!!user?.description && (
+              <Txt variant="footnote" color="text2" numberOfLines={2}>
+                {user.description}
+              </Txt>
+            )}
+            {stats && (
+              <Txt variant="footnote" color="text3">
+                <Txt variant="footnote" color="text2" onPress={() => router.push({ pathname: '/followers', params: { tab: 'following' } })}>
+                  {stats.followingCount} abonnements
+                </Txt>
+                {' · '}
+                <Txt variant="footnote" color="text2" onPress={() => router.push({ pathname: '/followers', params: { tab: 'followers' } })}>
+                  {stats.followersCount} abonnés
+                </Txt>
+              </Txt>
+            )}
+            <Txt variant="micro" color="text3" numberOfLines={1}>
               {user?.email}
             </Txt>
           </View>

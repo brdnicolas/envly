@@ -24,7 +24,7 @@ Appearance.setColorScheme('dark');
 /** Routes drawn as our own bottom-attached <Sheet> over the current screen. */
 const SHEET = { presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } } as const;
 
-export const unstable_settings = { anchor: 'index' };
+export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
   return (
@@ -76,14 +76,13 @@ function App() {
             fullScreenGestureEnabled: true,
           }}>
           <Stack.Protected guard={!!token}>
-            <Stack.Screen name="index" />
+            <Stack.Screen name="(tabs)" />
             <Stack.Screen name="collection/[id]" />
-            <Stack.Screen name="friends" />
-            <Stack.Screen name="discover" />
             <Stack.Screen name="user/[id]" />
             <Stack.Screen name="friends-search" options={SHEET} />
             <Stack.Screen name="blocked" options={SHEET} />
             <Stack.Screen name="delete-account" />
+            <Stack.Screen name="santa/index" />
             <Stack.Screen name="santa/[id]" />
             <Stack.Screen name="s/[code]" />
 
@@ -94,7 +93,6 @@ function App() {
               name="santa/invite"
               options={SHEET}
             />
-            <Stack.Screen name="profile" />
             <Stack.Screen name="birthday" options={SHEET} />
             <Stack.Screen name="account-settings" options={SHEET} />
             <Stack.Screen name="thanks" options={SHEET} />

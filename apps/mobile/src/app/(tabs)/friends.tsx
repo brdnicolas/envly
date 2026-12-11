@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Icons } from '@/components/icon';
 import { NavBar } from '@/components/nav-bar';
+import { TAB_BAR_SPACE } from '@/components/tab-bar';
 import { Avatar, Button, EmptyState, IconButton, Skeleton, Txt } from '@/components/primitives';
 import { Colors, Fonts, Radius, Space } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
@@ -39,9 +40,9 @@ export default function FriendsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.bg }}>
-      <NavBar title="Amis" right={<IconButton icon={Icons.personAdd} label="Trouver des amis" size={40} onPress={openSearch} />} />
+      <NavBar back={false} title="Amis" right={<IconButton icon={Icons.personAdd} label="Trouver des amis" size={40} onPress={openSearch} />} />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + Space.x3 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_SPACE }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={Colors.text2} />}>
         {loading ? (
           <LoadingState tileWidth={tileWidth} />
@@ -70,40 +71,6 @@ export default function FriendsScreen() {
                 <StoryAvatar key={p.id} friend={p} />
               ))}
             </ScrollView>
-
-            {/* Secret Santa */}
-            <Pressable
-              onPress={() => router.push('/santa/new')}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.santa, pressed && { opacity: 0.8 }]}>
-              <View style={styles.santaIcon}>
-                <Icon name={Icons.gift} size={18} color={GOLD} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Txt variant="bodyMedium">Organiser un Secret Santa</Txt>
-                <Txt variant="footnote" color="text2">
-                  Tirez au sort entre amis, chacun voit la liste de l’autre.
-                </Txt>
-              </View>
-              <Icon name={Icons.chevronRight} size={13} color={Colors.text3} />
-            </Pressable>
-
-            {/* Gift ideas */}
-            <Pressable
-              onPress={() => router.push('/discover')}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.santa, styles.discover, pressed && { opacity: 0.8 }]}>
-              <View style={styles.santaIcon}>
-                <Icon name={Icons.sparkles} size={18} color={GOLD} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Txt variant="bodyMedium">Découvrir des idées cadeaux</Txt>
-                <Txt variant="footnote" color="text2">
-                  Les produits les plus ajoutés aux listes, par budget.
-                </Txt>
-              </View>
-              <Icon name={Icons.chevronRight} size={13} color={Colors.text3} />
-            </Pressable>
 
             {/* Birthdays and events coming up */}
             {upcoming.length > 0 && (
@@ -338,19 +305,6 @@ const styles = StyleSheet.create({
   ringNew: { borderWidth: 2, borderColor: GOLD },
   ringSeen: { borderWidth: 1, borderColor: Colors.borderStrong },
   addRing: { borderWidth: 1, borderStyle: 'dashed', borderColor: Colors.text3 },
-  santa: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.md,
-    marginHorizontal: Space.lg,
-    padding: Space.md,
-    borderRadius: Radius.lg,
-    backgroundColor: 'rgba(232,200,114,0.06)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(232,200,114,0.25)',
-  },
-  santaIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(232,200,114,0.12)' },
-  discover: { marginTop: Space.sm },
   upcoming: {
     flexDirection: 'row',
     alignItems: 'center',

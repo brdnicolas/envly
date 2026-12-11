@@ -4,32 +4,30 @@ import { useEffect, useRef } from 'react';
 import { Alert, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BOTTOM_ACTION_SPACE, BottomAction, useScrollReveal } from '@/components/bottom-action';
 import { CollectionCard } from '@/components/collection-card';
 import { collectionActions, editCollection } from '@/components/collection-menu';
 import { Icon, Icons } from '@/components/icon';
-import { Avatar, Button, Divider, EmptyState, IconButton, Skeleton, Txt } from '@/components/primitives';
+import { Button, EmptyState, Skeleton, Txt } from '@/components/primitives';
 import { NotifyCard } from '@/components/notify-card';
+import { TAB_BAR_SPACE } from '@/components/tab-bar';
 import { SantaCard } from '@/components/santa';
 import { useToast } from '@/components/toast';
 import { Colors, Fonts, Radius, Space } from '@/constants/theme';
 import { prefetch, useApi } from '@/hooks/use-api';
 import { confirm, deleteCollection, setCollectionPublic, shareCollection } from '@/lib/actions';
 import { errorMessage } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
-import { shareMyProfile } from '@/lib/social';
 import { leaveSanta } from '@/lib/santa';
 import type { CollectionSummary, FriendCollection, Santa, User } from '@/lib/types';
-import appIcon from '../../assets/images/logo-mark.png';
+import appIcon from '../../../assets/images/logo-mark.png';
+
+const GOLD = '#E8C872';
 
 /** The birthday prompt is shown at most once per app launch. */
 let birthdayPromptShown = false;
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
-  const reveal = useScrollReveal();
   const toast = useToast();
-  const { user: cached } = useAuth();
   const { data: profile } = useApi<User>('/api/profile');
 
   // Ask once for the birthday (friends' reminders). Skippable; the server remembers it was asked.
@@ -44,17 +42,13 @@ export default function HomeScreen() {
     }, 1200);
     return () => clearTimeout(t);
   }, [profile?.askBirthday]);
-  const { data: stats } = useApi<{
-    followersCount: number;
-    followingCount: number;
-  }>('/api/follows/me?tab=stats');
   const { data, error, loading, refreshing, refresh, mutate } = useApi<CollectionSummary[]>('/api/collections');
   // Secret Santas only show up while you're in (or invited to) one that isn't over (the API filters).
   const { data: santas, refresh: refreshSantas } = useApi<Santa[]>('/api/santas');
   // Friends' lists shared with me read-only (private ones included).
   const { data: shared, refresh: refreshShared } = useApi<FriendCollection[]>('/api/collections/shared');
-  const activeSantas = santas ?? [];
-  const user = profile ?? cached;
+  // Only invitations waiting for an answer stay on the home screen; the rest lives under "Secret Santa".
+  const invitations = (santas ?? []).filter((x) => x.me?.status === 'INVITED');
   const lists = data ?? [];
   // Warm the next screens so they open instantly: the first lists and the friends feed.
   useEffect(() => {
@@ -109,59 +103,25 @@ export default function HomeScreen() {
           <Image alt="" source={appIcon} style={styles.logo} />
           <Txt variant="title2">Envly</Txt>
         </View>
-        <View style={styles.topActions}>
-          <IconButton icon={Icons.sparkles} label="Idées cadeaux" size={40} onPress={() => router.push('/discover')} />
-          <IconButton icon={Icons.people} label="Amis" size={40} onPress={() => router.push('/friends')} />
-          <IconButton icon={Icons.gear} label="Réglages" size={40} onPress={() => router.push('/profile')} />
-        </View>
+        <Pressable
+          onPress={() => router.push('/santa')}
+          accessibilityRole="button"
+          accessibilityLabel={invitations.length ? 'Secret Santa : invitation en attente' : 'Secret Santa'}
+          hitSlop={6}
+          style={({ pressed }) => [styles.santaButton, pressed && { opacity: 0.7 }]}>
+          <Icon name={Icons.gift} size={16} color={GOLD} />
+          <Txt variant="footnote" style={{ fontFamily: Fonts.medium, color: GOLD }}>
+            Secret Santa
+          </Txt>
+          {invitations.length > 0 && <View style={styles.dot} />}
+        </Pressable>
       </View>
-      <Divider />
-
-      <Pressable
-        onPress={() => router.push('/profile')}
-        accessibilityRole="button"
-        accessibilityLabel="Voir mon profil"
-        style={({ pressed }) => [styles.profile, pressed && { opacity: 0.7 }]}>
-        <Avatar uri={user?.image} name={user?.name} size={52} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Txt variant="headline" numberOfLines={1}>
-            {user?.name ?? ''}
-          </Txt>
-          {!!user?.description && (
-            <Txt variant="footnote" color="text2" numberOfLines={1}>
-              {user.description}
-            </Txt>
-          )}
-          <Txt variant="footnote" color="text3" numberOfLines={1}>
-            {stats && (
-              <>
-                <Txt variant="footnote" color="text2" onPress={() => router.push({ pathname: '/followers', params: { tab: 'following' } })}>
-                  {stats.followingCount} abonnements
-                </Txt>
-                {' · '}
-                <Txt variant="footnote" color="text2" onPress={() => router.push({ pathname: '/followers', params: { tab: 'followers' } })}>
-                  {stats.followersCount} abonnés
-                </Txt>
-              </>
-            )}
-            {stats && data ? ' · ' : null}
-            {data ? `${data.length} collections` : null}
-          </Txt>
-        </View>
-      </Pressable>
-      <Pressable onPress={() => void shareMyProfile(user?.slug)} accessibilityRole="button" style={({ pressed }) => [styles.shareProfile, pressed && { opacity: 0.7 }]}>
-        <Icon name={Icons.share} size={15} color={Colors.text} />
-        <Txt variant="callout" style={{ fontFamily: Fonts.medium }}>
-          Partager mon profil
-        </Txt>
-      </Pressable>
-      <Divider style={{ marginHorizontal: Space.lg }} />
 
       <NotifyCard />
 
-      {activeSantas.length > 0 && (
+      {invitations.length > 0 && (
         <View style={{ paddingTop: Space.xl, gap: Space.md }}>
-          {activeSantas.map((s) => (
+          {invitations.map((s) => (
             <SantaCard
               key={s.id}
               santa={s}
@@ -218,7 +178,7 @@ export default function HomeScreen() {
         keyExtractor={(c) => c.id}
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{
-          paddingBottom: BOTTOM_ACTION_SPACE + insets.bottom + Space.xl,
+          paddingBottom: TAB_BAR_SPACE + insets.bottom + Space.xl,
         }}
         ItemSeparatorComponent={() => <View style={{ height: Space.lg }} />}
         ListHeaderComponent={header}
@@ -233,8 +193,6 @@ export default function HomeScreen() {
             tintColor={Colors.text2}
           />
         }
-        onScroll={reveal.onScroll}
-        scrollEventThrottle={32}
         renderItem={({ item: c }) => (
           <View style={{ paddingHorizontal: Space.lg }}>
             <CollectionCard
@@ -273,25 +231,23 @@ export default function HomeScreen() {
         }
       />
       <View pointerEvents="none" style={[styles.statusBackdrop, { height: insets.top }]} />
-      <BottomAction title="Ajouter" visible={reveal.visible} onPress={() => router.push('/add')} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  shareProfile: {
+  santaButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: Space.sm,
-    height: 40,
-    marginHorizontal: Space.lg,
-    marginBottom: Space.lg,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.card,
+    gap: 6,
+    height: 34,
+    paddingHorizontal: Space.md,
+    borderRadius: Radius.pill,
+    backgroundColor: 'rgba(232,200,114,0.10)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(232,200,114,0.35)',
   },
+  dot: { position: 'absolute', top: -2, right: -2, width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.danger, borderWidth: 2, borderColor: Colors.bg },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -301,23 +257,8 @@ const styles = StyleSheet.create({
     paddingBottom: Space.xs,
   },
   statusBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: Colors.bg },
-  topActions: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logo: { width: 28, height: 30 },
-  profile: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.md,
-    paddingVertical: Space.lg,
-    paddingHorizontal: Space.lg,
-  },
-  stats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.md,
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-  },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',

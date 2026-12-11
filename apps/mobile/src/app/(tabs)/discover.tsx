@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icons } from '@/components/icon';
 import { NavBar } from '@/components/nav-bar';
+import { TAB_BAR_SPACE } from '@/components/tab-bar';
 import { Chip, EmptyState, Skeleton, Txt } from '@/components/primitives';
 import { Colors, Radius, Space } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
@@ -49,9 +50,9 @@ export default function DiscoverScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.bg }}>
-      <NavBar title="Idées cadeaux" />
+      <NavBar back={false} title="Idées cadeaux" />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + Space.x3, gap: Space.lg }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_SPACE, gap: Space.lg }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={Colors.text2} />}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           <Chip label="Tout" selected={!budget} onPress={() => setBudget(null)} />
