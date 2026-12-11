@@ -119,7 +119,9 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
       // Follow the keyboard; its height already covers the home-indicator area.
       transform: [{ translateY: offset.get() - lift }],
       maxHeight: max,
-      minHeight: e > 0 ? Math.min(natural.get() + (fullH - natural.get()) * e, max) : 0,
+      // An explicit height while expanding (a min height alone doesn't let the body stretch, so footers
+      // would ride up with the top); back to the content's own height when collapsed.
+      height: e > 0 ? Math.min(natural.get() + (fullH - natural.get()) * e, max) : 'auto',
     };
   });
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdrop.get() }));
