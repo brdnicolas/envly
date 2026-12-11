@@ -5,7 +5,8 @@ import { Txt } from '@/components/primitives';
 import { Colors, Fonts, Radius, Space } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 
-const GOLD = '#E8C872';
+const ACCENT = Colors.text; // black-and-white look (colour is kept for Secret Santa)
+
 const MONTHS = ['Janv.', 'Févr.', 'Mars', 'Avril', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
 
 export type DayMonth = { day: number | null; month: number | null };
@@ -60,7 +61,12 @@ export function BirthdayPicker({ value, onChange }: { value: DayMonth; onChange:
               onChange({ ...value, day: i + 1 });
             }}
             style={[styles.day, on && styles.on]}>
-            <Txt variant="callout" style={[styles.label, { color: on ? Colors.bg : Colors.text, fontFamily: on ? Fonts.semibold : Fonts.medium, fontVariant: ['tabular-nums'] }]}>
+            <Txt
+              variant="callout"
+              style={[
+                styles.label,
+                { color: on ? Colors.bg : Colors.text, fontFamily: on ? Fonts.semibold : Fonts.medium, fontVariant: ['tabular-nums'] },
+              ]}>
               {i + 1}
             </Txt>
           </Pressable>
@@ -129,5 +135,5 @@ const styles = StyleSheet.create({
   },
   // Centered for real on Android (no extra font padding).
   label: { lineHeight: 20, includeFontPadding: false, textAlignVertical: 'center', textAlign: 'center' },
-  on: { backgroundColor: GOLD, borderColor: GOLD },
+  on: { backgroundColor: ACCENT, borderColor: ACCENT },
 });

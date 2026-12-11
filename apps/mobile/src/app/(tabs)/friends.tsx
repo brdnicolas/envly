@@ -16,7 +16,7 @@ import { haptic } from '@/lib/haptics';
 import { setFollowing, shareMyProfile } from '@/lib/social';
 import type { Friend, FriendsHome, UserSearchResult } from '@/lib/types';
 
-const GOLD = '#E8C872';
+const ACCENT = Colors.text; // black-and-white look (colour is kept for Secret Santa)
 
 const openProfile = (p: { id: string; name: string | null; image: string | null }) => {
   haptic.select();
@@ -110,7 +110,12 @@ export default function SearchScreen() {
                 <Txt variant="bodyMedium" numberOfLines={1} style={{ flex: 1 }}>
                   {u.name ?? 'Utilisateur'}
                 </Txt>
-                <Button title={u.isFollowing ? 'Abonné' : 'Suivre'} size="sm" variant={u.isFollowing ? 'secondary' : 'primary'} onPress={() => void toggle(u)} />
+                <Button
+                  title={u.isFollowing ? 'Abonné' : 'Suivre'}
+                  size="sm"
+                  variant={u.isFollowing ? 'secondary' : 'primary'}
+                  onPress={() => void toggle(u)}
+                />
               </Pressable>
             ))}
             {!searching && results.length === 0 && (
@@ -164,7 +169,7 @@ function FriendRow({ friend: p }: { friend: Friend }) {
     : `${p.wishCount} envie${p.wishCount > 1 ? 's' : ''}`;
   return (
     <Pressable onPress={() => openProfile(p)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: Colors.card }]}>
-      <View style={[styles.ring, p.hasNew && { borderColor: GOLD }]}>
+      <View style={[styles.ring, p.hasNew && { borderColor: ACCENT }]}>
         <Avatar uri={p.image} name={p.name} size={44} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>

@@ -146,21 +146,21 @@ export function WishCard({
         <button
           className={`absolute top-2 left-2 h-7 w-7 rounded-xl backdrop-blur-sm flex items-center justify-center shadow-sm transition-all duration-200 ${
             wish.isPriority
-              ? "bg-amber-400/90"
+              ? "bg-white/95"
               : "bg-background/80 hover:bg-background md:opacity-0 md:group-hover:opacity-100"
           }`}
           onClick={() => onTogglePriority?.(wish)}
           title={wish.isPriority ? "Retirer la priorité" : "Marquer comme prioritaire"}
         >
-          <Star className={`h-3 w-3 ${wish.isPriority ? "fill-white text-white" : ""}`} />
+          <Star className={`h-3 w-3 ${wish.isPriority ? "fill-black text-black" : ""}`} />
         </button>
       )}
 
       {/* Priority indicator (non-owner) */}
       {!isOwner && wish.isPriority && (
         <div className="absolute top-2 left-2">
-          <div className="h-7 w-7 rounded-xl bg-amber-400/90 backdrop-blur-sm flex items-center justify-center shadow-sm">
-            <Star className="h-3 w-3 fill-white text-white" />
+          <div className="h-7 w-7 rounded-xl bg-white/95 backdrop-blur-sm flex items-center justify-center shadow-sm">
+            <Star className="h-3 w-3 fill-black text-black" />
           </div>
         </div>
       )}

@@ -1,7 +1,7 @@
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { Icon, Icons } from '@/components/icon';
-import { GOLD, GOLD_SOFT, ShareSheetMock, Step } from '@/components/onboarding';
+import { ACCENT, ACCENT_SOFT, ShareSheetMock, Step } from '@/components/onboarding';
 import { Button, Txt } from '@/components/primitives';
 import { Sheet, useSheet } from '@/components/sheet';
 import { Radius, Space } from '@/constants/theme';
@@ -23,7 +23,7 @@ function ShareTipContent() {
         <Step n={2}>Choisis Envly, puis la liste.</Step>
       </View>
       <View style={styles.tip}>
-        <Icon name={Icons.sparkles} size={16} color={GOLD} />
+        <Icon name={Icons.sparkles} size={16} color={ACCENT} />
         <Txt variant="footnote" color="text2" style={{ flex: 1 }}>
           {Platform.OS === 'ios'
             ? 'Pour l’avoir toujours sous la main : dans « Partager », fais défiler les apps jusqu’à « Plus », touche « Modifier » et ajoute Envly à tes favoris.'
@@ -45,5 +45,5 @@ export default function ShareTipScreen() {
 
 const styles = StyleSheet.create({
   container: { paddingHorizontal: Space.xl, paddingTop: Space.md, paddingBottom: Space.md, gap: Space.xl },
-  tip: { flexDirection: 'row', gap: Space.sm, padding: Space.md, borderRadius: Radius.lg, backgroundColor: GOLD_SOFT },
+  tip: { flexDirection: 'row', gap: Space.sm, padding: Space.md, borderRadius: Radius.lg, backgroundColor: ACCENT_SOFT },
 });

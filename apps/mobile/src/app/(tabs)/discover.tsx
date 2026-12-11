@@ -17,8 +17,9 @@ import { haptic } from '@/lib/haptics';
 import { thumb } from '@/lib/image';
 import type { FeedItem, FriendsHome, MixedFeed, UpcomingEvent } from '@/lib/types';
 
+const ACCENT = Colors.text; // black-and-white look (colour is kept for Secret Santa)
+
 const GAP = 10;
-const GOLD = '#E8C872';
 
 const openProfile = (p: { id: string; name: string | null; image: string | null }) => {
   haptic.select();
@@ -168,7 +169,7 @@ function Story({ story: st }: { story: StoryItem }) {
       style={({ pressed }) => [styles.story, pressed && { opacity: 0.7 }]}
       accessibilityRole="button"
       accessibilityLabel={firstName(st.user.name) ?? 'Ami'}>
-      <View style={[styles.storyRing, st.ring && { borderColor: GOLD }]}>
+      <View style={[styles.storyRing, st.ring && { borderColor: ACCENT }]}>
         <Avatar uri={st.user.image} name={st.user.name} size={58} />
         {st.emoji && (
           <View style={styles.storyEmoji}>
@@ -179,7 +180,7 @@ function Story({ story: st }: { story: StoryItem }) {
       <Txt
         variant="micro"
         numberOfLines={1}
-        style={{ color: st.event && st.ring ? GOLD : Colors.text2, fontFamily: st.event ? Fonts.semibold : Fonts.regular, maxWidth: 70 }}>
+        style={{ color: st.event && st.ring ? ACCENT : Colors.text2, fontFamily: st.event ? Fonts.semibold : Fonts.regular, maxWidth: 70 }}>
         {st.label}
       </Txt>
     </Pressable>
@@ -363,7 +364,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: GOLD,
+    backgroundColor: ACCENT,
   },
   add: {
     position: 'absolute',

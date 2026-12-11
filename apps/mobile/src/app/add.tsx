@@ -21,7 +21,7 @@ import { haptic } from '@/lib/haptics';
 import type { CollectionSummary, ScrapeResult } from '@/lib/types';
 import { cleanOptions, type WishOption } from '@/lib/wish-options';
 
-import LOGO from '../../assets/images/logo-mark.png';
+import LOGO from '../../assets/images/logo-black.png';
 
 export default function AddWishScreen() {
   return (
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.06)',
   },
   flowStepGold: { backgroundColor: Colors.text },
-  flowLogo: { width: 16, height: 16, borderRadius: 4 },
+  flowLogo: { width: 16, height: 16 },
   clipboard: {
     flexDirection: 'row',
     alignItems: 'center',

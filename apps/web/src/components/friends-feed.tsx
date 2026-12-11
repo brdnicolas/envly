@@ -46,9 +46,9 @@ export function FriendsFeed() {
     <div className="space-y-10">
       <Link
         href="/idees-cadeaux"
-        className="flex items-center gap-3 rounded-2xl border border-[#E8C872]/25 bg-[#E8C872]/5 p-4 transition-colors hover:border-[#E8C872]/45"
+        className="flex items-center gap-3 rounded-2xl border border-border/60 bg-foreground/[0.03] p-4 transition-colors hover:border-foreground/30"
       >
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8C872]/10 text-[#E8C872]">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-foreground/10 text-foreground">
           <Sparkles className="h-4 w-4" />
         </span>
         <span className="flex-1">
@@ -77,7 +77,7 @@ export function FriendsFeed() {
                       {new Date(e.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" })}
                     </span>
                   </span>
-                  <span className={`text-xs font-medium ${e.days <= 14 ? "text-[#E8C872]" : "text-muted-foreground"}`}>{when}</span>
+                  <span className={`text-xs font-medium ${e.days <= 14 ? "text-foreground" : "text-muted-foreground"}`}>{when}</span>
                 </>
               );
               const cls = "flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3";

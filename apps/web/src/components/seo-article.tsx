@@ -21,9 +21,10 @@ export function SeoShell({ children, jsonLd }: { children: React.ReactNode; json
   );
 }
 
-export function Eyebrow({ children }: { children: React.ReactNode }) {
+/** Small uppercase label. Gold only on Secret Santa pages (`plain` elsewhere: black-and-white look). */
+export function Eyebrow({ children, plain }: { children: React.ReactNode; plain?: boolean }) {
   return (
-    <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.18em]" style={{ color: GOLD }}>
+    <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.18em]" style={{ color: plain ? undefined : GOLD }}>
       <Gift className="h-3.5 w-3.5" /> {children}
     </p>
   );

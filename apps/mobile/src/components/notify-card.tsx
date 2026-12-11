@@ -48,7 +48,7 @@ export function NotifyCard() {
   return (
     <Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(200)} style={styles.card}>
       <View style={styles.icon}>
-        <Icon name={Icons.bell} size={18} color="#E8C872" />
+        <Icon name={Icons.bell} size={18} color={Colors.text} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Txt variant="bodyMedium">Ne ratez pas une invitation</Txt>
@@ -80,6 +80,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  icon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(232,200,114,0.12)' },
+  icon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: Space.lg, marginTop: Space.md },
 });

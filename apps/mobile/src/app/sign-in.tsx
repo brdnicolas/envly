@@ -3,7 +3,16 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  FadeInDown,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Icons, type IconName } from '@/components/icon';
@@ -13,7 +22,7 @@ import { errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import appIcon from '../../assets/images/logo-mark.png';
 
-const GOLD = '#E8C872';
+const ACCENT = Colors.text; // black-and-white look (colour is kept for Secret Santa)
 
 /** A wish card drawn in code (no network needed before sign-in). */
 const CARDS = [
@@ -31,11 +40,11 @@ function FloatingCard({ card }: { card: (typeof CARDS)[number] }) {
         withRepeat(
           withSequence(
             withTiming(-7, { duration: 2200, easing: Easing.inOut(Easing.quad) }),
-            withTiming(0, { duration: 2200, easing: Easing.inOut(Easing.quad) }),
+            withTiming(0, { duration: 2200, easing: Easing.inOut(Easing.quad) })
           ),
-          -1,
-        ),
-      ),
+          -1
+        )
+      )
     );
   }, [y, card.delay]);
   const float = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() }] }));
@@ -71,8 +80,8 @@ function FloatingCard({ card }: { card: (typeof CARDS)[number] }) {
 function Point({ icon, label, gold }: { icon: IconName; label: string; gold?: boolean }) {
   return (
     <View style={styles.point}>
-      <View style={[styles.pointIcon, gold && { backgroundColor: 'rgba(232,200,114,0.14)' }]}>
-        <Icon name={icon} size={15} color={gold ? GOLD : Colors.text} />
+      <View style={[styles.pointIcon, gold && { backgroundColor: 'rgba(255,255,255,0.1)' }]}>
+        <Icon name={icon} size={15} color={gold ? ACCENT : Colors.text} />
       </View>
       <Txt variant="callout" color="text2">
         {label}
@@ -137,7 +146,7 @@ export default function SignInScreen() {
           <FloatingCard key={c.title} card={c} />
         ))}
         <Animated.View entering={FadeInDown.delay(700).duration(700)} style={styles.santa}>
-          <Txt variant="micro" style={{ color: GOLD, letterSpacing: 1.4 }}>
+          <Txt variant="micro" style={{ color: ACCENT, letterSpacing: 1.4 }}>
             SECRET SANTA
           </Txt>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
@@ -188,7 +197,13 @@ export default function SignInScreen() {
           loading={loading === 'google'}
           disabled={!!loading}
         />
-        <Button title="Créer un compte avec un e-mail" variant="secondary" icon={Icons.envelope} onPress={() => email('signup')} disabled={!!loading} />
+        <Button
+          title="Créer un compte avec un e-mail"
+          variant="secondary"
+          icon={Icons.envelope}
+          onPress={() => email('signup')}
+          disabled={!!loading}
+        />
         <Button title="J’ai déjà un compte" variant="ghost" onPress={() => email('signin')} disabled={!!loading} />
         <ErrorText message={error} />
         <Txt variant="micro" color="text3" center>
@@ -239,7 +254,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     backgroundColor: 'rgba(22,22,24,0.96)',
     borderWidth: 1,
-    borderColor: 'rgba(232,200,114,0.3)',
+    borderColor: 'rgba(255,255,255,0.21)',
     shadowColor: '#000',
     shadowOpacity: 0.5,
     shadowRadius: 16,

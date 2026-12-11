@@ -7,8 +7,9 @@ import { Button, Txt } from '@/components/primitives';
 import { Colors, Fonts, Radius, Space } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 
-export const GOLD = '#E8C872';
-export const GOLD_SOFT = 'rgba(232,200,114,0.12)';
+/** Black-and-white look: the accent is plain white (colour is kept for Secret Santa). */
+export const ACCENT = Colors.text;
+export const ACCENT_SOFT = 'rgba(255,255,255,0.08)';
 
 /**
  * Welcome tour after sign-up: add a wish from any shop, share the list, secret reservations.
@@ -85,7 +86,7 @@ export function Step({ n, children }: { n: number; children: React.ReactNode }) 
   return (
     <View style={styles.step}>
       <View style={styles.stepN}>
-        <Txt variant="footnote" style={{ color: GOLD, fontFamily: Fonts.semibold }}>
+        <Txt variant="footnote" style={{ color: ACCENT, fontFamily: Fonts.semibold }}>
           {n}
         </Txt>
       </View>
@@ -115,7 +116,7 @@ export function ShareSheetMock() {
             <View style={[styles.appIcon, a.on && styles.appIconOn]}>
               <Icon name={a.icon} size={24} color={a.on ? Colors.bg : Colors.text2} />
             </View>
-            <Txt variant="micro" style={{ color: a.on ? GOLD : Colors.text2, fontFamily: a.on ? Fonts.semibold : Fonts.regular }}>
+            <Txt variant="micro" style={{ color: a.on ? ACCENT : Colors.text2, fontFamily: a.on ? Fonts.semibold : Fonts.regular }}>
               {a.label}
             </Txt>
           </View>
@@ -135,12 +136,14 @@ function AddPage() {
       />
       <ShareSheetMock />
       <View style={{ gap: Space.md }}>
-        <Step n={1}>Sur la page du produit ({Platform.OS === 'ios' ? 'Safari ou l’app de la boutique' : 'Chrome ou l’app de la boutique'}), touche « Partager ».</Step>
+        <Step n={1}>
+          Sur la page du produit ({Platform.OS === 'ios' ? 'Safari ou l’app de la boutique' : 'Chrome ou l’app de la boutique'}), touche « Partager ».
+        </Step>
         <Step n={2}>Choisis Envly.</Step>
         <Step n={3}>La photo, le titre et le prix se remplissent tout seuls. Choisis la liste et c’est ajouté.</Step>
       </View>
       <View style={styles.tip}>
-        <Icon name={Icons.sparkles} size={16} color={GOLD} />
+        <Icon name={Icons.sparkles} size={16} color={ACCENT} />
         <Txt variant="footnote" color="text2" style={{ flex: 1 }}>
           {Platform.OS === 'ios'
             ? 'Envly n’apparaît pas ? Fais défiler les apps jusqu’à « Plus », puis active Envly. Tu peux aussi copier le lien : Envly le propose en ouvrant « Ajouter ».'
@@ -161,7 +164,7 @@ function SharePage() {
       />
       <View style={styles.mock}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Space.md }}>
-          <View style={[styles.appIcon, { backgroundColor: GOLD_SOFT }]}>
+          <View style={[styles.appIcon, { backgroundColor: ACCENT_SOFT }]}>
             <Txt style={{ fontSize: 26, lineHeight: 34 }}>🎄</Txt>
           </View>
           <View style={{ flex: 1, gap: 2 }}>
@@ -170,7 +173,7 @@ function SharePage() {
               envly.fr/w/ma-liste-de-noel
             </Txt>
           </View>
-          <Icon name={Icons.share} size={18} color={GOLD} />
+          <Icon name={Icons.share} size={18} color={ACCENT} />
         </View>
       </View>
       <View style={{ gap: Space.md }}>
@@ -202,7 +205,7 @@ function ReservePage() {
             ✓ Déjà réservé
           </Txt>
         </View>
-        <View style={[styles.mock, { flex: 1, gap: Space.sm, borderColor: 'rgba(232,200,114,0.4)' }]}>
+        <View style={[styles.mock, { flex: 1, gap: Space.sm, borderColor: 'rgba(255,255,255,0.28)' }]}>
           <Txt variant="micro" color="text3">
             Ce que tu vois
           </Txt>
@@ -210,13 +213,13 @@ function ReservePage() {
             <Text style={styles.thumbEmoji}>🎧</Text>
           </View>
           <Txt variant="callout">Casque sans fil</Txt>
-          <Txt variant="footnote" style={{ color: GOLD }}>
+          <Txt variant="footnote" style={{ color: ACCENT }}>
             Surprise préservée ✨
           </Txt>
         </View>
       </View>
       <View style={styles.tip}>
-        <Icon name={Icons.lock} size={16} color={GOLD} />
+        <Icon name={Icons.lock} size={16} color={ACCENT} />
         <Txt variant="footnote" color="text2" style={{ flex: 1 }}>
           Tu ne vois jamais ce qui est réservé, ni par qui. Une fois le cadeau reçu, marque-le comme reçu et dis merci, sans savoir qui l’a offert.
         </Txt>
@@ -233,20 +236,20 @@ const styles = StyleSheet.create({
   emoji: { fontSize: 40, lineHeight: 50, paddingTop: 2 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Space.xl, paddingBottom: Space.md },
   page: { paddingHorizontal: Space.xl, paddingTop: Space.lg, paddingBottom: Space.xl },
-  eyebrow: { color: GOLD, fontFamily: Fonts.semibold, letterSpacing: 1.5, textTransform: 'uppercase' },
+  eyebrow: { color: ACCENT, fontFamily: Fonts.semibold, letterSpacing: 1.5, textTransform: 'uppercase' },
   title: { fontFamily: Fonts.bold, fontSize: 30, lineHeight: 35, letterSpacing: -0.6, color: Colors.text },
   step: { flexDirection: 'row', alignItems: 'flex-start', gap: Space.md },
-  stepN: { width: 26, height: 26, borderRadius: 13, backgroundColor: GOLD_SOFT, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  stepN: { width: 26, height: 26, borderRadius: 13, backgroundColor: ACCENT_SOFT, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   // Light tile like a product photo: Android's 🎧 has a black headband that vanishes on the dark card.
   thumb: { width: 56, height: 56, borderRadius: Radius.md, backgroundColor: '#F4F1EA', alignItems: 'center', justifyContent: 'center' },
   thumbEmoji: { fontSize: 32, lineHeight: 40, textAlign: 'center' },
   mock: { padding: Space.lg, gap: Space.md, borderRadius: Radius.xl, backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.border },
   apps: { flexDirection: 'row', justifyContent: 'space-between' },
   appIcon: { width: 56, height: 56, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.muted },
-  appIconOn: { backgroundColor: GOLD },
-  tip: { flexDirection: 'row', gap: Space.sm, padding: Space.md, borderRadius: Radius.lg, backgroundColor: GOLD_SOFT },
+  appIconOn: { backgroundColor: ACCENT },
+  tip: { flexDirection: 'row', gap: Space.sm, padding: Space.md, borderRadius: Radius.lg, backgroundColor: ACCENT_SOFT },
   bottom: { paddingHorizontal: Space.xl, gap: Space.lg },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.borderStrong },
-  dotOn: { width: 20, backgroundColor: GOLD },
+  dotOn: { width: 20, backgroundColor: ACCENT },
 });

@@ -4,7 +4,7 @@ import { Alert, Pressable, SectionList, RefreshControl, StyleSheet, View } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Icons } from '@/components/icon';
-import { GOLD, GOLD_SOFT } from '@/components/onboarding';
+import { ACCENT, ACCENT_SOFT } from '@/components/onboarding';
 import { NavBar } from '@/components/nav-bar';
 import { Avatar, Button, Skeleton, Txt } from '@/components/primitives';
 import { Colors, Fonts, Radius, Space } from '@/constants/theme';
@@ -115,7 +115,7 @@ export default function NotificationsScreen() {
           ) : (
             <View style={styles.empty}>
               <View style={styles.emptyIcon}>
-                <Icon name={Icons.bell} size={30} color={GOLD} />
+                <Icon name={Icons.bell} size={30} color={ACCENT} />
               </View>
               <Txt variant="title2" center>
                 Rien de neuf pour l’instant
@@ -142,9 +142,9 @@ export default function NotificationsScreen() {
 
 /** Small icon on the avatar telling what happened, like Instagram's activity tab. */
 const KIND: Record<string, { icon: (typeof Icons)[keyof typeof Icons]; bg: string; fg: string }> = {
-  NEW_FOLLOWER: { icon: Icons.personAdd, bg: '#3B82F6', fg: '#fff' },
-  COLLABORATION_INVITE: { icon: Icons.listsFill, bg: '#A855F7', fg: '#fff' },
-  THANKS: { icon: Icons.gift, bg: GOLD, fg: '#171717' },
+  NEW_FOLLOWER: { icon: Icons.personAdd, bg: Colors.text, fg: Colors.onPrimary },
+  COLLABORATION_INVITE: { icon: Icons.listsFill, bg: Colors.text, fg: Colors.onPrimary },
+  THANKS: { icon: Icons.gift, bg: Colors.text, fg: Colors.onPrimary },
 };
 
 function Row({
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.lg,
     paddingVertical: 10,
   },
-  dot: { position: 'absolute', left: 5, top: '50%', marginTop: -3, width: 6, height: 6, borderRadius: 3, backgroundColor: GOLD },
+  dot: { position: 'absolute', left: 5, top: '50%', marginTop: -3, width: 6, height: 6, borderRadius: 3, backgroundColor: ACCENT },
   badge: {
     position: 'absolute',
     right: -2,
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     borderRadius: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: GOLD_SOFT,
+    backgroundColor: ACCENT_SOFT,
     marginBottom: Space.sm,
   },
 });

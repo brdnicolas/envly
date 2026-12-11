@@ -43,7 +43,7 @@ export async function registerForPush({ ask }: { ask: boolean }) {
       await Notifications.setNotificationChannelAsync('alerts', {
         name: 'Notifications',
         importance: AndroidImportance.HIGH,
-        lightColor: '#E8C872',
+        lightColor: '#FFFFFF',
         sound: 'default',
       });
       await Notifications.deleteNotificationChannelAsync('default').catch(() => {});

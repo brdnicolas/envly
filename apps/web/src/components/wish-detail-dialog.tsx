@@ -72,7 +72,7 @@ function Stage({ wish }: { wish: Wish }) {
         </div>
       )}
       {wish.isPriority && (
-        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-semibold text-black">
+        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-black">
           <Star className="h-3 w-3 fill-current" /> Coup de cœur
         </span>
       )}
@@ -154,7 +154,7 @@ export function WishDetailDialog({
 
               <div className="mt-auto space-y-2.5 pt-2">
                 {nudge && onReserve && !taken && (
-                  <div className="rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3">
+                  <div className="rounded-2xl border border-foreground/20 bg-foreground/5 px-4 py-3">
                     <p className="text-sm font-semibold">Vous l’avez acheté ?</p>
                     <p className="text-sm text-muted-foreground">Réservez-le pour que personne d’autre ne l’offre.</p>
                   </div>

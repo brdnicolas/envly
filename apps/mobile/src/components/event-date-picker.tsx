@@ -8,7 +8,7 @@ import { Txt } from '@/components/primitives';
 import { Colors, Radius, Space } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 
-const GOLD = '#E8C872';
+const ACCENT = Colors.text; // black-and-white look (colour is kept for Secret Santa)
 
 /** Optional occasion date: a switch-like row, then the platform calendar (same pickers as the Secret Santa). */
 export function EventDatePicker({ value, onChange }: { value: Date | null; onChange: (d: Date | null) => void }) {
@@ -21,11 +21,13 @@ export function EventDatePicker({ value, onChange }: { value: Date | null; onCha
           onChange(on ? null : defaultDate());
         }}
         style={styles.row}>
-        <Icon name={Icons.calendar} size={18} color={on ? GOLD : Colors.text2} />
+        <Icon name={Icons.calendar} size={18} color={on ? ACCENT : Colors.text2} />
         <View style={{ flex: 1, gap: 2 }}>
           <Txt variant="bodyMedium">Date de l’événement</Txt>
           <Txt variant="footnote" color="text2">
-            {on ? value!.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Compte à rebours et rappel à vos proches'}
+            {on
+              ? value!.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+              : 'Compte à rebours et rappel à vos proches'}
           </Txt>
         </View>
         <View style={[styles.check, on && styles.checkOn]}>{on && <Icon name={Icons.check} size={13} color={Colors.bg} weight="bold" />}</View>
@@ -37,12 +39,12 @@ export function EventDatePicker({ value, onChange }: { value: Date | null; onCha
             displayedComponents={['date']}
             range={{ start: new Date() }}
             onDateChange={onChange}
-            modifiers={[datePickerStyle('graphical'), tint(GOLD)]}
+            modifiers={[datePickerStyle('graphical'), tint(ACCENT)]}
           />
         </Host>
       )}
       {on && Platform.OS === 'android' && (
-        <Calendar value={value!} onChange={onChange} min={new Date()} accent={GOLD} style={{ padding: 0, backgroundColor: 'transparent' }} />
+        <Calendar value={value!} onChange={onChange} min={new Date()} accent={ACCENT} style={{ padding: 0, backgroundColor: 'transparent' }} />
       )}
     </View>
   );
@@ -68,6 +70,14 @@ export function fromIsoDay(v: string | null | undefined): Date | null {
 const styles = StyleSheet.create({
   box: { gap: Space.md, padding: Space.lg, borderRadius: Radius.lg, backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.border },
   row: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
-  check: { width: 24, height: 24, borderRadius: 7, borderWidth: 1.5, borderColor: Colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
-  checkOn: { backgroundColor: GOLD, borderColor: GOLD },
+  check: {
+    width: 24,
+    height: 24,
+    borderRadius: 7,
+    borderWidth: 1.5,
+    borderColor: Colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkOn: { backgroundColor: ACCENT, borderColor: ACCENT },
 });

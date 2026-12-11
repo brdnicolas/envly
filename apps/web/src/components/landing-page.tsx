@@ -225,8 +225,8 @@ function ShareSheetMock() {
               <div key={a.name} className="flex flex-col items-center gap-1.5">
                 {a.envly ? (
                   <motion.span
-                    className="relative flex h-14 w-14 items-center justify-center rounded-[16px] bg-black ring-2 ring-[#E8C872]"
-                    animate={{ boxShadow: ["0 0 0 0 rgba(232,200,114,0.5)", "0 0 0 10px rgba(232,200,114,0)"] }}
+                    className="relative flex h-14 w-14 items-center justify-center rounded-[16px] bg-black ring-2 ring-white"
+                    animate={{ boxShadow: ["0 0 0 0 rgba(255,255,255,0.4)", "0 0 0 10px rgba(255,255,255,0)"] }}
                     transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -415,7 +415,7 @@ export function LandingPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.2, ease: EASE }}
             >
-              <div aria-hidden className="absolute inset-x-10 top-16 bottom-10 rounded-full bg-[radial-gradient(closest-side,rgba(232,200,114,0.16),transparent)] blur-2xl" />
+              <div aria-hidden className="absolute inset-x-10 top-16 bottom-10 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.08),transparent)] blur-2xl" />
               <PhoneMockup />
               <FloatCard className="-left-2 top-[46%] sm:-left-12" delay={0.9}>
                 <div className="flex items-center gap-2.5">
@@ -643,14 +643,14 @@ export function LandingPage() {
         <section id="partager" className="mx-auto max-w-6xl scroll-mt-20 px-6 pb-24 sm:pb-32">
           <motion.div
             {...reveal}
-            className="relative grid items-center gap-14 overflow-hidden rounded-[2rem] border border-[#E8C872]/20 bg-card p-7 pb-14 sm:p-12 sm:pb-16 lg:grid-cols-[1.1fr_1fr]"
+            className="relative grid items-center gap-14 overflow-hidden rounded-[2rem] border border-border/60 bg-card p-7 pb-14 sm:p-12 sm:pb-16 lg:grid-cols-[1.1fr_1fr]"
           >
-            <div aria-hidden className="pointer-events-none absolute -left-24 -bottom-24 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,rgba(232,200,114,0.18),transparent)]" />
+            <div aria-hidden className="pointer-events-none absolute -left-24 -bottom-24 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.08),transparent)]" />
             <div className="relative order-2 lg:order-1">
               <ShareSheetMock />
             </div>
             <div className="relative order-1 lg:order-2">
-              <Eyebrow gold>
+              <Eyebrow>
                 <Share className="h-3.5 w-3.5" /> Sur votre téléphone
               </Eyebrow>
               <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">

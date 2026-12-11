@@ -55,7 +55,8 @@ export function WishCard({
   const reservedBy = wish.reservation?.reservedBy.trim();
   const mine = reservation?.state === 'mine';
   const taken = reserved && !mine;
-  const badge = !mine && !taken ? null : received ? 'Déjà offert' : mine ? 'Réservé par vous' : reservedBy ? `Réservé par ${reservedBy}` : 'Déjà réservé';
+  const badge =
+    !mine && !taken ? null : received ? 'Déjà offert' : mine ? 'Réservé par vous' : reservedBy ? `Réservé par ${reservedBy}` : 'Déjà réservé';
   // Dim the photo and the text, not the badge: the name must stay readable.
   const dim = reserved && styles.dim;
 
@@ -64,7 +65,10 @@ export function WishCard({
     Platform.OS === 'android' && actions.length > 0
       ? () => {
           haptic.select();
-          openOptions(wish.title, actions.map((a) => ({ label: a.title, destructive: a.destructive, onPress: a.onPress })));
+          openOptions(
+            wish.title,
+            actions.map((a) => ({ label: a.title, destructive: a.destructive, onPress: a.onPress }))
+          );
         }
       : undefined;
 
@@ -96,7 +100,7 @@ export function WishCard({
         <View style={styles.corner} pointerEvents="none">
           {wish.isPriority && wish.imageUrl && (
             <View style={styles.star}>
-              <Icon name={Icons.starFill} size={12} color="#FFFFFF" />
+              <Icon name={Icons.starFill} size={12} color={Colors.onPrimary} />
             </View>
           )}
           {badge && (
@@ -181,7 +185,6 @@ export function Masonry<T extends { id: string }>({ items, render }: { items: T[
   );
 }
 
-
 const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   status: { marginTop: 2, flexDirection: 'row', alignItems: 'center', gap: 4 },
@@ -189,7 +192,16 @@ const styles = StyleSheet.create({
   placeholder: { aspectRatio: 4 / 3, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.muted },
   dim: { opacity: 0.55 },
   corner: { position: 'absolute', top: 8, left: 8, right: 8, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  badge: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: 'rgba(0,0,0,0.72)' },
+  badge: {
+    flexShrink: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    backgroundColor: 'rgba(0,0,0,0.72)',
+  },
   badgeMine: { backgroundColor: 'rgba(0,0,0,0.82)' },
   badgeLabel: { flexShrink: 1, color: '#FFFFFF', fontFamily: Fonts.medium },
   star: {

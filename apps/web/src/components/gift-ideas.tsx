@@ -36,7 +36,7 @@ export function GiftIdeas({ budget, items, h1, intro }: { budget: BudgetKey | nu
     <SeoShell jsonLd={[listLd]}>
       <div className="mx-auto max-w-6xl space-y-10">
         <header className="max-w-2xl space-y-4">
-          <Eyebrow>Idées cadeaux</Eyebrow>
+          <Eyebrow plain>Idées cadeaux</Eyebrow>
           <h1 className="text-4xl font-semibold tracking-tight">{h1}</h1>
           <p className="text-lg leading-relaxed text-muted-foreground">{intro}</p>
           <nav className="flex flex-wrap gap-2 pt-2" aria-label="Budgets">
@@ -94,7 +94,7 @@ function Chip({ href, label, active }: { href: string; label: string; active: bo
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${active ? "border-[#E8C872] bg-[#E8C872]/10" : "border-border/60 hover:border-foreground/30"}`}
+      className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${active ? "border-foreground bg-foreground text-background" : "border-border/60 hover:border-foreground/30"}`}
     >
       {label}
     </Link>

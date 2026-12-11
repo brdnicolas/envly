@@ -87,7 +87,7 @@ export function WelcomeTour() {
       <Dialog open={open} onOpenChange={(o) => !o && void close()}>
         <DialogContent>
           <DialogHeader>
-            <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-[#E8C872]">
+            <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground">
               <s.icon className="h-3.5 w-3.5" /> {s.eyebrow}
             </p>
             <DialogTitle className="text-2xl">{s.title}</DialogTitle>
@@ -98,7 +98,7 @@ export function WelcomeTour() {
           <div className="flex items-center justify-between pt-2">
             <div className="flex gap-1.5">
               {STEPS.map((_, i) => (
-                <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-5 bg-[#E8C872]" : "w-1.5 bg-muted-foreground/40"}`} />
+                <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-5 bg-foreground" : "w-1.5 bg-muted-foreground/40"}`} />
               ))}
             </div>
             <div className="flex gap-2">
