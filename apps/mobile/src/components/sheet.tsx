@@ -3,7 +3,6 @@ import { createContext, use, useEffect, useMemo, type ReactNode } from 'react';
 import { PanResponder, Pressable, type PanResponderGestureState, StyleSheet, useWindowDimensions, View, type DimensionValue } from 'react-native';
 import Animated, {
   Easing,
-  LinearTransition,
   runOnJS,
   useAnimatedKeyboard,
   useAnimatedStyle,
@@ -143,7 +142,6 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
           <Pressable style={StyleSheet.absoluteFill} onPress={() => ctx.close()} accessibilityLabel="Fermer" />
         </Animated.View>
         <Animated.View
-          layout={LinearTransition.duration(220)}
           onLayout={(e) => {
             const h = e.nativeEvent.layout.height;
             height.set(h);
