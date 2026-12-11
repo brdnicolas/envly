@@ -1,48 +1,24 @@
-import { Image } from "expo-image";
-import { router, useScrollToTop } from "expo-router";
-import { useEffect, useRef } from "react";
-import {
-  Alert,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Image } from 'expo-image';
+import { router, useScrollToTop } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import { Alert, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CollectionCard } from "@/components/collection-card";
-import {
-  collectionActions,
-  editCollection,
-} from "@/components/collection-menu";
-import { Icon, Icons } from "@/components/icon";
-import { Button, EmptyState, Skeleton, Txt } from "@/components/primitives";
-import { NotifyCard } from "@/components/notify-card";
-import { TAB_BAR_SPACE } from "@/components/tab-bar";
-import { SantaCard } from "@/components/santa";
-import { useToast } from "@/components/toast";
-import { Colors, Fonts, Radius, Space } from "@/constants/theme";
-import { prefetch, useApi } from "@/hooks/use-api";
-import {
-  confirm,
-  deleteCollection,
-  setCollectionPublic,
-  shareCollection,
-} from "@/lib/actions";
-import { errorMessage } from "@/lib/api";
-import { leaveSanta } from "@/lib/santa";
-import type {
-  AppNotification,
-  CollectionSummary,
-  FriendCollection,
-  Santa,
-  User,
-} from "@/lib/types";
-import appIcon from "../../../assets/images/logo-mark.png";
-
-const GOLD = "#E8C872";
+import { CollectionCard } from '@/components/collection-card';
+import { collectionActions, editCollection } from '@/components/collection-menu';
+import { Icon, Icons } from '@/components/icon';
+import { Button, EmptyState, Skeleton, Txt } from '@/components/primitives';
+import { NotifyCard } from '@/components/notify-card';
+import { TAB_BAR_SPACE } from '@/components/tab-bar';
+import { SantaCard } from '@/components/santa';
+import { useToast } from '@/components/toast';
+import { Colors, Fonts, Radius, Space } from '@/constants/theme';
+import { prefetch, useApi } from '@/hooks/use-api';
+import { confirm, deleteCollection, setCollectionPublic, shareCollection } from '@/lib/actions';
+import { errorMessage } from '@/lib/api';
+import { leaveSanta } from '@/lib/santa';
+import type { AppNotification, CollectionSummary, FriendCollection, Santa, User } from '@/lib/types';
+import appIcon from '../../../assets/images/logo-mark.png';
 
 /** The birthday prompt is shown at most once per app launch. */
 let birthdayPromptShown = false;
@@ -50,7 +26,7 @@ let birthdayPromptShown = false;
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const { data: profile } = useApi<User>("/api/profile");
+  const { data: profile } = useApi<User>('/api/profile');
 
   // Ask once for the birthday (friends' reminders). Skippable; the server remembers it was asked.
   useEffect(() => {
@@ -60,31 +36,26 @@ export default function HomeScreen() {
     const t = setTimeout(() => {
       if (birthdayPromptShown) return;
       birthdayPromptShown = true;
-      router.push({ pathname: "/birthday", params: { prompt: "1" } });
+      router.push({ pathname: '/birthday', params: { prompt: '1' } });
     }, 1200);
     return () => clearTimeout(t);
   }, [profile?.askBirthday]);
-  const { data, error, loading, refreshing, refresh, mutate } =
-    useApi<CollectionSummary[]>("/api/collections");
+  const { data, error, loading, refreshing, refresh, mutate } = useApi<CollectionSummary[]>('/api/collections');
   // Secret Santas only show up while you're in (or invited to) one that isn't over (the API filters).
-  const { data: santas, refresh: refreshSantas } =
-    useApi<Santa[]>("/api/santas");
+  const { data: santas, refresh: refreshSantas } = useApi<Santa[]>('/api/santas');
   // Friends' lists shared with me read-only (private ones included).
-  const { data: shared, refresh: refreshShared } = useApi<FriendCollection[]>(
-    "/api/collections/shared",
-  );
+  const { data: shared, refresh: refreshShared } = useApi<FriendCollection[]>('/api/collections/shared');
   // Only invitations waiting for an answer stay on the home screen; the rest lives under "Secret Santa".
   // Cleared as soon as the notifications screen opens (it marks everything as seen).
-  const { data: notifications } =
-    useApi<AppNotification[]>("/api/notifications");
+  const { data: notifications } = useApi<AppNotification[]>('/api/notifications');
   const unread = (notifications ?? []).filter((n) => !n.read).length;
-  const invitations = (santas ?? []).filter((x) => x.me?.status === "INVITED");
+  const invitations = (santas ?? []).filter((x) => x.me?.status === 'INVITED');
   const lists = data ?? [];
   // Warm the next screens so they open instantly: the first lists and the friends feed.
   useEffect(() => {
     if (!data) return;
     data.slice(0, 6).forEach((c) => prefetch(`/api/collections/${c.id}`));
-    prefetch("/api/follows/me?tab=friends-collections");
+    prefetch('/api/follows/me?tab=friends-collections');
   }, [data]);
 
   const listRef = useRef<FlatList<CollectionSummary>>(null);
@@ -93,42 +64,33 @@ export default function HomeScreen() {
   async function togglePublic(c: CollectionSummary) {
     try {
       await setCollectionPublic(c.id, !c.isPublic);
-      mutate(
-        lists.map((x) => (x.id === c.id ? { ...x, isPublic: !c.isPublic } : x)),
-      );
-      toast(c.isPublic ? "Collection privée" : "Collection publique");
+      mutate(lists.map((x) => (x.id === c.id ? { ...x, isPublic: !c.isPublic } : x)));
+      toast(c.isPublic ? 'Collection privée' : 'Collection publique');
     } catch (e) {
-      Alert.alert("Erreur", errorMessage(e));
+      Alert.alert('Erreur', errorMessage(e));
     }
   }
 
   async function remove(c: CollectionSummary) {
-    const ok = await confirm(
-      `Supprimer « ${c.name} » ?`,
-      "La collection et tous ses souhaits seront supprimés.",
-      "Supprimer",
-    );
+    const ok = await confirm(`Supprimer « ${c.name} » ?`, 'La collection et tous ses souhaits seront supprimés.', 'Supprimer');
     if (!ok) return;
     try {
       await deleteCollection(c.id);
       mutate(lists.filter((x) => x.id !== c.id));
-      toast("Collection supprimée");
+      toast('Collection supprimée');
     } catch (e) {
-      Alert.alert("Erreur", errorMessage(e));
+      Alert.alert('Erreur', errorMessage(e));
     }
   }
 
   function share(c: CollectionSummary) {
-    void shareCollection(c, c.role !== "collaborator").then((changed) => {
-      if (changed?.isPublic)
-        mutate(
-          lists.map((x) => (x.id === c.id ? { ...x, isPublic: true } : x)),
-        );
+    void shareCollection(c, c.role !== 'collaborator').then((changed) => {
+      if (changed?.isPublic) mutate(lists.map((x) => (x.id === c.id ? { ...x, isPublic: true } : x)));
     });
   }
 
   const actionsFor = (c: CollectionSummary) =>
-    collectionActions(c, c.role !== "collaborator", {
+    collectionActions(c, c.role !== 'collaborator', {
       edit: () => editCollection(c),
       share: () => share(c),
       togglePublic: () => void togglePublic(c),
@@ -144,41 +106,24 @@ export default function HomeScreen() {
         </View>
         <View style={styles.topActions}>
           <Pressable
-            onPress={() => router.push("/santa")}
+            onPress={() => router.push('/santa')}
             accessibilityRole="button"
-            accessibilityLabel={
-              invitations.length
-                ? "Secret Santa : invitation en attente"
-                : "Secret Santa"
-            }
+            accessibilityLabel={invitations.length ? 'Secret Santa : invitation en attente' : 'Secret Santa'}
             hitSlop={6}
-            style={({ pressed }) => [
-              styles.santaButton,
-              pressed && { opacity: 0.7 },
-            ]}
-          >
-            <Icon name={Icons.gift} size={16} color={GOLD} />
-            <Txt
-              variant="footnote"
-              style={{ fontFamily: Fonts.medium, color: GOLD }}
-            >
-              Secret Santa
-            </Txt>
+            style={({ pressed }) => [styles.bell, pressed && { opacity: 0.7 }]}>
+            <Icon name={Icons.gift} size={19} color={Colors.text2} />
             {invitations.length > 0 && <View style={styles.dot} />}
           </Pressable>
           <Pressable
-            onPress={() => router.push("/notifications")}
+            onPress={() => router.push('/notifications')}
             accessibilityRole="button"
-            accessibilityLabel={
-              unread ? `Notifications : ${unread} nouvelles` : "Notifications"
-            }
+            accessibilityLabel={unread ? `Notifications : ${unread} nouvelles` : 'Notifications'}
             hitSlop={6}
-            style={({ pressed }) => [styles.bell, pressed && { opacity: 0.7 }]}
-          >
+            style={({ pressed }) => [styles.bell, pressed && { opacity: 0.7 }]}>
             <Icon name={Icons.bell} size={19} color={Colors.text} />
             {unread > 0 && (
               <View style={styles.count}>
-                <Txt style={styles.countText}>{unread > 9 ? "9+" : unread}</Txt>
+                <Txt style={styles.countText}>{unread > 9 ? '9+' : unread}</Txt>
               </View>
             )}
           </Pressable>
@@ -193,13 +138,11 @@ export default function HomeScreen() {
             <SantaCard
               key={s.id}
               santa={s}
-              onAccept={() =>
-                router.push({ pathname: "/santa/[id]", params: { id: s.id } })
-              }
+              onAccept={() => router.push({ pathname: '/santa/[id]', params: { id: s.id } })}
               onDecline={() =>
                 void leaveSanta(s.id)
                   .then(refreshSantas)
-                  .catch((e) => Alert.alert("Erreur", errorMessage(e)))
+                  .catch((e) => Alert.alert('Erreur', errorMessage(e)))
               }
             />
           ))}
@@ -217,16 +160,15 @@ export default function HomeScreen() {
             contentContainerStyle={{
               paddingHorizontal: Space.lg,
               gap: Space.md,
-            }}
-          >
+            }}>
             {shared.map((c) => (
               <CollectionCard
                 key={c.id}
                 collection={c}
                 width={240}
-                subtitle={`De ${c.owner.name ?? "un ami"}`}
+                subtitle={`De ${c.owner.name ?? 'un ami'}`}
                 href={{
-                  pathname: "/collection/[id]",
+                  pathname: '/collection/[id]',
                   params: { id: c.id, name: c.name },
                 }}
               />
@@ -243,7 +185,7 @@ export default function HomeScreen() {
           variant="secondary"
           size="sm"
           style={{ borderRadius: Radius.pill }}
-          onPress={() => router.push("/new-collection")}
+          onPress={() => router.push('/new-collection')}
         />
       </View>
     </View>
@@ -278,7 +220,7 @@ export default function HomeScreen() {
             <CollectionCard
               collection={c}
               href={{
-                pathname: "/collection/[id]",
+                pathname: '/collection/[id]',
                 params: { id: c.id, name: c.name },
               }}
               onShare={() => share(c)}
@@ -290,10 +232,7 @@ export default function HomeScreen() {
           loading ? (
             <View style={{ paddingHorizontal: Space.lg, gap: Space.lg }}>
               {[0, 1].map((i) => (
-                <Skeleton
-                  key={i}
-                  style={{ height: 300, borderRadius: Radius.xl }}
-                />
+                <Skeleton key={i} style={{ height: 300, borderRadius: Radius.xl }} />
               ))}
             </View>
           ) : error ? (
@@ -301,62 +240,34 @@ export default function HomeScreen() {
               icon={Icons.gift}
               title="Impossible de charger"
               message={error}
-              action={
-                <Button
-                  title="Réessayer"
-                  variant="outline"
-                  size="md"
-                  onPress={refresh}
-                />
-              }
+              action={<Button title="Réessayer" variant="outline" size="md" onPress={refresh} />}
             />
           ) : (
             <EmptyState
               icon={Icons.gift}
               title="Aucune collection"
               message="Créez votre première collection, puis ajoutez des souhaits depuis n'importe quel site."
-              action={
-                <Button
-                  title="Nouvelle collection"
-                  icon={Icons.plus}
-                  size="md"
-                  onPress={() => router.push("/new-collection")}
-                />
-              }
+              action={<Button title="Nouvelle collection" icon={Icons.plus} size="md" onPress={() => router.push('/new-collection')} />}
             />
           )
         }
       />
-      <View
-        pointerEvents="none"
-        style={[styles.statusBackdrop, { height: insets.top }]}
-      />
+      <View pointerEvents="none" style={[styles.statusBackdrop, { height: insets.top }]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  santaButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    height: 34,
-    paddingHorizontal: Space.md,
-    borderRadius: Radius.pill,
-    backgroundColor: "rgba(232,200,114,0.10)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(232,200,114,0.35)",
-  },
-  topActions: { flexDirection: "row", alignItems: "center", gap: Space.sm },
+  topActions: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   bell: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   count: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     right: -2,
     minWidth: 17,
@@ -364,8 +275,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     borderRadius: 9,
     backgroundColor: Colors.danger,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 2,
     borderColor: Colors.bg,
   },
@@ -373,12 +284,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semibold,
     fontSize: 10,
     lineHeight: 12,
-    color: "#fff",
+    color: '#fff',
   },
   dot: {
-    position: "absolute",
-    top: -2,
-    right: -2,
+    position: 'absolute',
+    top: 5,
+    right: 5,
     width: 10,
     height: 10,
     borderRadius: 5,
@@ -387,26 +298,26 @@ const styles = StyleSheet.create({
     borderColor: Colors.bg,
   },
   topBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingLeft: Space.lg,
     paddingRight: Space.md,
     paddingBottom: Space.xs,
   },
   statusBackdrop: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     backgroundColor: Colors.bg,
   },
-  brand: { flexDirection: "row", alignItems: "center", gap: 10 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logo: { width: 28, height: 30 },
   sectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: Space.lg,
     paddingTop: Space.xl,
     paddingBottom: Space.lg,

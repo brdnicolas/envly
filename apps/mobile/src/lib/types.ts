@@ -233,3 +233,7 @@ export type AppNotification = {
   /** Old-style invitation still waiting for an answer. */
   pending: boolean;
 };
+
+/** "Découvrir" feed: friends' wishes (named, tap → their list) mixed with anonymous gift ideas. */
+export type FeedItem = (FeedWish & { kind: 'friend' }) | (DiscoverItem & { kind: 'idea' });
+export type MixedFeed = { budgets: { key: string; label: string }[]; hasFriends: boolean; items: FeedItem[] };
