@@ -72,7 +72,7 @@ function Stage({ wish }: { wish: Wish }) {
         </div>
       )}
       {wish.isPriority && (
-        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-black">
+        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-semibold text-black">
           <Star className="h-3 w-3 fill-current" /> Coup de cœur
         </span>
       )}

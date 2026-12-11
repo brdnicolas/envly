@@ -100,7 +100,7 @@ export function WishCard({
         <View style={styles.corner} pointerEvents="none">
           {wish.isPriority && wish.imageUrl && (
             <View style={styles.star}>
-              <Icon name={Icons.starFill} size={12} color={Colors.onPrimary} />
+              <Icon name={Icons.starFill} size={12} color="#FFFFFF" />
             </View>
           )}
           {badge && (

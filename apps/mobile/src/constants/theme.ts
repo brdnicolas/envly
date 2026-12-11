@@ -16,7 +16,7 @@ export const Colors = {
   success: '#34D399',
   successBg: 'rgba(52,211,153,0.10)',
   successBorder: 'rgba(52,211,153,0.35)',
-  star: '#FAFAFA', // priority ("coup de cœur"): white in the black-and-white look
+  star: '#FBBF24', // priority ("coup de cœur"): the one colour kept outside Secret Santa
   scrim: 'rgba(10,10,10,0.72)',
 } as const;
 
