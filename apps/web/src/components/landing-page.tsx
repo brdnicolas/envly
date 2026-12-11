@@ -94,7 +94,7 @@ function PhoneMockup() {
       <span className={`${button} -left-[2px] top-[222px] h-12`} />
       <span className={`${button} -right-[2px] top-[190px] h-[72px]`} />
       {/* titanium band */}
-      <div className="rounded-[58px] bg-[linear-gradient(145deg,#77777d_0%,#2a2a2e_22%,#1a1a1d_50%,#3a3a3f_78%,#8a8a90_100%)] p-[3px] shadow-[0_50px_120px_-30px_rgba(0,0,0,0.95),0_30px_60px_-30px_rgba(232,200,114,0.18)]">
+      <div className="rounded-[58px] bg-[linear-gradient(145deg,#77777d_0%,#2a2a2e_22%,#1a1a1d_50%,#3a3a3f_78%,#8a8a90_100%)] p-[3px] shadow-[0_50px_120px_-30px_rgba(0,0,0,0.95),0_30px_60px_-30px_rgba(255,255,255,0.08)]">
         {/* black bezel */}
         <div className="rounded-[55px] bg-black p-[11px]">
           <div className="relative overflow-hidden rounded-[45px] bg-[#0b0b0c]">
@@ -302,7 +302,7 @@ function StoreBadge({ href, store }: { href: string; store: "apple" | "google" }
 const NOTIFICATIONS = [
   { title: "Anniversaire de Céline 🎂", body: "C’est dans 2 semaines ! Jetez un œil à sa liste.", when: "maintenant" },
   { title: "Noël en famille ✨", body: "Le tirage est fait : vous offrez à Jules.", when: "il y a 2 h" },
-  { title: "Un merci pour vous 💌", body: "Thomas a reçu votre cadeau et vous remercie.", when: "hier" },
+  { title: "Nouvel abonné", body: "Léa a commencé à vous suivre. Suivez-la en retour.", when: "hier" },
 ];
 
 /** Lock-screen style notification. */
@@ -553,7 +553,7 @@ export function LandingPage() {
               <CardTitle
                 icon={Users}
                 title="Les envies de vos proches"
-                text="Suivez vos amis et retrouvez toutes leurs listes au même endroit. Plus jamais « je ne savais pas quoi t’offrir »."
+                text="Un seul fil : les derniers ajouts de vos amis, mêlés aux idées cadeaux les plus ajoutées du moment. Plus jamais « je ne savais pas quoi t’offrir »."
               />
               <div className="mt-6 grid grid-cols-3 gap-2">
                 {WISHES.slice(1, 4).map((w) => (
@@ -694,7 +694,8 @@ export function LandingPage() {
                 {[
                   { icon: Bell, t: "Rappels au bon moment", d: "Deux semaines avant un anniversaire ou une liste datée, avec sa liste à portée de main." },
                   { icon: Share, t: "Ajout depuis n’importe quelle app", d: "Le bouton Partager suffit, la fiche se remplit toute seule." },
-                  { icon: Gift, t: "Secret Santa et remerciements", d: "Tirage, invitations et petits mercis arrivent en notification." },
+                  { icon: Sparkles, t: "Découvrir", d: "Les envies de vos amis, leurs anniversaires à venir et les tendances, dans un seul fil." },
+                  { icon: Gift, t: "Secret Santa et remerciements", d: "Tirage, invitations, nouveaux abonnés et petits mercis arrivent en notification." },
                 ].map(({ icon: Icon, t, d }) => (
                   <li key={t} className="flex gap-4">
                     <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted/60">
@@ -721,7 +722,7 @@ export function LandingPage() {
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.9, ease: EASE }}
             >
-              <div className="overflow-hidden rounded-[44px] border border-white/10 bg-[radial-gradient(120%_80%_at_50%_0%,#2a2416_0%,#121214_55%,#0b0b0c_100%)] px-5 pb-10 pt-12 shadow-[0_50px_120px_-30px_rgba(0,0,0,0.9)]">
+              <div className="overflow-hidden rounded-[44px] border border-white/10 bg-[radial-gradient(120%_80%_at_50%_0%,#232326_0%,#121214_55%,#0b0b0c_100%)] px-5 pb-10 pt-12 shadow-[0_50px_120px_-30px_rgba(0,0,0,0.9)]">
                 <p className="text-center text-sm font-medium text-white/60">samedi 12 décembre</p>
                 <p className="text-center text-7xl font-semibold tracking-tight text-white/90">9:41</p>
                 <div className="mt-10 space-y-2.5">
