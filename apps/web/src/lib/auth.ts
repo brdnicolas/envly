@@ -16,14 +16,37 @@ import { prisma } from "@/lib/prisma";
 function appleProvider() {
   const { APPLE_WEB_CLIENT_ID: clientId, APPLE_TEAM_ID: teamId, APPLE_KEY_ID: keyId, APPLE_PRIVATE_KEY: rawKey } = process.env;
   if (!clientId || !teamId || !keyId || !rawKey) return [];
+  let clientSecret: string;
+  try {
+    clientSecret = appleClientSecret({ clientId, teamId, keyId, privateKey: normalizePem(rawKey) });
+  } catch (e) {
+    // A badly pasted key must not take the whole site down: no Apple button, and a clear log.
+    console.error("Sign in with Apple disabled: APPLE_PRIVATE_KEY can't be read (paste the whole .p8 file).", e);
+    return [];
+  }
   return [
     AppleProvider({
       clientId,
-      clientSecret: appleClientSecret({ clientId, teamId, keyId, privateKey: rawKey.replace(/\\n/g, "\n") }),
+      clientSecret,
       // Apple only gives verified emails: an account made with Google (or in the app) is the same person.
       allowDangerousEmailAccountLinking: true,
     }),
   ];
+}
+
+/**
+ * The .p8 key as pasted in an env var: with real or "\\n" newlines, on one line, with quotes, or just
+ * the base64 body. Rebuilt as a clean PEM.
+ */
+function normalizePem(raw: string) {
+  const body = raw
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .replace(/\\n/g, "\n")
+    .replace(/-----(BEGIN|END)[^-]*-----/g, "")
+    .replace(/\s+/g, "");
+  const lines = body.match(/.{1,64}/g) ?? [];
+  return `-----BEGIN PRIVATE KEY-----\n${lines.join("\n")}\n-----END PRIVATE KEY-----\n`;
 }
 
 /** Apple's client secret is a JWT signed with the .p8 key (ES256), valid up to 6 months: made at start-up. */
