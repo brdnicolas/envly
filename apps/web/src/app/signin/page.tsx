@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { getCallbackUrl, goToCallback, useCallbackHref } from "@/lib/callback-url";
+import { AppleSignInButton } from "@/components/apple-sign-in-button";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -55,6 +56,7 @@ export default function SignInPage() {
           <Button variant="outline" className="w-full rounded-xl" onClick={() => signIn("google", { callbackUrl: getCallbackUrl() })}>
             Google
           </Button>
+          <AppleSignInButton />
 
           <div className="relative">
             <Separator />

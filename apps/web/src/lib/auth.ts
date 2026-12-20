@@ -1,9 +1,50 @@
 import { NextAuthOptions } from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import GoogleProvider from "next-auth/providers/google";
+import AppleProvider from "next-auth/providers/apple";
+import { createPrivateKey, sign } from "node:crypto";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+
+/**
+ * Sign in with Apple on the website. Needs, from the Apple developer account:
+ * APPLE_WEB_CLIENT_ID (the Services ID, e.g. fr.envly.web), APPLE_TEAM_ID, APPLE_KEY_ID and
+ * APPLE_PRIVATE_KEY (the .p8 key with "Sign in with Apple", newlines as \n are fine).
+ * Without them the Apple button simply doesn't show.
+ */
+function appleProvider() {
+  const { APPLE_WEB_CLIENT_ID: clientId, APPLE_TEAM_ID: teamId, APPLE_KEY_ID: keyId, APPLE_PRIVATE_KEY: rawKey } = process.env;
+  if (!clientId || !teamId || !keyId || !rawKey) return [];
+  return [
+    AppleProvider({
+      clientId,
+      clientSecret: appleClientSecret({ clientId, teamId, keyId, privateKey: rawKey.replace(/\\n/g, "\n") }),
+      // Apple only gives verified emails: an account made with Google (or in the app) is the same person.
+      allowDangerousEmailAccountLinking: true,
+    }),
+  ];
+}
+
+/** Apple's client secret is a JWT signed with the .p8 key (ES256), valid up to 6 months: made at start-up. */
+function appleClientSecret({ clientId, teamId, keyId, privateKey }: { clientId: string; teamId: string; keyId: string; privateKey: string }) {
+  const now = Math.floor(Date.now() / 1000);
+  const b64 = (v: object) => Buffer.from(JSON.stringify(v)).toString("base64url");
+  const input = `${b64({ alg: "ES256", kid: keyId })}.${b64({ iss: teamId, iat: now, exp: now + 150 * 86400, aud: "https://appleid.apple.com", sub: clientId })}`;
+  const signature = sign("sha256", Buffer.from(input), { key: createPrivateKey(privateKey), dsaEncoding: "ieee-p1363" });
+  return `${input}.${signature.toString("base64url")}`;
+}
+
+const secureCookies = (process.env.NEXTAUTH_URL ?? "").startsWith("https://");
+const cookiePrefix = secureCookies ? "__Secure-" : "";
+/**
+ * Apple sends the user back with a cross-site POST (form_post): the cookies NextAuth reads at that moment
+ * must be SameSite=None, or the PKCE check fails and the user lands back on the sign-in page.
+ */
+const crossSiteCookie = (name: string, maxAge?: number) => ({
+  name: `${cookiePrefix}${name}`,
+  options: { httpOnly: true, sameSite: secureCookies ? ("none" as const) : ("lax" as const), path: "/", secure: secureCookies, ...(maxAge && { maxAge }) },
+});
 
 export const authOptions: NextAuthOptions = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -14,6 +55,7 @@ export const authOptions: NextAuthOptions = {
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
       httpOptions: { timeout: 10000 },
     }),
+    ...appleProvider(),
     CredentialsProvider({
       name: "credentials",
       credentials: {
@@ -48,6 +90,11 @@ export const authOptions: NextAuthOptions = {
   ],
   session: {
     strategy: "jwt",
+  },
+  cookies: {
+    pkceCodeVerifier: crossSiteCookie("next-auth.pkce.code_verifier", 900),
+    state: crossSiteCookie("next-auth.state", 900),
+    callbackUrl: { name: `${cookiePrefix}next-auth.callback-url`, options: { sameSite: secureCookies ? "none" : "lax", path: "/", secure: secureCookies } },
   },
   callbacks: {
     async jwt({ token, user }) {

@@ -12,6 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getCallbackUrl, goToCallback, useCallbackHref } from "@/lib/callback-url";
+import { AppleSignInButton } from "@/components/apple-sign-in-button";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -97,6 +98,7 @@ export default function SignUpPage() {
           <Button variant="outline" className="w-full rounded-xl" onClick={() => signIn("google", { callbackUrl: getCallbackUrl() })}>
             Google
           </Button>
+          <AppleSignInButton />
 
           <div className="relative">
             <Separator />
