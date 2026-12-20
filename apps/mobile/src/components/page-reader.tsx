@@ -107,6 +107,8 @@ export function usePageReader() {
         mediaPlaybackRequiresUserAction
         allowsInlineMediaPlayback={false}
         style={styles.webview}
+        // Never shown: draw it in software so Android's GPU clipping can't crash it.
+        androidLayerType="software"
       />
     </View>
   ) : null;

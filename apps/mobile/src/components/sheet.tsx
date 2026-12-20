@@ -190,7 +190,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.12)',
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
-    overflow: 'hidden',
+    // No overflow: 'hidden' here: on Android a WebView inside a clipped, rounded view crashes the app
+    // (the add sheet reads shared pages in a hidden WebView).
   },
   grabberZone: { alignItems: 'center', paddingTop: 10, paddingBottom: 10 },
   grabber: { width: 36, height: 5, borderRadius: 3, backgroundColor: Colors.borderStrong },
