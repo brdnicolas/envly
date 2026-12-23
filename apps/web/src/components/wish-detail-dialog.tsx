@@ -15,7 +15,11 @@ import {
   CancelReservationButton,
   getReservationToken,
 } from "@/components/reserve-dialog";
-import { PoolCard, poolAction, type PoolSummary } from "@/components/gift-pool-summary";
+import {
+  PoolCard,
+  poolAction,
+  type PoolSummary,
+} from "@/components/gift-pool-summary";
 import { thumb } from "@/lib/image";
 
 type Wish = {
@@ -129,6 +133,12 @@ export function WishDetailDialog({
   const taken = !!wish && (!!wish.reservation || !!wish.receivedAt);
   // A running group gift replaces the "already reserved" note: progress + join.
   const pool = wish && !wish.receivedAt ? wish.pool : null;
+  // "Offrir ce cadeau" → "Seul" / "À plusieurs", per wish (back to the button when another wish opens).
+  const [choosingFor, setChoosingFor] = useState<string | null>(null);
+  const choosing = !!wish && choosingFor === wish.id;
+  const shopLink = wish?.url
+    ? `/api/go?url=${encodeURIComponent(wish.url)}`
+    : null;
   const domain = domainOf(wish?.url ?? null);
   const owner = first(ownerName);
 
@@ -196,37 +206,91 @@ export function WishDetailDialog({
                     </p>
                   </div>
                 )}
-                {onReserve && !taken && (
-                  <Button
-                    size="lg"
-                    className="h-12 w-full rounded-2xl text-[15px]"
-                    onClick={() => onReserve(wish)}
-                  >
-                    <Gift className="h-4 w-4" /> Réserver ce cadeau
-                  </Button>
+
+                {/* Free: one "Offrir ce cadeau" button, then "Seul" or "À plusieurs". */}
+                {onReserve && !taken && choosing && (
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onReserve(wish)}
+                        className="flex flex-col items-start gap-1 rounded-2xl border border-border/60 p-3.5 text-left transition-colors hover:border-foreground/40 hover:bg-foreground/5"
+                      >
+                        <Gift className="h-5 w-5" />
+                        <span className="mt-1 text-sm font-medium">Seul</span>
+                        <span className="text-xs text-muted-foreground">
+                          Je le réserve et je l’achète
+                        </span>
+                      </button>
+                      <a
+                        href={`/gift-pool/${wish.id}`}
+                        className="flex flex-col items-start gap-1 rounded-2xl border border-border/60 p-3.5 transition-colors hover:border-foreground/40 hover:bg-foreground/5"
+                      >
+                        <Users className="h-5 w-5" />
+                        <span className="mt-1 text-sm font-medium">
+                          À plusieurs
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          On se cotise entre proches
+                        </span>
+                      </a>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setChoosingFor(null)}
+                      className="w-full py-1 text-xs text-muted-foreground hover:text-foreground"
+                    >
+                      Retour
+                    </button>
+                  </div>
                 )}
-                {onReserve && !taken && (
-                  <Button
-                    asChild
-                    size="lg"
-                    variant="outline"
-                    className="h-12 w-full rounded-2xl text-[15px]"
-                  >
-                    <a href={`/gift-pool/${wish.id}`}>
-                      <Users className="h-4 w-4" /> Offrir à plusieurs
-                    </a>
-                  </Button>
+                {onReserve && !taken && !choosing && (
+                  <div className="flex gap-2">
+                    <Button
+                      size="lg"
+                      className="h-12 flex-1 rounded-2xl text-[15px]"
+                      onClick={() =>
+                        nudge ? onReserve(wish) : setChoosingFor(wish.id)
+                      }
+                    >
+                      <Gift className="h-4 w-4" />{" "}
+                      {nudge ? "Je l’ai acheté" : "Offrir ce cadeau"}
+                    </Button>
+                    {shopLink && (
+                      <ShopIconButton
+                        href={shopLink}
+                        domain={domain}
+                        onClick={() => onVisitProduct?.(wish)}
+                      />
+                    )}
+                  </div>
                 )}
+
+                {/* Running group gift: progress, then join / manage. */}
                 {onReserve && pool && (
                   <>
                     <PoolCard pool={pool} />
-                    <Button asChild size="lg" className="h-12 w-full rounded-2xl text-[15px]">
-                      <a href={`/gift-pool/${wish.id}`}>
-                        <Users className="h-4 w-4" /> {poolAction(pool)}
-                      </a>
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        asChild
+                        size="lg"
+                        className="h-12 flex-1 rounded-2xl text-[15px]"
+                      >
+                        <a href={`/gift-pool/${wish.id}`}>
+                          <Users className="h-4 w-4" /> {poolAction(pool)}
+                        </a>
+                      </Button>
+                      {shopLink && (
+                        <ShopIconButton
+                          href={shopLink}
+                          domain={domain}
+                          onClick={() => onVisitProduct?.(wish)}
+                        />
+                      )}
+                    </div>
                   </>
                 )}
+
                 {onReserve && taken && !pool && (
                   <div className="flex items-center gap-2.5 rounded-2xl bg-muted/50 px-4 py-3.5 text-sm">
                     {mine ? (
@@ -255,15 +319,15 @@ export function WishDetailDialog({
                     )}
                   </div>
                 )}
-                {wish.url && (
+                {/* Nothing to offer here (taken, or not a friend's list): the shop is the main action. */}
+                {shopLink && (!onReserve || (taken && !pool)) && (
                   <Button
                     asChild
                     size="lg"
-                    variant={onReserve && (!taken || pool) ? "outline" : "default"}
                     className="h-12 w-full rounded-2xl text-[15px]"
                   >
                     <a
-                      href={`/api/go?url=${encodeURIComponent(wish.url)}`}
+                      href={shopLink}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => onVisitProduct?.(wish)}
@@ -287,5 +351,36 @@ export function WishDetailDialog({
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The shop, as a square icon button next to the main action. */
+function ShopIconButton({
+  href,
+  domain,
+  onClick,
+}: {
+  href: string;
+  domain: string | null;
+  onClick?: () => void;
+}) {
+  return (
+    <Button
+      asChild
+      size="lg"
+      variant="outline"
+      className="h-12 w-12 shrink-0 rounded-2xl p-0"
+    >
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={onClick}
+        title={`Voir sur ${domain ?? "le site"}`}
+        aria-label={`Voir sur ${domain ?? "le site"}`}
+      >
+        <ArrowUpRight className="h-5 w-5" />
+      </a>
+    </Button>
   );
 }

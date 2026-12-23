@@ -140,9 +140,25 @@ function WishDetail() {
     close(() => router.push(`/gift-pool/${w.id}`));
   }
 
-  async function reserve() {
+  // "Offrir ce cadeau": alone (reserve it) or together (group gift).
+  function chooseHowToOffer() {
+    const owner = collection.user.name?.split(' ')[0] ?? 'La personne';
+    openOptions(
+      'Offrir ce cadeau',
+      [
+        { label: 'Seul : je le réserve', onPress: () => void reserve(true) },
+        { label: 'À plusieurs : on se cotise', onPress: openPool },
+      ],
+      { message: `${owner} ne saura pas qui l’offre.` }
+    );
+  }
+
+  async function reserve(chosen = false) {
     const owner = collection.user.name ?? 'Le propriétaire';
-    const ok = await confirm('Réserver ce cadeau ?', `Les autres verront que c'est vous qui l'offrez. ${owner} ne le saura pas.`, 'Réserver', false);
+    // Already chosen in "Offrir ce cadeau": no second confirmation.
+    const ok =
+      chosen ||
+      (await confirm('Réserver ce cadeau ?', `Les autres verront que c'est vous qui l'offrez. ${owner} ne le saura pas.`, 'Réserver', false));
     if (!ok) return;
     try {
       await reserveWish(w.id, user?.name ?? 'Un ami');
@@ -315,20 +331,27 @@ function WishDetail() {
               )}
             </View>
           )}
-          <View style={{ flexDirection: 'row', gap: Space.sm }}>
-            {w.url && (
-              <Button
-                title="Voir le produit"
-                iconRight={Icons.arrowUpRight}
-                variant={reservation === 'free' || pool ? 'outline' : 'primary'}
-                onPress={visitProduct}
-                style={{ flex: 1 }}
-              />
-            )}
-            {reservation === 'free' && <Button title="Réserver" icon={Icons.gift} onPress={() => void reserve()} style={{ flex: 1 }} />}
-            {pool && <Button title={poolAction(pool)} icon={Icons.people} onPress={openPool} style={{ flex: 1 }} />}
-          </View>
-          {reservation === 'free' && <Button title="Offrir à plusieurs" icon={Icons.people} variant="secondary" size="md" onPress={openPool} />}
+          {reservation === 'free' || pool ? (
+            // One main action, the shop as a round icon next to it.
+            <View style={{ flexDirection: 'row', gap: Space.sm }}>
+              {pool ? (
+                <Button title={poolAction(pool)} icon={Icons.people} onPress={openPool} style={{ flex: 1 }} />
+              ) : (
+                <Button title="Offrir ce cadeau" icon={Icons.gift} onPress={chooseHowToOffer} style={{ flex: 1 }} />
+              )}
+              {w.url && (
+                <Pressable
+                  onPress={visitProduct}
+                  style={styles.shopButton}
+                  accessibilityRole="link"
+                  accessibilityLabel={`Voir sur ${domain ?? 'le site'}`}>
+                  <Icon name={Icons.arrowUpRight} size={20} color={Colors.text} />
+                </Pressable>
+              )}
+            </View>
+          ) : (
+            w.url && <Button title="Voir le produit" iconRight={Icons.arrowUpRight} onPress={visitProduct} />
+          )}
         </View>
       )}
     </View>
@@ -412,6 +435,15 @@ const styles = StyleSheet.create({
     gap: Space.sm,
     paddingHorizontal: Space.lg,
     paddingTop: Space.md,
+  },
+  shopButton: {
+    width: 50,
+    height: 50,
+    borderRadius: Radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.borderStrong,
   },
   reservedNote: {
     flexDirection: 'row',
