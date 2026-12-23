@@ -20,7 +20,10 @@ const PROTECTED = [
   /^\/gift-pool(\/|$)/,
 ];
 
-const SESSION_COOKIES = ["next-auth.session-token", "__Secure-next-auth.session-token"];
+const SESSION_COOKIES = [
+  "next-auth.session-token",
+  "__Secure-next-auth.session-token",
+];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -32,8 +35,13 @@ export async function middleware(req: NextRequest) {
     const jwt = auth.slice(7).trim();
     const headers = new Headers(req.headers);
     const existing = req.headers.get("cookie");
-    const sessionCookies = SESSION_COOKIES.map((name) => `${name}=${jwt}`).join("; ");
-    headers.set("cookie", existing ? `${existing}; ${sessionCookies}` : sessionCookies);
+    const sessionCookies = SESSION_COOKIES.map((name) => `${name}=${jwt}`).join(
+      "; ",
+    );
+    headers.set(
+      "cookie",
+      existing ? `${existing}; ${sessionCookies}` : sessionCookies,
+    );
     return NextResponse.next({ request: { headers } });
   }
 
@@ -60,6 +68,7 @@ export const config = {
     "/collection/:path*",
     "/settings",
     "/add",
+    "/gift-pool/:path*",
     "/api/:path*",
   ],
 };

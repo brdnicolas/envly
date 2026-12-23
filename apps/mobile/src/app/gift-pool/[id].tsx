@@ -61,7 +61,7 @@ function GiftPoolContent() {
       {!data ? (
         error ? (
           <Txt color="text2" center style={{ padding: Space.xxl }}>
-            Ce cadeau commun n’existe pas, ou vous ne pouvez pas le voir.
+            Ce cadeau commun n’est pas disponible. Sur votre propre liste, il reste caché pour garder la surprise.
           </Txt>
         ) : (
           <ActivityIndicator color={Colors.text2} style={{ padding: Space.x4 }} />

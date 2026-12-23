@@ -82,11 +82,24 @@ export default function GiftPoolPage({
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    api(`/api/wishes/${id}/pool`)
-      .then(setData)
+    fetch(`/api/wishes/${id}/pool`)
+      .then(async (r) => {
+        if (r.status === 401) {
+          window.location.href = `/signin?callbackUrl=${encodeURIComponent(window.location.href)}`;
+          return;
+        }
+        if (r.status === 404) {
+          setError(
+            "Ce cadeau commun n’est pas disponible. Sur votre propre liste, il reste caché pour garder la surprise.",
+          );
+          return;
+        }
+        if (!r.ok) throw new Error();
+        setData(await r.json());
+      })
       .catch(() =>
         setError(
-          "Ce cadeau commun n’existe pas, ou vous ne pouvez pas le voir.",
+          "Impossible de charger le cadeau commun. Réessayez dans un instant.",
         ),
       );
   }, [id]);

@@ -3,9 +3,18 @@
 import { useState } from "react";
 import { ArrowUpRight, Check, Gift, Star, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { WishOptionsList } from "@/components/wish-options";
-import { CancelReservationButton, getReservationToken } from "@/components/reserve-dialog";
+import {
+  CancelReservationButton,
+  getReservationToken,
+} from "@/components/reserve-dialog";
 import { thumb } from "@/lib/image";
 
 type Wish = {
@@ -38,7 +47,10 @@ function domainOf(url: string | null) {
  * real-life shot.
  */
 function Stage({ wish }: { wish: Wish }) {
-  const known = wish.imageWidth && wish.imageHeight ? wish.imageWidth / wish.imageHeight : null;
+  const known =
+    wish.imageWidth && wish.imageHeight
+      ? wish.imageWidth / wish.imageHeight
+      : null;
   const [loaded, setLoaded] = useState<number | null>(null);
   const raw = known ?? loaded ?? 1;
   const ratio = Math.min(Math.max(raw, 0.72), 1.4);
@@ -61,7 +73,11 @@ function Stage({ wish }: { wish: Wish }) {
             if (w && h) setLoaded(w / h);
           }}
           onError={(e) => {
-            if (wish.imageOriginalUrl && e.currentTarget.src !== wish.imageOriginalUrl) e.currentTarget.src = wish.imageOriginalUrl;
+            if (
+              wish.imageOriginalUrl &&
+              e.currentTarget.src !== wish.imageOriginalUrl
+            )
+              e.currentTarget.src = wish.imageOriginalUrl;
           }}
           alt={wish.title}
           className={`absolute inset-0 h-full w-full object-cover ${wide ? "md:object-contain md:p-6" : ""}`}
@@ -80,7 +96,8 @@ function Stage({ wish }: { wish: Wish }) {
   );
 }
 
-const first = (name: string | null | undefined) => name?.trim().split(/\s+/)[0] || null;
+const first = (name: string | null | undefined) =>
+  name?.trim().split(/\s+/)[0] || null;
 
 /**
  * Everything about a friend's wish in one place: the product on a clean white stage (left on desktop, top on
@@ -131,9 +148,19 @@ export function WishDetailDialog({
               </DialogClose>
 
               <div className="space-y-2 md:pr-10">
-                {domain && <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{domain}</p>}
-                <DialogTitle className="text-xl font-semibold leading-snug tracking-tight md:text-2xl">{wish.title}</DialogTitle>
-                {wish.price != null && <p className="text-2xl font-semibold tabular-nums">{wish.price.toFixed(2).replace(".", ",")} €</p>}
+                {domain && (
+                  <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                    {domain}
+                  </p>
+                )}
+                <DialogTitle className="text-xl font-semibold leading-snug tracking-tight md:text-2xl">
+                  {wish.title}
+                </DialogTitle>
+                {wish.price != null && (
+                  <p className="text-2xl font-semibold tabular-nums">
+                    {wish.price.toFixed(2).replace(".", ",")} €
+                  </p>
+                )}
               </div>
 
               {/* Above the note: the giver must not miss the size / colour. */}
@@ -149,40 +176,68 @@ export function WishDetailDialog({
                   </DialogDescription>
                 </div>
               ) : (
-                <DialogDescription className="sr-only">Détails du souhait</DialogDescription>
+                <DialogDescription className="sr-only">
+                  Détails du souhait
+                </DialogDescription>
               )}
 
               <div className="mt-auto space-y-2.5 pt-2">
                 {nudge && onReserve && !taken && (
                   <div className="rounded-2xl border border-foreground/20 bg-foreground/5 px-4 py-3">
-                    <p className="text-sm font-semibold">Vous l’avez acheté ?</p>
-                    <p className="text-sm text-muted-foreground">Réservez-le pour que personne d’autre ne l’offre.</p>
+                    <p className="text-sm font-semibold">
+                      Vous l’avez acheté ?
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Réservez-le pour que personne d’autre ne l’offre.
+                    </p>
                   </div>
                 )}
                 {onReserve && !taken && (
-                  <Button size="lg" className="h-12 w-full rounded-2xl text-[15px]" onClick={() => onReserve(wish)}>
+                  <Button
+                    size="lg"
+                    className="h-12 w-full rounded-2xl text-[15px]"
+                    onClick={() => onReserve(wish)}
+                  >
                     <Gift className="h-4 w-4" /> Réserver ce cadeau
                   </Button>
                 )}
                 {onReserve && !taken && (
-                  <a
-                    href={`/gift-pool/${wish.id}`}
-                    className="flex h-10 w-full items-center justify-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  <Button
+                    asChild
+                    size="lg"
+                    variant="outline"
+                    className="h-12 w-full rounded-2xl text-[15px]"
                   >
-                    <Users className="h-4 w-4" /> Trop cher ? <span className="font-medium text-foreground underline-offset-4 hover:underline">Offrir à plusieurs</span>
-                  </a>
-                )}
-                {onReserve && taken && !wish.receivedAt && wish.reservation?.reservedBy?.startsWith("Cadeau commun") && (
-                  <Button asChild size="lg" variant="outline" className="h-12 w-full rounded-2xl text-[15px]">
                     <a href={`/gift-pool/${wish.id}`}>
-                      <Users className="h-4 w-4" /> Voir le cadeau commun
+                      <Users className="h-4 w-4" /> Offrir à plusieurs
                     </a>
                   </Button>
                 )}
+                {onReserve &&
+                  taken &&
+                  !wish.receivedAt &&
+                  wish.reservation?.reservedBy?.startsWith("Cadeau commun") && (
+                    <Button
+                      asChild
+                      size="lg"
+                      variant="outline"
+                      className="h-12 w-full rounded-2xl text-[15px]"
+                    >
+                      <a href={`/gift-pool/${wish.id}`}>
+                        <Users className="h-4 w-4" /> Voir le cadeau commun
+                      </a>
+                    </Button>
+                  )}
                 {onReserve && taken && (
                   <div className="flex items-center gap-2.5 rounded-2xl bg-muted/50 px-4 py-3.5 text-sm">
-                    {mine ? <Check className="h-4 w-4 text-emerald-500" /> : <Gift className="h-4 w-4 text-muted-foreground" />}
-                    <span className={`flex-1 ${mine ? "font-medium" : "text-muted-foreground"}`}>
+                    {mine ? (
+                      <Check className="h-4 w-4 text-emerald-500" />
+                    ) : (
+                      <Gift className="h-4 w-4 text-muted-foreground" />
+                    )}
+                    <span
+                      className={`flex-1 ${mine ? "font-medium" : "text-muted-foreground"}`}
+                    >
                       {mine
                         ? "Vous offrez ce cadeau"
                         : wish.receivedAt
@@ -214,7 +269,8 @@ export function WishDetailDialog({
                       rel="noopener noreferrer"
                       onClick={() => onVisitProduct?.(wish)}
                     >
-                      Voir sur {domain ?? "le site"} <ArrowUpRight className="h-4 w-4" />
+                      Voir sur {domain ?? "le site"}{" "}
+                      <ArrowUpRight className="h-4 w-4" />
                     </a>
                   </Button>
                 )}
