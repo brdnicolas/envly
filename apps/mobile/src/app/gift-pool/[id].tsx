@@ -30,7 +30,7 @@ type Pool = {
   note: string | null;
   closedAt: string | null;
   me: { amount: number; paid: boolean } | null;
-  participants: { user: Person; amount?: number; paid?: boolean }[];
+  participants: { user: Person; isOrganizer: boolean; amount?: number; paid?: boolean }[];
   payment: null | { payLink: string | null; iban: string | null; holder: string | null };
 };
 type PoolData = {
@@ -332,7 +332,11 @@ function PoolView({ data, pool, onChange }: { data: PoolData; pool: Pool; onChan
                   {p.user.name ?? 'Un ami'}
                 </Txt>
                 {p.amount != null && <Txt variant="subhead">{eur(p.amount)}</Txt>}
-                {pool.isOrganizer ? (
+                {p.isOrganizer ? (
+                  <Txt variant="caption" color="text3">
+                    Organisateur
+                  </Txt>
+                ) : pool.isOrganizer ? (
                   <Pressable
                     disabled={busy}
                     onPress={() => void run(() => api<PoolData>(base, { method: 'PATCH', body: { paid: { userId: p.user.id, paid: !p.paid } } }))}

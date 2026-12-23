@@ -41,7 +41,7 @@ type PoolData = {
     note: string | null;
     closedAt: string | null;
     me: { amount: number; paid: boolean } | null;
-    participants: { user: Person; amount?: number; paid?: boolean }[];
+    participants: { user: Person; isOrganizer: boolean; amount?: number; paid?: boolean }[];
     payment: null | {
       payLink: string | null;
       iban: string | null;
@@ -502,7 +502,9 @@ function PoolView({
                 {p.amount != null && (
                   <span className="text-sm tabular-nums">{eur(p.amount)}</span>
                 )}
-                {pool.isOrganizer ? (
+                {p.isOrganizer ? (
+                  <span className="text-xs text-muted-foreground">Organisateur</span>
+                ) : pool.isOrganizer ? (
                   <button
                     type="button"
                     disabled={busy}

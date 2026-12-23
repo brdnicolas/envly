@@ -183,7 +183,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
       userId?: unknown;
       paid?: unknown;
     };
-    if (typeof who !== "string")
+    if (typeof who !== "string" || who === pool.organizerId)
       return NextResponse.json({ error: "userId required" }, { status: 400 });
     await prisma.giftPledge.updateMany({
       where: { poolId: pool.id, userId: who },

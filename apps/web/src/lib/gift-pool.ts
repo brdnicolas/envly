@@ -212,6 +212,8 @@ export async function poolView(wish: PoolWish, userId: string) {
   }
 
   const isOrganizer = pool.organizerId === userId;
+  // The organizer's own share is already with them: nothing to send, nothing to tick.
+  const isPaid = (p: { userId: string; paidAt: Date | null }) => p.userId === pool.organizerId || !!p.paidAt;
   const mine = pool.pledges.find((p) => p.userId === userId);
   const insider = isOrganizer || !!mine;
   const iban = decryptIban(pool.ibanEnc);
@@ -224,16 +226,15 @@ export async function poolView(wish: PoolWish, userId: string) {
       isOrganizer,
       target: pool.target ?? wish.price,
       collected: round(pool.pledges.reduce((s, p) => s + p.amount, 0)),
-      paid: round(
-        pool.pledges.reduce((s, p) => s + (p.paidAt ? p.amount : 0), 0),
-      ),
+      paid: round(pool.pledges.reduce((s, p) => s + (isPaid(p) ? p.amount : 0), 0)),
       note: pool.note,
       closedAt: pool.closedAt,
-      me: mine ? { amount: mine.amount, paid: !!mine.paidAt } : null,
+      me: mine ? { amount: mine.amount, paid: isPaid(mine) } : null,
       // Everyone sees who's in; amounts and payment state only for the people taking part.
       participants: pool.pledges.map((p) => ({
         user: p.user,
-        ...(insider && { amount: p.amount, paid: !!p.paidAt }),
+        isOrganizer: p.userId === pool.organizerId,
+        ...(insider && { amount: p.amount, paid: isPaid(p) }),
       })),
       payment: insider
         ? {
