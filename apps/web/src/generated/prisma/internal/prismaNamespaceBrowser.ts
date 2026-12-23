@@ -69,7 +69,9 @@ export const ModelName = {
   SecretSantaMember: 'SecretSantaMember',
   PushToken: 'PushToken',
   UserBlock: 'UserBlock',
-  Report: 'Report'
+  Report: 'Report',
+  GiftPool: 'GiftPool',
+  GiftPledge: 'GiftPledge'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -339,6 +341,35 @@ export const ReportScalarFieldEnum = {
 } as const
 
 export type ReportScalarFieldEnum = (typeof ReportScalarFieldEnum)[keyof typeof ReportScalarFieldEnum]
+
+
+export const GiftPoolScalarFieldEnum = {
+  id: 'id',
+  wishId: 'wishId',
+  organizerId: 'organizerId',
+  target: 'target',
+  payLink: 'payLink',
+  ibanEnc: 'ibanEnc',
+  holder: 'holder',
+  note: 'note',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GiftPoolScalarFieldEnum = (typeof GiftPoolScalarFieldEnum)[keyof typeof GiftPoolScalarFieldEnum]
+
+
+export const GiftPledgeScalarFieldEnum = {
+  id: 'id',
+  poolId: 'poolId',
+  userId: 'userId',
+  amount: 'amount',
+  paidAt: 'paidAt',
+  createdAt: 'createdAt'
+} as const
+
+export type GiftPledgeScalarFieldEnum = (typeof GiftPledgeScalarFieldEnum)[keyof typeof GiftPledgeScalarFieldEnum]
 
 
 export const SortOrder = {

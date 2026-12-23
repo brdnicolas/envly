@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Check, Gift, Star, X } from "lucide-react";
+import { ArrowUpRight, Check, Gift, Star, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { WishOptionsList } from "@/components/wish-options";
@@ -162,6 +162,21 @@ export function WishDetailDialog({
                 {onReserve && !taken && (
                   <Button size="lg" className="h-12 w-full rounded-2xl text-[15px]" onClick={() => onReserve(wish)}>
                     <Gift className="h-4 w-4" /> Réserver ce cadeau
+                  </Button>
+                )}
+                {onReserve && !taken && (
+                  <a
+                    href={`/gift-pool/${wish.id}`}
+                    className="flex h-10 w-full items-center justify-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    <Users className="h-4 w-4" /> Trop cher ? <span className="font-medium text-foreground underline-offset-4 hover:underline">Offrir à plusieurs</span>
+                  </a>
+                )}
+                {onReserve && taken && !wish.receivedAt && wish.reservation?.reservedBy?.startsWith("Cadeau commun") && (
+                  <Button asChild size="lg" variant="outline" className="h-12 w-full rounded-2xl text-[15px]">
+                    <a href={`/gift-pool/${wish.id}`}>
+                      <Users className="h-4 w-4" /> Voir le cadeau commun
+                    </a>
                   </Button>
                 )}
                 {onReserve && taken && (

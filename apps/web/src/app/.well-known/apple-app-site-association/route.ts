@@ -19,6 +19,7 @@ export function GET() {
               { "/": "/u/*", comment: "Public profiles" },
               { "/": "/s/*", comment: "Secret Santa invitations" },
               { "/": "/collection/*", comment: "My lists" },
+              { "/": "/gift-pool/*", comment: "Group gifts" },
             ],
           },
         ],

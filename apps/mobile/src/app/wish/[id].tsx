@@ -20,6 +20,9 @@ import { openOptions } from '@/lib/options';
 import { cancelReservation, reserveWish, useMyReservations } from '@/lib/reservations';
 import type { CollectionDetail, Wish } from '@/lib/types';
 
+/** Double-tap timing, read in an event handler (never during render). */
+const timestamp = () => Date.now();
+
 type ReservationState = 'free' | 'mine' | 'taken' | 'received';
 
 /**
@@ -119,7 +122,7 @@ function WishDetail() {
 
   function onImagePress() {
     if (isFriend) return;
-    const now = Date.now();
+    const now = timestamp();
     if (now - lastTap.current < 280) {
       lastTap.current = 0;
       if (!w.isPriority) setBurst((b) => b + 1);
@@ -127,6 +130,11 @@ function WishDetail() {
     } else {
       lastTap.current = now;
     }
+  }
+
+  // Group gift: its own sheet, opened once this one is gone.
+  function openPool() {
+    close(() => router.push(`/gift-pool/${w.id}`));
   }
 
   async function reserve() {
@@ -315,6 +323,17 @@ function WishDetail() {
             )}
             {reservation === 'free' && <Button title="Réserver" icon={Icons.gift} onPress={() => void reserve()} style={{ flex: 1 }} />}
           </View>
+          {reservation === 'free' && (
+            <Pressable onPress={openPool} hitSlop={6} style={styles.poolLink} accessibilityRole="button">
+              <Icon name={Icons.people} size={15} color={Colors.text2} />
+              <Txt variant="subhead" color="text2">
+                Trop cher ? <Txt variant="subhead">Offrir à plusieurs</Txt>
+              </Txt>
+            </Pressable>
+          )}
+          {reservation === 'taken' && reservedBy?.startsWith('Cadeau commun') && (
+            <Button title="Voir le cadeau commun" icon={Icons.people} variant="outline" onPress={openPool} />
+          )}
         </View>
       )}
     </View>
@@ -399,6 +418,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.lg,
     paddingTop: Space.md,
   },
+  poolLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.xs, paddingVertical: Space.xs },
   reservedNote: {
     flexDirection: 'row',
     alignItems: 'center',

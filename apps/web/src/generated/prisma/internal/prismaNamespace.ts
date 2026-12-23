@@ -402,7 +402,9 @@ export const ModelName = {
   SecretSantaMember: 'SecretSantaMember',
   PushToken: 'PushToken',
   UserBlock: 'UserBlock',
-  Report: 'Report'
+  Report: 'Report',
+  GiftPool: 'GiftPool',
+  GiftPledge: 'GiftPledge'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -418,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "account" | "session" | "verificationToken" | "passwordResetToken" | "user" | "collection" | "wish" | "affiliateClick" | "reservation" | "userFollow" | "collectionFollow" | "collectionCollaborator" | "notification" | "secretSanta" | "secretSantaMessage" | "secretSantaMember" | "pushToken" | "userBlock" | "report"
+    modelProps: "account" | "session" | "verificationToken" | "passwordResetToken" | "user" | "collection" | "wish" | "affiliateClick" | "reservation" | "userFollow" | "collectionFollow" | "collectionCollaborator" | "notification" | "secretSanta" | "secretSantaMessage" | "secretSantaMember" | "pushToken" | "userBlock" | "report" | "giftPool" | "giftPledge"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1828,6 +1830,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    GiftPool: {
+      payload: Prisma.$GiftPoolPayload<ExtArgs>
+      fields: Prisma.GiftPoolFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GiftPoolFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPoolPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GiftPoolFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPoolPayload>
+        }
+        findFirst: {
+          args: Prisma.GiftPoolFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPoolPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GiftPoolFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPoolPayload>
+        }
+        findMany: {
+          args: Prisma.GiftPoolFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPoolPayload>[]
+        }
+        create: {
+          args: Prisma.GiftPoolCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPoolPayload>
+        }
+        createMany: {
+          args: Prisma.GiftPoolCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GiftPoolCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPoolPayload>[]
+        }
+        delete: {
+          args: Prisma.GiftPoolDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPoolPayload>
+        }
+        update: {
+          args: Prisma.GiftPoolUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPoolPayload>
+        }
+        deleteMany: {
+          args: Prisma.GiftPoolDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GiftPoolUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GiftPoolUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPoolPayload>[]
+        }
+        upsert: {
+          args: Prisma.GiftPoolUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPoolPayload>
+        }
+        aggregate: {
+          args: Prisma.GiftPoolAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGiftPool>
+        }
+        groupBy: {
+          args: Prisma.GiftPoolGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GiftPoolGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GiftPoolCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GiftPoolCountAggregateOutputType> | number
+        }
+      }
+    }
+    GiftPledge: {
+      payload: Prisma.$GiftPledgePayload<ExtArgs>
+      fields: Prisma.GiftPledgeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GiftPledgeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPledgePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GiftPledgeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPledgePayload>
+        }
+        findFirst: {
+          args: Prisma.GiftPledgeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPledgePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GiftPledgeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPledgePayload>
+        }
+        findMany: {
+          args: Prisma.GiftPledgeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPledgePayload>[]
+        }
+        create: {
+          args: Prisma.GiftPledgeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPledgePayload>
+        }
+        createMany: {
+          args: Prisma.GiftPledgeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GiftPledgeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPledgePayload>[]
+        }
+        delete: {
+          args: Prisma.GiftPledgeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPledgePayload>
+        }
+        update: {
+          args: Prisma.GiftPledgeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPledgePayload>
+        }
+        deleteMany: {
+          args: Prisma.GiftPledgeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GiftPledgeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GiftPledgeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPledgePayload>[]
+        }
+        upsert: {
+          args: Prisma.GiftPledgeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftPledgePayload>
+        }
+        aggregate: {
+          args: Prisma.GiftPledgeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGiftPledge>
+        }
+        groupBy: {
+          args: Prisma.GiftPledgeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GiftPledgeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GiftPledgeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GiftPledgeCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2118,6 +2268,35 @@ export const ReportScalarFieldEnum = {
 } as const
 
 export type ReportScalarFieldEnum = (typeof ReportScalarFieldEnum)[keyof typeof ReportScalarFieldEnum]
+
+
+export const GiftPoolScalarFieldEnum = {
+  id: 'id',
+  wishId: 'wishId',
+  organizerId: 'organizerId',
+  target: 'target',
+  payLink: 'payLink',
+  ibanEnc: 'ibanEnc',
+  holder: 'holder',
+  note: 'note',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GiftPoolScalarFieldEnum = (typeof GiftPoolScalarFieldEnum)[keyof typeof GiftPoolScalarFieldEnum]
+
+
+export const GiftPledgeScalarFieldEnum = {
+  id: 'id',
+  poolId: 'poolId',
+  userId: 'userId',
+  amount: 'amount',
+  paidAt: 'paidAt',
+  createdAt: 'createdAt'
+} as const
+
+export type GiftPledgeScalarFieldEnum = (typeof GiftPledgeScalarFieldEnum)[keyof typeof GiftPledgeScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2434,6 +2613,8 @@ export type GlobalOmitConfig = {
   pushToken?: Prisma.PushTokenOmit
   userBlock?: Prisma.UserBlockOmit
   report?: Prisma.ReportOmit
+  giftPool?: Prisma.GiftPoolOmit
+  giftPledge?: Prisma.GiftPledgeOmit
 }
 
 /* Types for Logging */

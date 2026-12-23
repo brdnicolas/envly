@@ -103,6 +103,7 @@ function App() {
             <Stack.Screen name="collection-members" options={SHEET} />
             <Stack.Screen name="santa/exclusion" options={SHEET} />
             <Stack.Screen name="wish/[id]" options={SHEET} />
+            <Stack.Screen name="gift-pool/[id]" options={SHEET} />
             <Stack.Screen name="add" options={SHEET} />
             <Stack.Screen name="new-collection" options={SHEET} />
           </Stack.Protected>

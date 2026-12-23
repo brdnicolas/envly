@@ -301,6 +301,8 @@ export type UserWhereInput = {
   blockedBy?: Prisma.UserBlockListRelationFilter
   reportsMade?: Prisma.ReportListRelationFilter
   reportsReceived?: Prisma.ReportListRelationFilter
+  organizedPools?: Prisma.GiftPoolListRelationFilter
+  giftPledges?: Prisma.GiftPledgeListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -334,6 +336,8 @@ export type UserOrderByWithRelationInput = {
   blockedBy?: Prisma.UserBlockOrderByRelationAggregateInput
   reportsMade?: Prisma.ReportOrderByRelationAggregateInput
   reportsReceived?: Prisma.ReportOrderByRelationAggregateInput
+  organizedPools?: Prisma.GiftPoolOrderByRelationAggregateInput
+  giftPledges?: Prisma.GiftPledgeOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -370,6 +374,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   blockedBy?: Prisma.UserBlockListRelationFilter
   reportsMade?: Prisma.ReportListRelationFilter
   reportsReceived?: Prisma.ReportListRelationFilter
+  organizedPools?: Prisma.GiftPoolListRelationFilter
+  giftPledges?: Prisma.GiftPledgeListRelationFilter
 }, "id" | "email" | "slug">
 
 export type UserOrderByWithAggregationInput = {
@@ -443,6 +449,8 @@ export type UserCreateInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -476,6 +484,8 @@ export type UserUncheckedCreateInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -509,6 +519,8 @@ export type UserUpdateInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -542,6 +554,8 @@ export type UserUncheckedUpdateInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -906,6 +920,34 @@ export type UserUpdateOneRequiredWithoutReportsReceivedNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportsReceivedInput, Prisma.UserUpdateWithoutReportsReceivedInput>, Prisma.UserUncheckedUpdateWithoutReportsReceivedInput>
 }
 
+export type UserCreateNestedOneWithoutOrganizedPoolsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOrganizedPoolsInput, Prisma.UserUncheckedCreateWithoutOrganizedPoolsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOrganizedPoolsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutOrganizedPoolsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOrganizedPoolsInput, Prisma.UserUncheckedCreateWithoutOrganizedPoolsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOrganizedPoolsInput
+  upsert?: Prisma.UserUpsertWithoutOrganizedPoolsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOrganizedPoolsInput, Prisma.UserUpdateWithoutOrganizedPoolsInput>, Prisma.UserUncheckedUpdateWithoutOrganizedPoolsInput>
+}
+
+export type UserCreateNestedOneWithoutGiftPledgesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGiftPledgesInput, Prisma.UserUncheckedCreateWithoutGiftPledgesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGiftPledgesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutGiftPledgesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGiftPledgesInput, Prisma.UserUncheckedCreateWithoutGiftPledgesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGiftPledgesInput
+  upsert?: Prisma.UserUpsertWithoutGiftPledgesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGiftPledgesInput, Prisma.UserUpdateWithoutGiftPledgesInput>, Prisma.UserUncheckedUpdateWithoutGiftPledgesInput>
+}
+
 export type UserCreateWithoutAccountsInput = {
   id?: string
   name?: string | null
@@ -936,6 +978,8 @@ export type UserCreateWithoutAccountsInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -968,6 +1012,8 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -1016,6 +1062,8 @@ export type UserUpdateWithoutAccountsInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -1048,6 +1096,8 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -1080,6 +1130,8 @@ export type UserCreateWithoutSessionsInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1112,6 +1164,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1160,6 +1214,8 @@ export type UserUpdateWithoutSessionsInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1192,6 +1248,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCollectionsInput = {
@@ -1224,6 +1282,8 @@ export type UserCreateWithoutCollectionsInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCollectionsInput = {
@@ -1256,6 +1316,8 @@ export type UserUncheckedCreateWithoutCollectionsInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCollectionsInput = {
@@ -1304,6 +1366,8 @@ export type UserUpdateWithoutCollectionsInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCollectionsInput = {
@@ -1336,6 +1400,8 @@ export type UserUncheckedUpdateWithoutCollectionsInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedWishesInput = {
@@ -1368,6 +1434,8 @@ export type UserCreateWithoutCreatedWishesInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedWishesInput = {
@@ -1400,6 +1468,8 @@ export type UserUncheckedCreateWithoutCreatedWishesInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedWishesInput = {
@@ -1448,6 +1518,8 @@ export type UserUpdateWithoutCreatedWishesInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedWishesInput = {
@@ -1480,6 +1552,8 @@ export type UserUncheckedUpdateWithoutCreatedWishesInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFollowingInput = {
@@ -1512,6 +1586,8 @@ export type UserCreateWithoutFollowingInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFollowingInput = {
@@ -1544,6 +1620,8 @@ export type UserUncheckedCreateWithoutFollowingInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFollowingInput = {
@@ -1581,6 +1659,8 @@ export type UserCreateWithoutFollowersInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFollowersInput = {
@@ -1613,6 +1693,8 @@ export type UserUncheckedCreateWithoutFollowersInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFollowersInput = {
@@ -1661,6 +1743,8 @@ export type UserUpdateWithoutFollowingInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFollowingInput = {
@@ -1693,6 +1777,8 @@ export type UserUncheckedUpdateWithoutFollowingInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutFollowersInput = {
@@ -1736,6 +1822,8 @@ export type UserUpdateWithoutFollowersInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFollowersInput = {
@@ -1768,6 +1856,8 @@ export type UserUncheckedUpdateWithoutFollowersInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCollectionFollowsInput = {
@@ -1800,6 +1890,8 @@ export type UserCreateWithoutCollectionFollowsInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCollectionFollowsInput = {
@@ -1832,6 +1924,8 @@ export type UserUncheckedCreateWithoutCollectionFollowsInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCollectionFollowsInput = {
@@ -1880,6 +1974,8 @@ export type UserUpdateWithoutCollectionFollowsInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCollectionFollowsInput = {
@@ -1912,6 +2008,8 @@ export type UserUncheckedUpdateWithoutCollectionFollowsInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCollaborationsInput = {
@@ -1944,6 +2042,8 @@ export type UserCreateWithoutCollaborationsInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCollaborationsInput = {
@@ -1976,6 +2076,8 @@ export type UserUncheckedCreateWithoutCollaborationsInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCollaborationsInput = {
@@ -2024,6 +2126,8 @@ export type UserUpdateWithoutCollaborationsInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCollaborationsInput = {
@@ -2056,6 +2160,8 @@ export type UserUncheckedUpdateWithoutCollaborationsInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -2088,6 +2194,8 @@ export type UserCreateWithoutNotificationsInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -2120,6 +2228,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -2168,6 +2278,8 @@ export type UserUpdateWithoutNotificationsInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -2200,6 +2312,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOrganizedSantasInput = {
@@ -2232,6 +2346,8 @@ export type UserCreateWithoutOrganizedSantasInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganizedSantasInput = {
@@ -2264,6 +2380,8 @@ export type UserUncheckedCreateWithoutOrganizedSantasInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganizedSantasInput = {
@@ -2312,6 +2430,8 @@ export type UserUpdateWithoutOrganizedSantasInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizedSantasInput = {
@@ -2344,6 +2464,8 @@ export type UserUncheckedUpdateWithoutOrganizedSantasInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSantaMembershipsInput = {
@@ -2376,6 +2498,8 @@ export type UserCreateWithoutSantaMembershipsInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSantaMembershipsInput = {
@@ -2408,6 +2532,8 @@ export type UserUncheckedCreateWithoutSantaMembershipsInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSantaMembershipsInput = {
@@ -2445,6 +2571,8 @@ export type UserCreateWithoutSantaGiftsInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSantaGiftsInput = {
@@ -2477,6 +2605,8 @@ export type UserUncheckedCreateWithoutSantaGiftsInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSantaGiftsInput = {
@@ -2525,6 +2655,8 @@ export type UserUpdateWithoutSantaMembershipsInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSantaMembershipsInput = {
@@ -2557,6 +2689,8 @@ export type UserUncheckedUpdateWithoutSantaMembershipsInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutSantaGiftsInput = {
@@ -2600,6 +2734,8 @@ export type UserUpdateWithoutSantaGiftsInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSantaGiftsInput = {
@@ -2632,6 +2768,8 @@ export type UserUncheckedUpdateWithoutSantaGiftsInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPushTokensInput = {
@@ -2664,6 +2802,8 @@ export type UserCreateWithoutPushTokensInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPushTokensInput = {
@@ -2696,6 +2836,8 @@ export type UserUncheckedCreateWithoutPushTokensInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPushTokensInput = {
@@ -2744,6 +2886,8 @@ export type UserUpdateWithoutPushTokensInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPushTokensInput = {
@@ -2776,6 +2920,8 @@ export type UserUncheckedUpdateWithoutPushTokensInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBlockingInput = {
@@ -2808,6 +2954,8 @@ export type UserCreateWithoutBlockingInput = {
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBlockingInput = {
@@ -2840,6 +2988,8 @@ export type UserUncheckedCreateWithoutBlockingInput = {
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBlockingInput = {
@@ -2877,6 +3027,8 @@ export type UserCreateWithoutBlockedByInput = {
   blocking?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBlockedByInput = {
@@ -2909,6 +3061,8 @@ export type UserUncheckedCreateWithoutBlockedByInput = {
   blocking?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBlockedByInput = {
@@ -2957,6 +3111,8 @@ export type UserUpdateWithoutBlockingInput = {
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBlockingInput = {
@@ -2989,6 +3145,8 @@ export type UserUncheckedUpdateWithoutBlockingInput = {
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutBlockedByInput = {
@@ -3032,6 +3190,8 @@ export type UserUpdateWithoutBlockedByInput = {
   blocking?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBlockedByInput = {
@@ -3064,6 +3224,8 @@ export type UserUncheckedUpdateWithoutBlockedByInput = {
   blocking?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReportsMadeInput = {
@@ -3096,6 +3258,8 @@ export type UserCreateWithoutReportsMadeInput = {
   blocking?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReportsMadeInput = {
@@ -3128,6 +3292,8 @@ export type UserUncheckedCreateWithoutReportsMadeInput = {
   blocking?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReportsMadeInput = {
@@ -3165,6 +3331,8 @@ export type UserCreateWithoutReportsReceivedInput = {
   blocking?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
   blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReportsReceivedInput = {
@@ -3197,6 +3365,8 @@ export type UserUncheckedCreateWithoutReportsReceivedInput = {
   blocking?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
   blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
   reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReportsReceivedInput = {
@@ -3245,6 +3415,8 @@ export type UserUpdateWithoutReportsMadeInput = {
   blocking?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportsMadeInput = {
@@ -3277,6 +3449,8 @@ export type UserUncheckedUpdateWithoutReportsMadeInput = {
   blocking?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReportsReceivedInput = {
@@ -3320,6 +3494,8 @@ export type UserUpdateWithoutReportsReceivedInput = {
   blocking?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
   blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportsReceivedInput = {
@@ -3352,6 +3528,312 @@ export type UserUncheckedUpdateWithoutReportsReceivedInput = {
   blocking?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
   blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
   reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutOrganizedPoolsInput = {
+  id?: string
+  name?: string | null
+  email?: string | null
+  emailVerified?: Date | string | null
+  image?: string | null
+  description?: string | null
+  password?: string | null
+  slug?: string | null
+  birthdayDay?: number | null
+  birthdayMonth?: number | null
+  birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
+  createdAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
+  followers?: Prisma.UserFollowCreateNestedManyWithoutFollowingInput
+  following?: Prisma.UserFollowCreateNestedManyWithoutFollowerInput
+  collectionFollows?: Prisma.CollectionFollowCreateNestedManyWithoutUserInput
+  collaborations?: Prisma.CollectionCollaboratorCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  createdWishes?: Prisma.WishCreateNestedManyWithoutCreatorInput
+  organizedSantas?: Prisma.SecretSantaCreateNestedManyWithoutOrganizerInput
+  santaMemberships?: Prisma.SecretSantaMemberCreateNestedManyWithoutUserInput
+  santaGifts?: Prisma.SecretSantaMemberCreateNestedManyWithoutGiftToInput
+  pushTokens?: Prisma.PushTokenCreateNestedManyWithoutUserInput
+  blocking?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  giftPledges?: Prisma.GiftPledgeCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutOrganizedPoolsInput = {
+  id?: string
+  name?: string | null
+  email?: string | null
+  emailVerified?: Date | string | null
+  image?: string | null
+  description?: string | null
+  password?: string | null
+  slug?: string | null
+  birthdayDay?: number | null
+  birthdayMonth?: number | null
+  birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
+  createdAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
+  followers?: Prisma.UserFollowUncheckedCreateNestedManyWithoutFollowingInput
+  following?: Prisma.UserFollowUncheckedCreateNestedManyWithoutFollowerInput
+  collectionFollows?: Prisma.CollectionFollowUncheckedCreateNestedManyWithoutUserInput
+  collaborations?: Prisma.CollectionCollaboratorUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  createdWishes?: Prisma.WishUncheckedCreateNestedManyWithoutCreatorInput
+  organizedSantas?: Prisma.SecretSantaUncheckedCreateNestedManyWithoutOrganizerInput
+  santaMemberships?: Prisma.SecretSantaMemberUncheckedCreateNestedManyWithoutUserInput
+  santaGifts?: Prisma.SecretSantaMemberUncheckedCreateNestedManyWithoutGiftToInput
+  pushTokens?: Prisma.PushTokenUncheckedCreateNestedManyWithoutUserInput
+  blocking?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  giftPledges?: Prisma.GiftPledgeUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutOrganizedPoolsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutOrganizedPoolsInput, Prisma.UserUncheckedCreateWithoutOrganizedPoolsInput>
+}
+
+export type UserUpsertWithoutOrganizedPoolsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutOrganizedPoolsInput, Prisma.UserUncheckedUpdateWithoutOrganizedPoolsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutOrganizedPoolsInput, Prisma.UserUncheckedCreateWithoutOrganizedPoolsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutOrganizedPoolsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutOrganizedPoolsInput, Prisma.UserUncheckedUpdateWithoutOrganizedPoolsInput>
+}
+
+export type UserUpdateWithoutOrganizedPoolsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
+  followers?: Prisma.UserFollowUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.UserFollowUpdateManyWithoutFollowerNestedInput
+  collectionFollows?: Prisma.CollectionFollowUpdateManyWithoutUserNestedInput
+  collaborations?: Prisma.CollectionCollaboratorUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  createdWishes?: Prisma.WishUpdateManyWithoutCreatorNestedInput
+  organizedSantas?: Prisma.SecretSantaUpdateManyWithoutOrganizerNestedInput
+  santaMemberships?: Prisma.SecretSantaMemberUpdateManyWithoutUserNestedInput
+  santaGifts?: Prisma.SecretSantaMemberUpdateManyWithoutGiftToNestedInput
+  pushTokens?: Prisma.PushTokenUpdateManyWithoutUserNestedInput
+  blocking?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  giftPledges?: Prisma.GiftPledgeUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutOrganizedPoolsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
+  followers?: Prisma.UserFollowUncheckedUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.UserFollowUncheckedUpdateManyWithoutFollowerNestedInput
+  collectionFollows?: Prisma.CollectionFollowUncheckedUpdateManyWithoutUserNestedInput
+  collaborations?: Prisma.CollectionCollaboratorUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  createdWishes?: Prisma.WishUncheckedUpdateManyWithoutCreatorNestedInput
+  organizedSantas?: Prisma.SecretSantaUncheckedUpdateManyWithoutOrganizerNestedInput
+  santaMemberships?: Prisma.SecretSantaMemberUncheckedUpdateManyWithoutUserNestedInput
+  santaGifts?: Prisma.SecretSantaMemberUncheckedUpdateManyWithoutGiftToNestedInput
+  pushTokens?: Prisma.PushTokenUncheckedUpdateManyWithoutUserNestedInput
+  blocking?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  giftPledges?: Prisma.GiftPledgeUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutGiftPledgesInput = {
+  id?: string
+  name?: string | null
+  email?: string | null
+  emailVerified?: Date | string | null
+  image?: string | null
+  description?: string | null
+  password?: string | null
+  slug?: string | null
+  birthdayDay?: number | null
+  birthdayMonth?: number | null
+  birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
+  createdAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
+  followers?: Prisma.UserFollowCreateNestedManyWithoutFollowingInput
+  following?: Prisma.UserFollowCreateNestedManyWithoutFollowerInput
+  collectionFollows?: Prisma.CollectionFollowCreateNestedManyWithoutUserInput
+  collaborations?: Prisma.CollectionCollaboratorCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  createdWishes?: Prisma.WishCreateNestedManyWithoutCreatorInput
+  organizedSantas?: Prisma.SecretSantaCreateNestedManyWithoutOrganizerInput
+  santaMemberships?: Prisma.SecretSantaMemberCreateNestedManyWithoutUserInput
+  santaGifts?: Prisma.SecretSantaMemberCreateNestedManyWithoutGiftToInput
+  pushTokens?: Prisma.PushTokenCreateNestedManyWithoutUserInput
+  blocking?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolCreateNestedManyWithoutOrganizerInput
+}
+
+export type UserUncheckedCreateWithoutGiftPledgesInput = {
+  id?: string
+  name?: string | null
+  email?: string | null
+  emailVerified?: Date | string | null
+  image?: string | null
+  description?: string | null
+  password?: string | null
+  slug?: string | null
+  birthdayDay?: number | null
+  birthdayMonth?: number | null
+  birthdayAskedAt?: Date | string | null
+  onboardedAt?: Date | string | null
+  createdAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
+  followers?: Prisma.UserFollowUncheckedCreateNestedManyWithoutFollowingInput
+  following?: Prisma.UserFollowUncheckedCreateNestedManyWithoutFollowerInput
+  collectionFollows?: Prisma.CollectionFollowUncheckedCreateNestedManyWithoutUserInput
+  collaborations?: Prisma.CollectionCollaboratorUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  createdWishes?: Prisma.WishUncheckedCreateNestedManyWithoutCreatorInput
+  organizedSantas?: Prisma.SecretSantaUncheckedCreateNestedManyWithoutOrganizerInput
+  santaMemberships?: Prisma.SecretSantaMemberUncheckedCreateNestedManyWithoutUserInput
+  santaGifts?: Prisma.SecretSantaMemberUncheckedCreateNestedManyWithoutGiftToInput
+  pushTokens?: Prisma.PushTokenUncheckedCreateNestedManyWithoutUserInput
+  blocking?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedUserInput
+  organizedPools?: Prisma.GiftPoolUncheckedCreateNestedManyWithoutOrganizerInput
+}
+
+export type UserCreateOrConnectWithoutGiftPledgesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGiftPledgesInput, Prisma.UserUncheckedCreateWithoutGiftPledgesInput>
+}
+
+export type UserUpsertWithoutGiftPledgesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGiftPledgesInput, Prisma.UserUncheckedUpdateWithoutGiftPledgesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGiftPledgesInput, Prisma.UserUncheckedCreateWithoutGiftPledgesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGiftPledgesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGiftPledgesInput, Prisma.UserUncheckedUpdateWithoutGiftPledgesInput>
+}
+
+export type UserUpdateWithoutGiftPledgesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
+  followers?: Prisma.UserFollowUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.UserFollowUpdateManyWithoutFollowerNestedInput
+  collectionFollows?: Prisma.CollectionFollowUpdateManyWithoutUserNestedInput
+  collaborations?: Prisma.CollectionCollaboratorUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  createdWishes?: Prisma.WishUpdateManyWithoutCreatorNestedInput
+  organizedSantas?: Prisma.SecretSantaUpdateManyWithoutOrganizerNestedInput
+  santaMemberships?: Prisma.SecretSantaMemberUpdateManyWithoutUserNestedInput
+  santaGifts?: Prisma.SecretSantaMemberUpdateManyWithoutGiftToNestedInput
+  pushTokens?: Prisma.PushTokenUpdateManyWithoutUserNestedInput
+  blocking?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUpdateManyWithoutOrganizerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGiftPledgesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthdayDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  birthdayMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  birthdayAskedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
+  followers?: Prisma.UserFollowUncheckedUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.UserFollowUncheckedUpdateManyWithoutFollowerNestedInput
+  collectionFollows?: Prisma.CollectionFollowUncheckedUpdateManyWithoutUserNestedInput
+  collaborations?: Prisma.CollectionCollaboratorUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  createdWishes?: Prisma.WishUncheckedUpdateManyWithoutCreatorNestedInput
+  organizedSantas?: Prisma.SecretSantaUncheckedUpdateManyWithoutOrganizerNestedInput
+  santaMemberships?: Prisma.SecretSantaMemberUncheckedUpdateManyWithoutUserNestedInput
+  santaGifts?: Prisma.SecretSantaMemberUncheckedUpdateManyWithoutGiftToNestedInput
+  pushTokens?: Prisma.PushTokenUncheckedUpdateManyWithoutUserNestedInput
+  blocking?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutReportedUserNestedInput
+  organizedPools?: Prisma.GiftPoolUncheckedUpdateManyWithoutOrganizerNestedInput
 }
 
 
@@ -3377,6 +3859,8 @@ export type UserCountOutputType = {
   blockedBy: number
   reportsMade: number
   reportsReceived: number
+  organizedPools: number
+  giftPledges: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3397,6 +3881,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   blockedBy?: boolean | UserCountOutputTypeCountBlockedByArgs
   reportsMade?: boolean | UserCountOutputTypeCountReportsMadeArgs
   reportsReceived?: boolean | UserCountOutputTypeCountReportsReceivedArgs
+  organizedPools?: boolean | UserCountOutputTypeCountOrganizedPoolsArgs
+  giftPledges?: boolean | UserCountOutputTypeCountGiftPledgesArgs
 }
 
 /**
@@ -3528,6 +4014,20 @@ export type UserCountOutputTypeCountReportsReceivedArgs<ExtArgs extends runtime.
   where?: Prisma.ReportWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountOrganizedPoolsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GiftPoolWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountGiftPledgesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GiftPledgeWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3560,6 +4060,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   blockedBy?: boolean | Prisma.User$blockedByArgs<ExtArgs>
   reportsMade?: boolean | Prisma.User$reportsMadeArgs<ExtArgs>
   reportsReceived?: boolean | Prisma.User$reportsReceivedArgs<ExtArgs>
+  organizedPools?: boolean | Prisma.User$organizedPoolsArgs<ExtArgs>
+  giftPledges?: boolean | Prisma.User$giftPledgesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3630,6 +4132,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   blockedBy?: boolean | Prisma.User$blockedByArgs<ExtArgs>
   reportsMade?: boolean | Prisma.User$reportsMadeArgs<ExtArgs>
   reportsReceived?: boolean | Prisma.User$reportsReceivedArgs<ExtArgs>
+  organizedPools?: boolean | Prisma.User$organizedPoolsArgs<ExtArgs>
+  giftPledges?: boolean | Prisma.User$giftPledgesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -3655,6 +4159,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     blockedBy: Prisma.$UserBlockPayload<ExtArgs>[]
     reportsMade: Prisma.$ReportPayload<ExtArgs>[]
     reportsReceived: Prisma.$ReportPayload<ExtArgs>[]
+    organizedPools: Prisma.$GiftPoolPayload<ExtArgs>[]
+    giftPledges: Prisma.$GiftPledgePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4090,6 +4596,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   blockedBy<T extends Prisma.User$blockedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$blockedByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reportsMade<T extends Prisma.User$reportsMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportsMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reportsReceived<T extends Prisma.User$reportsReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportsReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  organizedPools<T extends Prisma.User$organizedPoolsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$organizedPoolsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GiftPoolPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  giftPledges<T extends Prisma.User$giftPledgesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$giftPledgesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GiftPledgePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4925,6 +5433,54 @@ export type User$reportsReceivedArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.ReportScalarFieldEnum | Prisma.ReportScalarFieldEnum[]
+}
+
+/**
+ * User.organizedPools
+ */
+export type User$organizedPoolsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GiftPool
+   */
+  select?: Prisma.GiftPoolSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GiftPool
+   */
+  omit?: Prisma.GiftPoolOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GiftPoolInclude<ExtArgs> | null
+  where?: Prisma.GiftPoolWhereInput
+  orderBy?: Prisma.GiftPoolOrderByWithRelationInput | Prisma.GiftPoolOrderByWithRelationInput[]
+  cursor?: Prisma.GiftPoolWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GiftPoolScalarFieldEnum | Prisma.GiftPoolScalarFieldEnum[]
+}
+
+/**
+ * User.giftPledges
+ */
+export type User$giftPledgesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GiftPledge
+   */
+  select?: Prisma.GiftPledgeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GiftPledge
+   */
+  omit?: Prisma.GiftPledgeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GiftPledgeInclude<ExtArgs> | null
+  where?: Prisma.GiftPledgeWhereInput
+  orderBy?: Prisma.GiftPledgeOrderByWithRelationInput | Prisma.GiftPledgeOrderByWithRelationInput[]
+  cursor?: Prisma.GiftPledgeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GiftPledgeScalarFieldEnum | Prisma.GiftPledgeScalarFieldEnum[]
 }
 
 /**

@@ -137,3 +137,15 @@ export type UserBlock = Prisma.UserBlockModel
  * A user reported another user (optionally one of their lists). Also emailed to the team (REPORTS_EMAIL).
  */
 export type Report = Prisma.ReportModel
+/**
+ * Model GiftPool
+ * Group gift ("cadeau commun") on a wish. Envly never handles the money: participants pledge an amount and
+ * pay the organizer directly (payment link or bank transfer); the organizer ticks who paid.
+ * Never shown to the wish's owner or the list's editors (the surprise), like reservations.
+ */
+export type GiftPool = Prisma.GiftPoolModel
+/**
+ * Model GiftPledge
+ * "I put in 30 €": a participant's promise; `paidAt` is set by the organizer once the money arrived.
+ */
+export type GiftPledge = Prisma.GiftPledgeModel

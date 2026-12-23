@@ -85,6 +85,8 @@ model User {
   blockedBy         UserBlock[]              @relation("blocked")
   reportsMade       Report[]                 @relation("reporter")
   reportsReceived   Report[]                 @relation("reportedUser")
+  organizedPools    GiftPool[]               @relation("organizedPools")
+  giftPledges       GiftPledge[]
 }
 
 model Collection {
@@ -132,6 +134,7 @@ model Wish {
   collection       Collection   @relation(fields: [collectionId], references: [id], onDelete: Cascade)
   creator          User?        @relation("createdWishes", fields: [creatorId], references: [id], onDelete: SetNull)
   reservation      Reservation?
+  giftPool         GiftPool?
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
@@ -332,4 +335,45 @@ model Report {
   createdAt      DateTime @default(now())
 
   @@index([reportedUserId])
+}
+
+/// Group gift ("cadeau commun") on a wish. Envly never handles the money: participants pledge an amount and
+/// pay the organizer directly (payment link or bank transfer); the organizer ticks who paid.
+/// Never shown to the wish's owner or the list's editors (the surprise), like reservations.
+model GiftPool {
+  id          String       @id @default(cuid())
+  wishId      String       @unique
+  organizerId String
+  /// Amount to collect, defaults to the wish's price.
+  target      Float?
+  /// Organizer's payment link (Lydia, Wero, PayPal.me, Revolut…).
+  payLink     String?
+  /// Organizer's IBAN, encrypted (AES-256-GCM, see lib/gift-pool.ts). Only shown to participants; erased on close.
+  ibanEnc     String?
+  /// Account holder name, for the transfer.
+  holder      String?
+  note        String?
+  closedAt    DateTime?
+  wish        Wish         @relation(fields: [wishId], references: [id], onDelete: Cascade)
+  organizer   User         @relation("organizedPools", fields: [organizerId], references: [id], onDelete: Cascade)
+  pledges     GiftPledge[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([organizerId])
+}
+
+/// "I put in 30 €": a participant's promise; `paidAt` is set by the organizer once the money arrived.
+model GiftPledge {
+  id        String    @id @default(cuid())
+  poolId    String
+  userId    String
+  amount    Float
+  paidAt    DateTime?
+  pool      GiftPool  @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@unique([poolId, userId])
+  @@index([userId])
 }

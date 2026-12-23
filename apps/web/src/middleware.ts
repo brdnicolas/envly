@@ -17,6 +17,7 @@ const PROTECTED = [
   /^\/api\/profile$/,
   /^\/api\/notifications(\/|$)/,
   /^\/add$/,
+  /^\/gift-pool(\/|$)/,
 ];
 
 const SESSION_COOKIES = ["next-auth.session-token", "__Secure-next-auth.session-token"];

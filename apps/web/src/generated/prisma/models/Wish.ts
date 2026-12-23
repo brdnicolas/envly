@@ -323,6 +323,7 @@ export type WishWhereInput = {
   collection?: Prisma.XOR<Prisma.CollectionScalarRelationFilter, Prisma.CollectionWhereInput>
   creator?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   reservation?: Prisma.XOR<Prisma.ReservationNullableScalarRelationFilter, Prisma.ReservationWhereInput> | null
+  giftPool?: Prisma.XOR<Prisma.GiftPoolNullableScalarRelationFilter, Prisma.GiftPoolWhereInput> | null
 }
 
 export type WishOrderByWithRelationInput = {
@@ -346,6 +347,7 @@ export type WishOrderByWithRelationInput = {
   collection?: Prisma.CollectionOrderByWithRelationInput
   creator?: Prisma.UserOrderByWithRelationInput
   reservation?: Prisma.ReservationOrderByWithRelationInput
+  giftPool?: Prisma.GiftPoolOrderByWithRelationInput
 }
 
 export type WishWhereUniqueInput = Prisma.AtLeast<{
@@ -372,6 +374,7 @@ export type WishWhereUniqueInput = Prisma.AtLeast<{
   collection?: Prisma.XOR<Prisma.CollectionScalarRelationFilter, Prisma.CollectionWhereInput>
   creator?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   reservation?: Prisma.XOR<Prisma.ReservationNullableScalarRelationFilter, Prisma.ReservationWhereInput> | null
+  giftPool?: Prisma.XOR<Prisma.GiftPoolNullableScalarRelationFilter, Prisma.GiftPoolWhereInput> | null
 }, "id">
 
 export type WishOrderByWithAggregationInput = {
@@ -441,6 +444,7 @@ export type WishCreateInput = {
   collection: Prisma.CollectionCreateNestedOneWithoutWishesInput
   creator?: Prisma.UserCreateNestedOneWithoutCreatedWishesInput
   reservation?: Prisma.ReservationCreateNestedOneWithoutWishInput
+  giftPool?: Prisma.GiftPoolCreateNestedOneWithoutWishInput
 }
 
 export type WishUncheckedCreateInput = {
@@ -462,6 +466,7 @@ export type WishUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   reservation?: Prisma.ReservationUncheckedCreateNestedOneWithoutWishInput
+  giftPool?: Prisma.GiftPoolUncheckedCreateNestedOneWithoutWishInput
 }
 
 export type WishUpdateInput = {
@@ -483,6 +488,7 @@ export type WishUpdateInput = {
   collection?: Prisma.CollectionUpdateOneRequiredWithoutWishesNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreatedWishesNestedInput
   reservation?: Prisma.ReservationUpdateOneWithoutWishNestedInput
+  giftPool?: Prisma.GiftPoolUpdateOneWithoutWishNestedInput
 }
 
 export type WishUncheckedUpdateInput = {
@@ -504,6 +510,7 @@ export type WishUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reservation?: Prisma.ReservationUncheckedUpdateOneWithoutWishNestedInput
+  giftPool?: Prisma.GiftPoolUncheckedUpdateOneWithoutWishNestedInput
 }
 
 export type WishCreateManyInput = {
@@ -765,6 +772,20 @@ export type WishUpdateOneRequiredWithoutReservationNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WishUpdateToOneWithWhereWithoutReservationInput, Prisma.WishUpdateWithoutReservationInput>, Prisma.WishUncheckedUpdateWithoutReservationInput>
 }
 
+export type WishCreateNestedOneWithoutGiftPoolInput = {
+  create?: Prisma.XOR<Prisma.WishCreateWithoutGiftPoolInput, Prisma.WishUncheckedCreateWithoutGiftPoolInput>
+  connectOrCreate?: Prisma.WishCreateOrConnectWithoutGiftPoolInput
+  connect?: Prisma.WishWhereUniqueInput
+}
+
+export type WishUpdateOneRequiredWithoutGiftPoolNestedInput = {
+  create?: Prisma.XOR<Prisma.WishCreateWithoutGiftPoolInput, Prisma.WishUncheckedCreateWithoutGiftPoolInput>
+  connectOrCreate?: Prisma.WishCreateOrConnectWithoutGiftPoolInput
+  upsert?: Prisma.WishUpsertWithoutGiftPoolInput
+  connect?: Prisma.WishWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WishUpdateToOneWithWhereWithoutGiftPoolInput, Prisma.WishUpdateWithoutGiftPoolInput>, Prisma.WishUncheckedUpdateWithoutGiftPoolInput>
+}
+
 export type WishCreateWithoutCreatorInput = {
   id?: string
   url?: string | null
@@ -783,6 +804,7 @@ export type WishCreateWithoutCreatorInput = {
   updatedAt?: Date | string
   collection: Prisma.CollectionCreateNestedOneWithoutWishesInput
   reservation?: Prisma.ReservationCreateNestedOneWithoutWishInput
+  giftPool?: Prisma.GiftPoolCreateNestedOneWithoutWishInput
 }
 
 export type WishUncheckedCreateWithoutCreatorInput = {
@@ -803,6 +825,7 @@ export type WishUncheckedCreateWithoutCreatorInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   reservation?: Prisma.ReservationUncheckedCreateNestedOneWithoutWishInput
+  giftPool?: Prisma.GiftPoolUncheckedCreateNestedOneWithoutWishInput
 }
 
 export type WishCreateOrConnectWithoutCreatorInput = {
@@ -872,6 +895,7 @@ export type WishCreateWithoutCollectionInput = {
   updatedAt?: Date | string
   creator?: Prisma.UserCreateNestedOneWithoutCreatedWishesInput
   reservation?: Prisma.ReservationCreateNestedOneWithoutWishInput
+  giftPool?: Prisma.GiftPoolCreateNestedOneWithoutWishInput
 }
 
 export type WishUncheckedCreateWithoutCollectionInput = {
@@ -892,6 +916,7 @@ export type WishUncheckedCreateWithoutCollectionInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   reservation?: Prisma.ReservationUncheckedCreateNestedOneWithoutWishInput
+  giftPool?: Prisma.GiftPoolUncheckedCreateNestedOneWithoutWishInput
 }
 
 export type WishCreateOrConnectWithoutCollectionInput = {
@@ -938,6 +963,7 @@ export type WishCreateWithoutReservationInput = {
   updatedAt?: Date | string
   collection: Prisma.CollectionCreateNestedOneWithoutWishesInput
   creator?: Prisma.UserCreateNestedOneWithoutCreatedWishesInput
+  giftPool?: Prisma.GiftPoolCreateNestedOneWithoutWishInput
 }
 
 export type WishUncheckedCreateWithoutReservationInput = {
@@ -958,6 +984,7 @@ export type WishUncheckedCreateWithoutReservationInput = {
   creatorId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  giftPool?: Prisma.GiftPoolUncheckedCreateNestedOneWithoutWishInput
 }
 
 export type WishCreateOrConnectWithoutReservationInput = {
@@ -994,6 +1021,7 @@ export type WishUpdateWithoutReservationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   collection?: Prisma.CollectionUpdateOneRequiredWithoutWishesNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreatedWishesNestedInput
+  giftPool?: Prisma.GiftPoolUpdateOneWithoutWishNestedInput
 }
 
 export type WishUncheckedUpdateWithoutReservationInput = {
@@ -1014,6 +1042,107 @@ export type WishUncheckedUpdateWithoutReservationInput = {
   creatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  giftPool?: Prisma.GiftPoolUncheckedUpdateOneWithoutWishNestedInput
+}
+
+export type WishCreateWithoutGiftPoolInput = {
+  id?: string
+  url?: string | null
+  title: string
+  description?: string | null
+  imageUrl?: string | null
+  imageOriginalUrl?: string | null
+  imageWidth?: number | null
+  imageHeight?: number | null
+  price?: number | null
+  position?: number
+  isPriority?: boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  receivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  collection: Prisma.CollectionCreateNestedOneWithoutWishesInput
+  creator?: Prisma.UserCreateNestedOneWithoutCreatedWishesInput
+  reservation?: Prisma.ReservationCreateNestedOneWithoutWishInput
+}
+
+export type WishUncheckedCreateWithoutGiftPoolInput = {
+  id?: string
+  url?: string | null
+  title: string
+  description?: string | null
+  imageUrl?: string | null
+  imageOriginalUrl?: string | null
+  imageWidth?: number | null
+  imageHeight?: number | null
+  price?: number | null
+  position?: number
+  isPriority?: boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  receivedAt?: Date | string | null
+  collectionId: string
+  creatorId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reservation?: Prisma.ReservationUncheckedCreateNestedOneWithoutWishInput
+}
+
+export type WishCreateOrConnectWithoutGiftPoolInput = {
+  where: Prisma.WishWhereUniqueInput
+  create: Prisma.XOR<Prisma.WishCreateWithoutGiftPoolInput, Prisma.WishUncheckedCreateWithoutGiftPoolInput>
+}
+
+export type WishUpsertWithoutGiftPoolInput = {
+  update: Prisma.XOR<Prisma.WishUpdateWithoutGiftPoolInput, Prisma.WishUncheckedUpdateWithoutGiftPoolInput>
+  create: Prisma.XOR<Prisma.WishCreateWithoutGiftPoolInput, Prisma.WishUncheckedCreateWithoutGiftPoolInput>
+  where?: Prisma.WishWhereInput
+}
+
+export type WishUpdateToOneWithWhereWithoutGiftPoolInput = {
+  where?: Prisma.WishWhereInput
+  data: Prisma.XOR<Prisma.WishUpdateWithoutGiftPoolInput, Prisma.WishUncheckedUpdateWithoutGiftPoolInput>
+}
+
+export type WishUpdateWithoutGiftPoolInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageOriginalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageWidth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageHeight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  price?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  collection?: Prisma.CollectionUpdateOneRequiredWithoutWishesNestedInput
+  creator?: Prisma.UserUpdateOneWithoutCreatedWishesNestedInput
+  reservation?: Prisma.ReservationUpdateOneWithoutWishNestedInput
+}
+
+export type WishUncheckedUpdateWithoutGiftPoolInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageOriginalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageWidth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageHeight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  price?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  options?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  collectionId?: Prisma.StringFieldUpdateOperationsInput | string
+  creatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reservation?: Prisma.ReservationUncheckedUpdateOneWithoutWishNestedInput
 }
 
 export type WishCreateManyCreatorInput = {
@@ -1053,6 +1182,7 @@ export type WishUpdateWithoutCreatorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   collection?: Prisma.CollectionUpdateOneRequiredWithoutWishesNestedInput
   reservation?: Prisma.ReservationUpdateOneWithoutWishNestedInput
+  giftPool?: Prisma.GiftPoolUpdateOneWithoutWishNestedInput
 }
 
 export type WishUncheckedUpdateWithoutCreatorInput = {
@@ -1073,6 +1203,7 @@ export type WishUncheckedUpdateWithoutCreatorInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reservation?: Prisma.ReservationUncheckedUpdateOneWithoutWishNestedInput
+  giftPool?: Prisma.GiftPoolUncheckedUpdateOneWithoutWishNestedInput
 }
 
 export type WishUncheckedUpdateManyWithoutCreatorInput = {
@@ -1131,6 +1262,7 @@ export type WishUpdateWithoutCollectionInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.UserUpdateOneWithoutCreatedWishesNestedInput
   reservation?: Prisma.ReservationUpdateOneWithoutWishNestedInput
+  giftPool?: Prisma.GiftPoolUpdateOneWithoutWishNestedInput
 }
 
 export type WishUncheckedUpdateWithoutCollectionInput = {
@@ -1151,6 +1283,7 @@ export type WishUncheckedUpdateWithoutCollectionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reservation?: Prisma.ReservationUncheckedUpdateOneWithoutWishNestedInput
+  giftPool?: Prisma.GiftPoolUncheckedUpdateOneWithoutWishNestedInput
 }
 
 export type WishUncheckedUpdateManyWithoutCollectionInput = {
@@ -1195,6 +1328,7 @@ export type WishSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   collection?: boolean | Prisma.CollectionDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.Wish$creatorArgs<ExtArgs>
   reservation?: boolean | Prisma.Wish$reservationArgs<ExtArgs>
+  giftPool?: boolean | Prisma.Wish$giftPoolArgs<ExtArgs>
 }, ExtArgs["result"]["wish"]>
 
 export type WishSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1266,6 +1400,7 @@ export type WishInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   collection?: boolean | Prisma.CollectionDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.Wish$creatorArgs<ExtArgs>
   reservation?: boolean | Prisma.Wish$reservationArgs<ExtArgs>
+  giftPool?: boolean | Prisma.Wish$giftPoolArgs<ExtArgs>
 }
 export type WishIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   collection?: boolean | Prisma.CollectionDefaultArgs<ExtArgs>
@@ -1282,6 +1417,7 @@ export type $WishPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     collection: Prisma.$CollectionPayload<ExtArgs>
     creator: Prisma.$UserPayload<ExtArgs> | null
     reservation: Prisma.$ReservationPayload<ExtArgs> | null
+    giftPool: Prisma.$GiftPoolPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1707,6 +1843,7 @@ export interface Prisma__WishClient<T, Null = never, ExtArgs extends runtime.Typ
   collection<T extends Prisma.CollectionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CollectionDefaultArgs<ExtArgs>>): Prisma.Prisma__CollectionClient<runtime.Types.Result.GetResult<Prisma.$CollectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   creator<T extends Prisma.Wish$creatorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wish$creatorArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   reservation<T extends Prisma.Wish$reservationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wish$reservationArgs<ExtArgs>>): Prisma.Prisma__ReservationClient<runtime.Types.Result.GetResult<Prisma.$ReservationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  giftPool<T extends Prisma.Wish$giftPoolArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wish$giftPoolArgs<ExtArgs>>): Prisma.Prisma__GiftPoolClient<runtime.Types.Result.GetResult<Prisma.$GiftPoolPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2184,6 +2321,25 @@ export type Wish$reservationArgs<ExtArgs extends runtime.Types.Extensions.Intern
    */
   include?: Prisma.ReservationInclude<ExtArgs> | null
   where?: Prisma.ReservationWhereInput
+}
+
+/**
+ * Wish.giftPool
+ */
+export type Wish$giftPoolArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GiftPool
+   */
+  select?: Prisma.GiftPoolSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GiftPool
+   */
+  omit?: Prisma.GiftPoolOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GiftPoolInclude<ExtArgs> | null
+  where?: Prisma.GiftPoolWhereInput
 }
 
 /**
