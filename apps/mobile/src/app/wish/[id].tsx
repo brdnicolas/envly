@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, AppState, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
+import { PoolCard, poolAction } from '@/components/gift-pool-summary';
 import { Icon, Icons } from '@/components/icon';
 import { Button, Divider, IconButton, Skeleton, Txt } from '@/components/primitives';
 import { Sheet, useSheet } from '@/components/sheet';
@@ -99,6 +100,8 @@ function WishDetail() {
           ? 'taken'
           : 'free';
   const reservedBy = w.reservation?.reservedBy?.trim();
+  // Friends: a running group gift replaces the "already reserved" note (progress + join).
+  const pool = isFriend && !w.receivedAt ? w.pool : null;
   // My own list with `showReserved`: someone offers it, never who.
   const takenForOwner = !isFriend && !!w.reserved && !w.receivedAt;
   const domain = domainOf(w.url);
@@ -286,7 +289,8 @@ function WishDetail() {
               </Txt>
             </View>
           )}
-          {reservation && reservation !== 'free' && (
+          {pool && <PoolCard pool={pool} />}
+          {reservation && reservation !== 'free' && !pool && (
             <View style={styles.reservedNote}>
               <Icon
                 name={reservation === 'mine' ? Icons.check : Icons.gift}
@@ -316,24 +320,15 @@ function WishDetail() {
               <Button
                 title="Voir le produit"
                 iconRight={Icons.arrowUpRight}
-                variant={reservation === 'free' ? 'outline' : 'primary'}
+                variant={reservation === 'free' || pool ? 'outline' : 'primary'}
                 onPress={visitProduct}
                 style={{ flex: 1 }}
               />
             )}
             {reservation === 'free' && <Button title="Réserver" icon={Icons.gift} onPress={() => void reserve()} style={{ flex: 1 }} />}
+            {pool && <Button title={poolAction(pool)} icon={Icons.people} onPress={openPool} style={{ flex: 1 }} />}
           </View>
-          {reservation === 'free' && (
-            <Pressable onPress={openPool} hitSlop={6} style={styles.poolLink} accessibilityRole="button">
-              <Icon name={Icons.people} size={15} color={Colors.text2} />
-              <Txt variant="subhead" color="text2">
-                Trop cher ? <Txt variant="subhead">Offrir à plusieurs</Txt>
-              </Txt>
-            </Pressable>
-          )}
-          {reservation === 'taken' && reservedBy?.startsWith('Cadeau commun') && (
-            <Button title="Voir le cadeau commun" icon={Icons.people} variant="outline" onPress={openPool} />
-          )}
+          {reservation === 'free' && <Button title="Offrir à plusieurs" icon={Icons.people} variant="secondary" size="md" onPress={openPool} />}
         </View>
       )}
     </View>
@@ -418,7 +413,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.lg,
     paddingTop: Space.md,
   },
-  poolLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.xs, paddingVertical: Space.xs },
   reservedNote: {
     flexDirection: 'row',
     alignItems: 'center',

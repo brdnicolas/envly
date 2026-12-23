@@ -9,6 +9,7 @@ import { CancelReservationButton, getReservationToken } from "@/components/reser
 import { Gift, Heart, Pencil, Trash2, Star } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { PoolBadge, PoolProgress, type PoolSummary } from "@/components/gift-pool-summary";
 
 interface Wish {
   id: string;
@@ -26,6 +27,8 @@ interface Wish {
   /** Owner / editors of a list with `showReserved`: someone offers it (never who). */
   reserved?: boolean;
   receivedAt?: string | null;
+  /** Friends: a running group gift (progress, organizer). */
+  pool?: PoolSummary | null;
 }
 
 function getDomain(url: string | null) {
@@ -109,7 +112,9 @@ export function WishCard({
     });
   };
 
-  const isReserved = !!wish.reservation || (!isOwner && received);
+  // A running group gift isn't "taken": friends are invited to join it, so the card stays bright.
+  const pool = !isOwner && !received ? wish.pool : null;
+  const isReserved = !pool && (!!wish.reservation || (!isOwner && received));
   const domain = getDomain(wish.url);
 
   return (
@@ -139,6 +144,7 @@ export function WishCard({
           </div>
         )}
         <WishOptionsPills options={wish.options} />
+        {pool && pool.target != null && <PoolProgress pool={pool} className="absolute inset-x-3 bottom-3 bg-black/25" />}
       </a>
 
       {/* Priority toggle (top-left) */}
@@ -180,6 +186,13 @@ export function WishCard({
           >
             <Trash2 className="h-3 w-3" />
           </button>
+        </div>
+      )}
+
+      {/* Group gift badge */}
+      {pool && (
+        <div className={`absolute top-2 ${wish.isPriority ? "left-11" : "left-2"}`}>
+          <PoolBadge pool={pool} />
         </div>
       )}
 

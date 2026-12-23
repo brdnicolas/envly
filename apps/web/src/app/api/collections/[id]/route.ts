@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { parseEventDate } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
+import { POOL_SUMMARY, poolSummary } from "@/lib/gift-pool";
 import { releaseImages } from "@/lib/cloudinary";
 import { getCollectionAccess } from "@/lib/collection-access";
 import { isBlockedBetween } from "@/lib/blocks";
@@ -57,6 +58,7 @@ export async function GET(
         include: {
           creator: { select: { id: true, name: true } },
           reservation: { select: { reservedBy: true } },
+          giftPool: POOL_SUMMARY,
         },
       },
       collaborators: {
@@ -76,14 +78,19 @@ export async function GET(
   // Surprise preserved: owners and editors never see who reserved what. With `showReserved` they only
   // learn *that* a wish is taken (`reserved: true`), so they don't buy it themselves.
   if (role !== "viewer") {
-    const wishes = collection.wishes.map(({ reservation, ...wish }) => ({
-      ...wish,
-      ...(collection.showReserved && { reserved: !!reservation }),
-    }));
+    const wishes = collection.wishes.map(({ reservation, giftPool, ...wish }) => {
+      void giftPool; // The group gift is part of the surprise: never sent to them.
+      return { ...wish, ...(collection.showReserved && { reserved: !!reservation }) };
+    });
     return NextResponse.json({ ...collection, wishes, role });
   }
 
-  return NextResponse.json({ ...collection, role });
+  // Friends: a group gift shows as its progress, not as a plain reservation.
+  const wishes = collection.wishes.map(({ giftPool, ...wish }) => ({
+    ...wish,
+    pool: poolSummary(giftPool, wish.price, session.user.id),
+  }));
+  return NextResponse.json({ ...collection, wishes, role });
 }
 
 export async function PATCH(

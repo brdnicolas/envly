@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { POOL_SUMMARY, poolSummary } from "@/lib/gift-pool";
 import { wishOptions } from "@/lib/wish-options";
 import { notFound } from "next/navigation";
 import { SITE_URL } from "@/lib/site";
@@ -73,7 +74,7 @@ export default async function PublicWishlistPage({
     omit: { shareKey: false },
     include: {
       wishes: {
-        include: { reservation: true },
+        include: { reservation: true, giftPool: POOL_SUMMARY },
         orderBy: [{ isPriority: "desc" }, { createdAt: "desc" }],
       },
       user: { select: { id: true, name: true, slug: true } },
@@ -125,6 +126,8 @@ export default async function PublicWishlistPage({
     reservation: isOwner || isCollaborator || !wish.reservation ? null : { reservedBy: wish.reservation.reservedBy },
     // Owner / editors, only if the list opted in: taken or not, never by whom.
     reserved: (isOwner || isCollaborator) && collection.showReserved ? !!wish.reservation : undefined,
+    // Friends: the group gift's progress (never shown to the owner / editors).
+    pool: isOwner || isCollaborator ? null : poolSummary(wish.giftPool, wish.price, session?.user?.id),
   }));
 
   // Structured data: the list as an ItemList of products (rich results, Google Shopping signals).

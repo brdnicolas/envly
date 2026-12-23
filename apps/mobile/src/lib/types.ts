@@ -59,6 +59,18 @@ export type Wish = {
   reservation?: { reservedBy: string } | null;
   /** Owner / editors, on lists with `showReserved` only: someone offers it (never who). */
   reserved?: boolean;
+  /** Friends only: a running group gift ("cadeau commun") on this wish. */
+  pool?: PoolSummary | null;
+};
+
+/** What a friend sees of a group gift on the list (see the API's lib/gift-pool.ts poolSummary). */
+export type PoolSummary = {
+  organizer: { name: string | null; image: string | null };
+  collected: number;
+  target: number | null;
+  participants: number;
+  closed: boolean;
+  mine: 'organizer' | 'participant' | null;
 };
 
 export type CollectionDetail = Omit<CollectionSummary, 'wishes' | 'role'> & {

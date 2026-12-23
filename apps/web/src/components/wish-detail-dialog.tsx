@@ -15,6 +15,7 @@ import {
   CancelReservationButton,
   getReservationToken,
 } from "@/components/reserve-dialog";
+import { PoolCard, poolAction, type PoolSummary } from "@/components/gift-pool-summary";
 import { thumb } from "@/lib/image";
 
 type Wish = {
@@ -31,6 +32,7 @@ type Wish = {
   isPriority?: boolean;
   reservation?: { reservedBy: string } | null;
   receivedAt?: string | null;
+  pool?: PoolSummary | null;
 };
 
 function domainOf(url: string | null) {
@@ -125,6 +127,8 @@ export function WishDetailDialog({
 }) {
   const mine = !!wish && !!getReservationToken(wish.id);
   const taken = !!wish && (!!wish.reservation || !!wish.receivedAt);
+  // A running group gift replaces the "already reserved" note: progress + join.
+  const pool = wish && !wish.receivedAt ? wish.pool : null;
   const domain = domainOf(wish?.url ?? null);
   const owner = first(ownerName);
 
@@ -213,22 +217,17 @@ export function WishDetailDialog({
                     </a>
                   </Button>
                 )}
-                {onReserve &&
-                  taken &&
-                  !wish.receivedAt &&
-                  wish.reservation?.reservedBy?.startsWith("Cadeau commun") && (
-                    <Button
-                      asChild
-                      size="lg"
-                      variant="outline"
-                      className="h-12 w-full rounded-2xl text-[15px]"
-                    >
+                {onReserve && pool && (
+                  <>
+                    <PoolCard pool={pool} />
+                    <Button asChild size="lg" className="h-12 w-full rounded-2xl text-[15px]">
                       <a href={`/gift-pool/${wish.id}`}>
-                        <Users className="h-4 w-4" /> Voir le cadeau commun
+                        <Users className="h-4 w-4" /> {poolAction(pool)}
                       </a>
                     </Button>
-                  )}
-                {onReserve && taken && (
+                  </>
+                )}
+                {onReserve && taken && !pool && (
                   <div className="flex items-center gap-2.5 rounded-2xl bg-muted/50 px-4 py-3.5 text-sm">
                     {mine ? (
                       <Check className="h-4 w-4 text-emerald-500" />
@@ -260,7 +259,7 @@ export function WishDetailDialog({
                   <Button
                     asChild
                     size="lg"
-                    variant={onReserve && !taken ? "outline" : "default"}
+                    variant={onReserve && (!taken || pool) ? "outline" : "default"}
                     className="h-12 w-full rounded-2xl text-[15px]"
                   >
                     <a

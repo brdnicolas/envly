@@ -3,6 +3,7 @@ import { Link, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { PoolBadge, PoolProgress } from '@/components/gift-pool-summary';
 import { Icon, Icons } from '@/components/icon';
 import { Txt } from '@/components/primitives';
 import { WishOptionsPills } from '@/components/wish-options';
@@ -55,8 +56,19 @@ export function WishCard({
   const reservedBy = wish.reservation?.reservedBy.trim();
   const mine = reservation?.state === 'mine';
   const taken = reserved && !mine;
-  const badge =
-    !mine && !taken ? null : received ? 'Déjà offert' : mine ? 'Réservé par vous' : reservedBy ? `Réservé par ${reservedBy}` : 'Déjà réservé';
+  // Friends: a running group gift shows its progress instead of "Réservé par…".
+  const pool = reservation && !received ? wish.pool : null;
+  const badge = pool
+    ? null
+    : !mine && !taken
+      ? null
+      : received
+        ? 'Déjà offert'
+        : mine
+          ? 'Réservé par vous'
+          : reservedBy
+            ? `Réservé par ${reservedBy}`
+            : 'Déjà réservé';
   // Dim the photo and the text, not the badge: the name must stay readable.
   const dim = reserved && styles.dim;
 
@@ -89,6 +101,11 @@ export function WishCard({
             }}
           />
           <WishOptionsPills options={wish.options} />
+          {pool && pool.target != null && (
+            <View style={styles.poolBar} pointerEvents="none">
+              <PoolProgress pool={pool} track="rgba(0,0,0,0.25)" />
+            </View>
+          )}
         </View>
       ) : (
         <View style={[styles.placeholder, dim]}>
@@ -96,13 +113,14 @@ export function WishCard({
           <WishOptionsPills options={wish.options} />
         </View>
       )}
-      {((wish.isPriority && wish.imageUrl) || badge) && (
+      {((wish.isPriority && wish.imageUrl) || badge || pool) && (
         <View style={styles.corner} pointerEvents="none">
           {wish.isPriority && wish.imageUrl && (
             <View style={styles.star}>
               <Icon name={Icons.starFill} size={12} color="#FFFFFF" />
             </View>
           )}
+          {pool && <PoolBadge pool={pool} />}
           {badge && (
             <View style={[styles.badge, mine && !received && styles.badgeMine]}>
               {mine && !received && <Icon name={Icons.check} size={10} color={Colors.success} weight="semibold" />}
@@ -202,6 +220,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: 'rgba(0,0,0,0.72)',
   },
+  poolBar: { position: 'absolute', left: 10, right: 10, bottom: 10 },
   badgeMine: { backgroundColor: 'rgba(0,0,0,0.82)' },
   badgeLabel: { flexShrink: 1, color: '#FFFFFF', fontFamily: Fonts.medium },
   star: {

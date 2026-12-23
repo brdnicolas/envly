@@ -15,7 +15,18 @@ import { useToast } from '@/components/toast';
 import { Masonry, WishCard, type CardAction } from '@/components/wish-card';
 import { Colors, Radius, Space } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
-import { confirm, deleteCollection, deleteWish, openProduct, setCollectionPublic, setShareLink, shareCollection, shareLink, updateWish, shareCollectionStory } from '@/lib/actions';
+import {
+  confirm,
+  deleteCollection,
+  deleteWish,
+  openProduct,
+  setCollectionPublic,
+  setShareLink,
+  shareCollection,
+  shareLink,
+  updateWish,
+  shareCollectionStory,
+} from '@/lib/actions';
 import { openOptions } from '@/lib/options';
 import { collectionPath, errorMessage, privateCollectionUrl, publicCollectionUrl } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -95,7 +106,10 @@ export default function CollectionScreen() {
         { label: 'Créer un nouveau lien', onPress: () => void run('reset')() },
         { label: 'Désactiver le lien', destructive: true, onPress: () => void run('off')() },
       ],
-      { message: 'Toute personne qui a ce lien peut voir la liste et réserver, même sans compte. Un nouveau lien ou la désactivation coupe l’accès à l’ancien.' }
+      {
+        message:
+          'Toute personne qui a ce lien peut voir la liste et réserver, même sans compte. Un nouveau lien ou la désactivation coupe l’accès à l’ancien.',
+      }
     );
   }
 
@@ -169,7 +183,13 @@ export default function CollectionScreen() {
 
   async function unreserve(w: Wish) {
     if (!data) return;
-    const ok = await confirm('Annuler votre réservation ?', `« ${w.title} » redeviendra disponible pour les autres.`, 'Annuler la réservation', true, 'Garder');
+    const ok = await confirm(
+      'Annuler votre réservation ?',
+      `« ${w.title} » redeviendra disponible pour les autres.`,
+      'Annuler la réservation',
+      true,
+      'Garder'
+    );
     if (!ok) return;
     try {
       await cancelReservation(w.id);
@@ -206,7 +226,13 @@ export default function CollectionScreen() {
               onPress: () => void toggleReceived(w),
             },
             ...(w.receivedAt
-              ? [{ title: 'Dire merci', icon: 'heart', onPress: () => router.push({ pathname: '/thanks', params: { wishId: w.id, title: w.title } }) }]
+              ? [
+                  {
+                    title: 'Dire merci',
+                    icon: 'heart',
+                    onPress: () => router.push({ pathname: '/thanks', params: { wishId: w.id, title: w.title } }),
+                  },
+                ]
               : []),
           ]
         : []),
@@ -218,8 +244,6 @@ export default function CollectionScreen() {
       { title: 'Supprimer', icon: 'trash', destructive: true, onPress: () => void removeWish(w) },
     ];
   }
-
-
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.bg }}>
@@ -327,7 +351,8 @@ export default function CollectionScreen() {
                 // My own lists: straight to the shop (details stay in the long-press menu). Friends: the detail.
                 onPress={!isViewer && w.url ? () => openProduct(w.url!) : undefined}
                 actions={cardActions(w)}
-                reserved={isViewer && (!!w.reservation || !!w.receivedAt) && !myReservations[w.id]}
+                // A running group gift isn't dimmed: friends are invited to join it.
+                reserved={isViewer && (!!w.reservation || !!w.receivedAt) && !myReservations[w.id] && !(w.pool && !w.receivedAt)}
                 received={!!w.receivedAt}
                 takenForOwner={!isViewer && !!w.reserved}
                 reservation={isViewer ? { state: myReservations[w.id] ? 'mine' : w.reservation || w.receivedAt ? 'taken' : 'free' } : undefined}

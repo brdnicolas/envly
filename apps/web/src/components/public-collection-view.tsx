@@ -1,5 +1,6 @@
 "use client";
 
+import type { PoolSummary } from "@/components/gift-pool-summary";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Header } from "@/components/header";
@@ -25,6 +26,7 @@ interface Wish {
   reservation?: { reservedBy: string } | null;
   reserved?: boolean;
   receivedAt?: string | null;
+  pool?: PoolSummary | null;
 }
 
 /** "Aujourd'hui", "Demain", "Dans 12 jours", or null once past. */

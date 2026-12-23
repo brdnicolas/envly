@@ -249,3 +249,39 @@ export async function poolView(wish: PoolWish, userId: string) {
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;
+
+// ── Summary on list cards ────────────────────────────────────────────────────────────────────────────────
+
+/** Include on a wish query to show its group gift on cards (friends only: never for owners / editors). */
+export const POOL_SUMMARY = {
+  select: {
+    organizerId: true,
+    target: true,
+    closedAt: true,
+    organizer: { select: { name: true, image: true } },
+    pledges: { select: { userId: true, amount: true } },
+  },
+} as const;
+
+type PoolSummaryRow = {
+  organizerId: string;
+  target: number | null;
+  closedAt: Date | null;
+  organizer: { name: string | null; image: string | null };
+  pledges: { userId: string; amount: number }[];
+};
+
+/** What a friend sees of a group gift on the list: progress and who runs it, never the amounts per person. */
+export function poolSummary(pool: PoolSummaryRow | null | undefined, price: number | null, userId?: string | null) {
+  if (!pool) return null;
+  return {
+    organizer: pool.organizer,
+    collected: round(pool.pledges.reduce((s, p) => s + p.amount, 0)),
+    target: pool.target ?? price,
+    participants: pool.pledges.length,
+    closed: !!pool.closedAt,
+    mine: !userId ? null : pool.organizerId === userId ? ("organizer" as const) : pool.pledges.some((p) => p.userId === userId) ? ("participant" as const) : null,
+  };
+}
+
+export type PoolSummary = NonNullable<ReturnType<typeof poolSummary>>;
