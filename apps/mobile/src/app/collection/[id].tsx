@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -37,6 +37,7 @@ import type { CollectionDetail, Wish } from '@/lib/types';
 export default function CollectionScreen() {
   const insets = useSafeAreaInsets();
   const reveal = useScrollReveal();
+  const [scrolled, setScrolled] = useState(false);
   const toast = useToast();
   // `k`: opened from a private list's share link.
   const { id, name, k } = useLocalSearchParams<{ id: string; name?: string; k?: string }>();
@@ -249,6 +250,7 @@ export default function CollectionScreen() {
     <View style={{ flex: 1, backgroundColor: Colors.bg }}>
       <NavBar
         title={data?.name ?? name}
+        titleVisible={scrolled}
         right={
           data ? (
             <CollectionMenu
@@ -290,17 +292,25 @@ export default function CollectionScreen() {
           paddingBottom: insets.bottom + (isViewer ? Space.x3 : BOTTOM_ACTION_SPACE + Space.xl),
           gap: Space.lg,
         }}
-        onScroll={reveal.onScroll}
+        onScroll={(e) => {
+          reveal.onScroll(e);
+          // The large title has scrolled under the bar: show the small one there.
+          const past = e.nativeEvent.contentOffset.y > 44;
+          if (past !== scrolled) setScrolled(past);
+        }}
         scrollEventThrottle={32}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={Colors.text2} />}>
         {data ? (
-          <View style={{ gap: Space.md }}>
+          <View style={styles.header}>
+            <Txt variant="largeTitle" numberOfLines={3}>
+              {data.name}
+            </Txt>
             {!!data.description && (
               <Txt variant="subhead" color="text2">
                 {data.description}
               </Txt>
             )}
-            <View style={styles.actions}>
+            <View style={styles.ownerRow}>
               {isViewer ? (
                 <Pressable
                   hitSlop={8}
@@ -308,37 +318,56 @@ export default function CollectionScreen() {
                   accessibilityLabel={`Profil de ${data.user.name ?? 'cet ami'}`}
                   onPress={() =>
                     router.push({ pathname: '/user/[id]', params: { id: data.user.id, name: data.user.name ?? '', image: data.user.image ?? '' } })
-                  }>
-                  <Avatar uri={data.user.image} name={data.user.name} size={28} />
+                  }
+                  style={({ pressed }) => [styles.ownerRow, { flex: 1 }, pressed && { opacity: 0.7 }]}>
+                  <Avatar uri={data.user.image} name={data.user.name} size={40} />
+                  <View style={{ flex: 1 }}>
+                    <Txt variant="bodyMedium" numberOfLines={1}>
+                      {data.user.name ?? 'Un ami'}
+                    </Txt>
+                    <Txt variant="footnote" color="text2" numberOfLines={1}>
+                      {[`${wishes.length} souhait${wishes.length > 1 ? 's' : ''}`, countdown(data.eventDate)].filter(Boolean).join(' · ')}
+                    </Txt>
+                  </View>
                 </Pressable>
               ) : (
-                <Members
-                  people={[data.user, ...(data.collaborators ?? []).map((c) => c.user)]}
-                  onAdd={isOwner ? () => router.push({ pathname: '/collection-members', params: { collectionId: data.id } }) : undefined}
-                />
+                <>
+                  <Members
+                    people={[data.user, ...(data.collaborators ?? []).map((c) => c.user)]}
+                    onAdd={isOwner ? () => router.push({ pathname: '/collection-members', params: { collectionId: data.id } }) : undefined}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Txt variant="bodyMedium" numberOfLines={1}>
+                      {wishes.length} souhait{wishes.length > 1 ? 's' : ''}
+                    </Txt>
+                    {!!countdown(data.eventDate) && (
+                      <Txt variant="footnote" color="text2" numberOfLines={1}>
+                        {countdown(data.eventDate)}
+                      </Txt>
+                    )}
+                  </View>
+                  {isOwner ? (
+                    <Pressable
+                      onPress={togglePublic}
+                      hitSlop={6}
+                      accessibilityRole="button"
+                      accessibilityLabel={data.isPublic ? 'Rendre privée' : 'Rendre publique'}>
+                      {data.isPublic ? <Badge label="Publique" tone="success" icon={Icons.globe} /> : <Badge label="Privée" icon={Icons.lock} />}
+                    </Pressable>
+                  ) : data.isPublic ? (
+                    <Badge label="Publique" tone="success" icon={Icons.globe} />
+                  ) : (
+                    <Badge label="Privée" icon={Icons.lock} />
+                  )}
+                </>
               )}
-              {isViewer ? null : isOwner ? (
-                <Pressable
-                  onPress={togglePublic}
-                  hitSlop={6}
-                  accessibilityRole="button"
-                  accessibilityLabel={data.isPublic ? 'Rendre privée' : 'Rendre publique'}>
-                  {data.isPublic ? <Badge label="Publique" tone="success" icon={Icons.globe} /> : <Badge label="Privée" icon={Icons.lock} />}
-                </Pressable>
-              ) : data.isPublic ? (
-                <Badge label="Publique" tone="success" icon={Icons.globe} />
-              ) : (
-                <Badge label="Privée" icon={Icons.lock} />
-              )}
-              <Txt variant="footnote" color="text3" numberOfLines={1} style={{ flex: 1 }}>
-                {isViewer ? `${data.user.name ?? 'Un ami'} · ` : ''}
-                {wishes.length} souhait{wishes.length > 1 ? 's' : ''}
-              </Txt>
-              {!!countdown(data.eventDate) && <Badge label={countdown(data.eventDate)!} icon={Icons.calendar} />}
             </View>
           </View>
         ) : (
-          <Skeleton style={{ height: 28, width: '70%' }} />
+          <View style={styles.header}>
+            <Skeleton style={{ height: 34, width: '60%' }} />
+            <Skeleton style={{ height: 40, width: '45%' }} />
+          </View>
         )}
 
         {wishes.length > 0 ? (
@@ -450,7 +479,9 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: Colors.bg,
   },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  // Large title, then who it's for: the screen's entry point, with room before the grid.
+  header: { gap: Space.md, paddingTop: Space.xs, paddingBottom: Space.sm },
+  ownerRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   skeletons: { flexDirection: 'row', gap: Space.md },
   addTile: {
     height: 220,
