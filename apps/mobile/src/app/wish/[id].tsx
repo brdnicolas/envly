@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, AppState, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { PoolCard, poolAction } from '@/components/gift-pool-summary';
 import { Icon, Icons } from '@/components/icon';
@@ -24,6 +24,9 @@ import type { CollectionDetail, Wish } from '@/lib/types';
 /** Double-tap timing, read in an event handler (never during render). */
 const timestamp = () => Date.now();
 
+/** "Offrir ce cadeau" → "Seul" / "À plusieurs": the buttons slide into place. */
+const SPLIT = LinearTransition.springify().damping(20).stiffness(220);
+
 type ReservationState = 'free' | 'mine' | 'taken' | 'received';
 
 /**
@@ -40,6 +43,8 @@ function WishDetail() {
   const { id, collectionId, k } = useLocalSearchParams<{ id: string; collectionId: string; k?: string }>();
   const { data, mutate } = useApi<CollectionDetail>(collectionPath(collectionId, k));
   const [burst, setBurst] = useState(0);
+  // "Offrir ce cadeau" opened into "Seul" / "À plusieurs".
+  const [choosing, setChoosing] = useState(false);
   const [ratio, setRatio] = useState(1);
   const lastTap = useRef(0);
 
@@ -138,19 +143,6 @@ function WishDetail() {
   // Group gift: its own sheet, opened once this one is gone.
   function openPool() {
     close(() => router.push(`/gift-pool/${w.id}`));
-  }
-
-  // "Offrir ce cadeau": alone (reserve it) or together (group gift).
-  function chooseHowToOffer() {
-    const owner = collection.user.name?.split(' ')[0] ?? 'La personne';
-    openOptions(
-      'Offrir ce cadeau',
-      [
-        { label: 'Seul : je le réserve', onPress: () => void reserve(true) },
-        { label: 'À plusieurs : on se cotise', onPress: openPool },
-      ],
-      { message: `${owner} ne saura pas qui l’offre.` }
-    );
   }
 
   async function reserve(chosen = false) {
@@ -332,22 +324,47 @@ function WishDetail() {
             </View>
           )}
           {reservation === 'free' || pool ? (
-            // One main action, the shop as a round icon next to it.
+            // One main action, the shop as a square icon next to it. "Offrir ce cadeau" splits into "Seul" / "À plusieurs".
             <View style={{ flexDirection: 'row', gap: Space.sm }}>
-              {pool ? (
-                <Button title={poolAction(pool)} icon={Icons.people} onPress={openPool} style={{ flex: 1 }} />
-              ) : (
-                <Button title="Offrir ce cadeau" icon={Icons.gift} onPress={chooseHowToOffer} style={{ flex: 1 }} />
+              <Animated.View layout={SPLIT} style={{ flex: 1 }}>
+                {pool ? (
+                  <Button title={poolAction(pool)} icon={Icons.people} onPress={openPool} />
+                ) : (
+                  <Button
+                    title={choosing ? 'Seul' : 'Offrir ce cadeau'}
+                    icon={Icons.gift}
+                    onPress={() => {
+                      if (choosing) return void reserve(true);
+                      haptic.select();
+                      setChoosing(true);
+                    }}
+                  />
+                )}
+              </Animated.View>
+              {choosing && !pool && (
+                <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(120)} layout={SPLIT} style={{ flex: 1 }}>
+                  <Button title="À plusieurs" icon={Icons.people} onPress={openPool} />
+                </Animated.View>
               )}
-              {w.url && (
-                <Pressable
-                  onPress={visitProduct}
-                  style={styles.shopButton}
-                  accessibilityRole="link"
-                  accessibilityLabel={`Voir sur ${domain ?? 'le site'}`}>
-                  <Icon name={Icons.arrowUpRight} size={20} color={Colors.text} />
-                </Pressable>
-              )}
+              <Animated.View layout={SPLIT}>
+                {choosing && !pool ? (
+                  <Pressable onPress={() => setChoosing(false)} style={styles.shopButton} accessibilityRole="button" accessibilityLabel="Retour">
+                    <Animated.View entering={FadeIn.duration(180)}>
+                      <Icon name={Icons.close} size={18} color={Colors.text} />
+                    </Animated.View>
+                  </Pressable>
+                ) : (
+                  w.url && (
+                    <Pressable
+                      onPress={visitProduct}
+                      style={styles.shopButton}
+                      accessibilityRole="link"
+                      accessibilityLabel={`Voir sur ${domain ?? 'le site'}`}>
+                      <Icon name={Icons.arrowUpRight} size={20} color={Colors.text} />
+                    </Pressable>
+                  )
+                )}
+              </Animated.View>
             </View>
           ) : (
             w.url && <Button title="Voir le produit" iconRight={Icons.arrowUpRight} onPress={visitProduct} />

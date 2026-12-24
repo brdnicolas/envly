@@ -21,6 +21,7 @@ import {
   type PoolSummary,
 } from "@/components/gift-pool-summary";
 import { thumb } from "@/lib/image";
+import { cn } from "@/lib/utils";
 
 type Wish = {
   id: string;
@@ -207,61 +208,77 @@ export function WishDetailDialog({
                   </div>
                 )}
 
-                {/* Free: one "Offrir ce cadeau" button, then "Seul" or "À plusieurs". */}
-                {onReserve && !taken && choosing && (
-                  <div className="space-y-2">
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onReserve(wish)}
-                        className="flex flex-col items-start gap-1 rounded-2xl border border-border/60 p-3.5 text-left transition-colors hover:border-foreground/40 hover:bg-foreground/5"
-                      >
-                        <Gift className="h-5 w-5" />
-                        <span className="mt-1 text-sm font-medium">Seul</span>
-                        <span className="text-xs text-muted-foreground">
-                          Je le réserve et je l’achète
-                        </span>
-                      </button>
-                      <a
-                        href={`/gift-pool/${wish.id}`}
-                        className="flex flex-col items-start gap-1 rounded-2xl border border-border/60 p-3.5 transition-colors hover:border-foreground/40 hover:bg-foreground/5"
-                      >
-                        <Users className="h-5 w-5" />
-                        <span className="mt-1 text-sm font-medium">
-                          À plusieurs
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          On se cotise entre proches
-                        </span>
-                      </a>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setChoosingFor(null)}
-                      className="w-full py-1 text-xs text-muted-foreground hover:text-foreground"
-                    >
-                      Retour
-                    </button>
-                  </div>
-                )}
-                {onReserve && !taken && !choosing && (
+                {/* Free: "Offrir ce cadeau" splits into "Seul" / "À plusieurs"; the shop icon turns into a close. */}
+                {onReserve && !taken && (
                   <div className="flex gap-2">
-                    <Button
-                      size="lg"
-                      className="h-12 flex-1 rounded-2xl text-[15px]"
-                      onClick={() =>
-                        nudge ? onReserve(wish) : setChoosingFor(wish.id)
-                      }
+                    <div
+                      className={cn(
+                        "grid flex-1 transition-[grid-template-columns,column-gap] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
+                        choosing
+                          ? "grid-cols-[1fr_1fr] gap-x-2"
+                          : "grid-cols-[1fr_0fr] gap-x-0",
+                      )}
                     >
-                      <Gift className="h-4 w-4" />{" "}
-                      {nudge ? "Je l’ai acheté" : "Offrir ce cadeau"}
-                    </Button>
-                    {shopLink && (
-                      <ShopIconButton
-                        href={shopLink}
-                        domain={domain}
-                        onClick={() => onVisitProduct?.(wish)}
-                      />
+                      <Button
+                        size="lg"
+                        className="h-12 min-w-0 overflow-hidden rounded-2xl text-[15px]"
+                        onClick={() =>
+                          choosing || nudge
+                            ? onReserve(wish)
+                            : setChoosingFor(wish.id)
+                        }
+                      >
+                        <span
+                          key={choosing ? "alone" : "offer"}
+                          className="inline-flex items-center gap-2 whitespace-nowrap animate-in fade-in zoom-in-95 duration-200"
+                        >
+                          <Gift className="h-4 w-4" />
+                          {choosing
+                            ? "Seul"
+                            : nudge
+                              ? "Je l’ai acheté"
+                              : "Offrir ce cadeau"}
+                        </span>
+                      </Button>
+                      <Button
+                        asChild
+                        size="lg"
+                        className={cn(
+                          "h-12 min-w-0 overflow-hidden rounded-2xl px-0 text-[15px] transition-opacity duration-300",
+                          choosing
+                            ? "opacity-100"
+                            : "pointer-events-none opacity-0",
+                        )}
+                      >
+                        <a
+                          href={`/gift-pool/${wish.id}`}
+                          tabIndex={choosing ? 0 : -1}
+                          aria-hidden={!choosing}
+                        >
+                          <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                            <Users className="h-4 w-4" /> À plusieurs
+                          </span>
+                        </a>
+                      </Button>
+                    </div>
+                    {choosing ? (
+                      <Button
+                        size="lg"
+                        variant="outline"
+                        className="h-12 w-12 shrink-0 rounded-2xl p-0"
+                        onClick={() => setChoosingFor(null)}
+                        aria-label="Retour"
+                      >
+                        <X className="h-5 w-5 animate-in spin-in-90 fade-in duration-200" />
+                      </Button>
+                    ) : (
+                      shopLink && (
+                        <ShopIconButton
+                          href={shopLink}
+                          domain={domain}
+                          onClick={() => onVisitProduct?.(wish)}
+                        />
+                      )
                     )}
                   </div>
                 )}
