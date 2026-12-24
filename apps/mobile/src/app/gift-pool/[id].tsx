@@ -2,11 +2,11 @@ import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { Icon, Icons } from '@/components/icon';
 import { Avatar, Button, Chip, ErrorText, Field, KeyboardDoneBar, Txt } from '@/components/primitives';
-import { Sheet, SheetHeader } from '@/components/sheet';
+import { Sheet, SheetFooter, SheetHeader, SheetScrollView } from '@/components/sheet';
 import { useToast } from '@/components/toast';
 import { Colors, Radius, Space } from '@/constants/theme';
 import { invalidate, useApi } from '@/hooks/use-api';
@@ -66,19 +66,17 @@ function GiftPoolContent() {
         ) : (
           <ActivityIndicator color={Colors.text2} style={{ padding: Space.x4 }} />
         )
+      ) : data.pool ? (
+        <PoolView data={data} pool={data.pool} onChange={update} />
+      ) : data.canStart ? (
+        <StartForm data={data} onChange={update} />
       ) : (
-        <ScrollView alwaysBounceVertical={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+        <SheetScrollView contentContainerStyle={styles.body}>
           <WishRow data={data} />
-          {data.pool ? (
-            <PoolView data={data} pool={data.pool} onChange={update} />
-          ) : data.canStart ? (
-            <StartForm data={data} onChange={update} />
-          ) : (
-            <Txt color="text2" center>
-              {data.reason ?? 'Impossible de lancer un cadeau commun ici.'}
-            </Txt>
-          )}
-        </ScrollView>
+          <Txt color="text2" center>
+            {data.reason ?? 'Impossible de lancer un cadeau commun ici.'}
+          </Txt>
+        </SheetScrollView>
       )}
       <KeyboardDoneBar />
     </View>
@@ -142,72 +140,81 @@ function StartForm({ data, onChange }: { data: PoolData; onChange: (d: PoolData)
   }
 
   return (
-    <View style={{ gap: Space.xl }}>
-      <View style={styles.card}>
-        <Txt variant="bodyMedium">Comment ça marche</Txt>
-        <Txt variant="subhead" color="text2">
-          1. Vous lancez la cagnotte et invitez vos proches.{'\n'}2. Chacun indique sa part et vous l’envoie directement.{'\n'}3. Vous achetez le
-          cadeau. {data.recipientName ?? 'La personne'} ne voit rien.
-        </Txt>
-        <View style={styles.inline}>
-          <Icon name={Icons.lock} size={13} color={Colors.text3} />
-          <Txt variant="footnote" color="text3">
-            Envly ne touche jamais l’argent.
+    <>
+      <SheetScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+        <WishRow data={data} />
+        <View style={styles.card}>
+          <Txt variant="bodyMedium">Comment ça marche</Txt>
+          <Txt variant="subhead" color="text2">
+            1. Vous lancez la cagnotte et invitez vos proches.{'\n'}2. Chacun indique sa part et vous l’envoie directement.{'\n'}3. Vous achetez le
+            cadeau. {data.recipientName ?? 'La personne'} ne voit rien.
           </Txt>
+          <View style={styles.inline}>
+            <Icon name={Icons.lock} size={13} color={Colors.text3} />
+            <Txt variant="footnote" color="text3">
+              Envly ne touche jamais l’argent.
+            </Txt>
+          </View>
         </View>
-      </View>
 
-      <View style={{ flexDirection: 'row', gap: Space.md }}>
-        <Field
-          label="Montant à réunir"
-          value={target}
-          onChangeText={setTarget}
-          keyboardType="decimal-pad"
-          placeholder="380"
-          containerStyle={{ flex: 1 }}
-        />
-        <Field
-          label="Votre part"
-          value={amount}
-          onChangeText={setAmount}
-          keyboardType="decimal-pad"
-          placeholder="Optionnel"
-          containerStyle={{ flex: 1 }}
-        />
-      </View>
-
-      <View style={{ gap: Space.md }}>
-        <View style={{ gap: 2 }}>
-          <Txt variant="bodyMedium">Comment vous envoyer l’argent ?</Txt>
-          <Txt variant="footnote" color="text2">
-            Un lien de paiement, un IBAN, ou les deux. Visible seulement par les participants.
-          </Txt>
+        <View style={{ flexDirection: 'row', gap: Space.md }}>
+          <Field
+            label="Montant à réunir"
+            value={target}
+            onChangeText={setTarget}
+            keyboardType="decimal-pad"
+            placeholder="380"
+            containerStyle={{ flex: 1 }}
+          />
+          <Field
+            label="Votre part"
+            value={amount}
+            onChangeText={setAmount}
+            keyboardType="decimal-pad"
+            placeholder="Optionnel"
+            containerStyle={{ flex: 1 }}
+          />
         </View>
+
+        <View style={{ gap: Space.md }}>
+          <View style={{ gap: 2 }}>
+            <Txt variant="bodyMedium">Comment vous envoyer l’argent ?</Txt>
+            <Txt variant="footnote" color="text2">
+              Un lien de paiement, un IBAN, ou les deux. Visible seulement par les participants.
+            </Txt>
+          </View>
+          <Field
+            label="Lien Lydia, Wero, PayPal.me, Revolut…"
+            value={payLink}
+            onChangeText={setPayLink}
+            placeholder="paypal.me/votre-nom"
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+          />
+          <Field label="IBAN" value={iban} onChangeText={setIban} placeholder="FR76 …" autoCapitalize="characters" autoCorrect={false} />
+          {!!iban.trim() && (
+            <Field label="Titulaire du compte" value={holder} onChangeText={setHolder} placeholder="Prénom Nom" autoCapitalize="words" />
+          )}
+        </View>
+
         <Field
-          label="Lien Lydia, Wero, PayPal.me, Revolut…"
-          value={payLink}
-          onChangeText={setPayLink}
-          placeholder="paypal.me/votre-nom"
-          autoCapitalize="none"
-          autoCorrect={false}
-          keyboardType="url"
+          label="Un mot pour les participants"
+          value={note}
+          onChangeText={setNote}
+          placeholder="On se cotise pour son anniversaire !"
+          multiline
         />
-        <Field label="IBAN" value={iban} onChangeText={setIban} placeholder="FR76 …" autoCapitalize="characters" autoCorrect={false} />
-        {!!iban.trim() && (
-          <Field label="Titulaire du compte" value={holder} onChangeText={setHolder} placeholder="Prénom Nom" autoCapitalize="words" />
-        )}
-      </View>
 
-      <Field label="Un mot pour les participants" value={note} onChangeText={setNote} placeholder="On se cotise pour son anniversaire !" multiline />
-
-      <ErrorText message={error} />
-      <View style={{ gap: Space.sm }}>
-        <Button title="Lancer le cadeau commun" icon={Icons.people} loading={saving} onPress={() => void submit()} />
         <Txt variant="footnote" color="text3" center>
           Le souhait apparaîtra comme réservé pour les autres. L’IBAN est chiffré et effacé à la clôture.
         </Txt>
-      </View>
-    </View>
+      </SheetScrollView>
+      <SheetFooter>
+        <ErrorText message={error} />
+        <Button title="Lancer le cadeau commun" icon={Icons.people} loading={saving} onPress={() => void submit()} />
+      </SheetFooter>
+    </>
   );
 }
 
@@ -240,163 +247,172 @@ function PoolView({ data, pool, onChange }: { data: PoolData; pool: Pool; onChan
     });
 
   return (
-    <View style={{ gap: Space.xl }}>
-      <View style={styles.card}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Txt variant="title">{eur(pool.collected)}</Txt>
+    <>
+      <SheetScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+        <WishRow data={data} />
+        <View style={styles.card}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+            <Txt variant="title">{eur(pool.collected)}</Txt>
+            {pool.target != null && (
+              <Txt variant="subhead" color="text2">
+                sur {eur(pool.target)}
+              </Txt>
+            )}
+          </View>
           {pool.target != null && (
-            <Txt variant="subhead" color="text2">
-              sur {eur(pool.target)}
-            </Txt>
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${pct}%` }]} />
+            </View>
+          )}
+          <Txt variant="subhead" color="text2">
+            {pool.participants.length} participant{pool.participants.length > 1 ? 's' : ''} · organisé par{' '}
+            {pool.isOrganizer ? 'vous' : pool.organizer.name}
+            {pool.payment && pool.paid > 0 ? ` · ${eur(pool.paid)} reçus` : ''}
+          </Txt>
+          {pool.note && (
+            <View style={styles.note}>
+              <Txt variant="subhead">{pool.note}</Txt>
+            </View>
+          )}
+          {closed && (
+            <View style={styles.inline}>
+              <Icon name={Icons.check} size={15} color={Colors.text} />
+              <Txt variant="subhead">Cagnotte clôturée, le cadeau est acheté.</Txt>
+            </View>
           )}
         </View>
-        {pool.target != null && (
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${pct}%` }]} />
-          </View>
-        )}
-        <Txt variant="subhead" color="text2">
-          {pool.participants.length} participant{pool.participants.length > 1 ? 's' : ''} · organisé par{' '}
-          {pool.isOrganizer ? 'vous' : pool.organizer.name}
-          {pool.payment && pool.paid > 0 ? ` · ${eur(pool.paid)} reçus` : ''}
-        </Txt>
-        {pool.note && (
-          <View style={styles.note}>
-            <Txt variant="subhead">{pool.note}</Txt>
-          </View>
-        )}
-        {closed && (
-          <View style={styles.inline}>
-            <Icon name={Icons.check} size={15} color={Colors.text} />
-            <Txt variant="subhead">Cagnotte clôturée, le cadeau est acheté.</Txt>
-          </View>
-        )}
-      </View>
 
-      {!closed && (
-        <View style={{ gap: Space.md }}>
-          <View style={{ flexDirection: 'row', gap: Space.sm, alignItems: 'flex-end' }}>
-            <Field
-              label={pool.me ? 'Votre participation' : 'Je participe'}
-              value={amount}
-              onChangeText={setAmount}
-              keyboardType="decimal-pad"
-              placeholder="30"
-              right={<Txt color="text3">€</Txt>}
-              containerStyle={{ flex: 1 }}
-            />
-            <Button
-              title={pool.me ? 'Modifier' : 'Participer'}
-              size="md"
-              disabled={busy || !amount}
-              onPress={() =>
-                void run(
-                  () => api<PoolData>(`${base}/pledge`, { method: 'PUT', body: { amount } }),
-                  pool.me ? 'Participation modifiée' : 'Merci ! Envoyez maintenant votre part.'
-                )
-              }
-              style={{ height: 50 }}
-            />
+        {!closed && (
+          <View style={{ gap: Space.md }}>
+            <View style={{ flexDirection: 'row', gap: Space.sm, alignItems: 'flex-end' }}>
+              <Field
+                label={pool.me ? 'Votre participation' : 'Je participe'}
+                value={amount}
+                onChangeText={setAmount}
+                keyboardType="decimal-pad"
+                placeholder="30"
+                right={<Txt color="text3">€</Txt>}
+                containerStyle={{ flex: 1 }}
+              />
+              <Button
+                title={pool.me ? 'Modifier' : 'Participer'}
+                size="md"
+                disabled={busy || !amount}
+                onPress={() =>
+                  void run(
+                    () => api<PoolData>(`${base}/pledge`, { method: 'PUT', body: { amount } }),
+                    pool.me ? 'Participation modifiée' : 'Merci ! Envoyez maintenant votre part.'
+                  )
+                }
+                style={{ height: 50 }}
+              />
+            </View>
+            {!pool.me && (
+              <View style={{ flexDirection: 'row', gap: Space.sm }}>
+                {[10, 20, 30, 50].map((n) => (
+                  <Chip key={n} label={`${n} €`} selected={amount === String(n)} onPress={() => setAmount(String(n))} />
+                ))}
+              </View>
+            )}
+            {pool.me && !pool.isOrganizer && (
+              <Pressable onPress={() => void run(() => api<PoolData>(`${base}/pledge`, { method: 'DELETE' }), 'Vous ne participez plus')} hitSlop={8}>
+                <Txt variant="footnote" color="text2">
+                  Ne plus participer
+                </Txt>
+              </Pressable>
+            )}
           </View>
-          {!pool.me && (
-            <View style={{ flexDirection: 'row', gap: Space.sm }}>
-              {[10, 20, 30, 50].map((n) => (
-                <Chip key={n} label={`${n} €`} selected={amount === String(n)} onPress={() => setAmount(String(n))} />
+        )}
+
+        {pool.payment && !closed && (pool.payment.payLink || pool.payment.iban) && <PaySection data={data} pool={pool} />}
+
+        <View style={{ gap: Space.sm }}>
+          <Txt variant="bodyMedium">Participants</Txt>
+          {pool.participants.length === 0 ? (
+            <Txt variant="subhead" color="text2">
+              Personne pour l’instant. Invitez vos proches !
+            </Txt>
+          ) : (
+            <View style={styles.list}>
+              {pool.participants.map((p, i) => (
+                <View key={p.user.id} style={[styles.person, i > 0 && styles.personBorder]}>
+                  <Avatar uri={p.user.image} name={p.user.name} size={36} />
+                  <Txt style={{ flex: 1 }} numberOfLines={1}>
+                    {p.user.name ?? 'Un ami'}
+                  </Txt>
+                  {p.amount != null && <Txt variant="subhead">{eur(p.amount)}</Txt>}
+                  {p.isOrganizer ? (
+                    <Txt variant="caption" color="text3">
+                      Organisateur
+                    </Txt>
+                  ) : pool.isOrganizer ? (
+                    <Pressable
+                      disabled={busy}
+                      onPress={() => void run(() => api<PoolData>(base, { method: 'PATCH', body: { paid: { userId: p.user.id, paid: !p.paid } } }))}
+                      style={[styles.paidPill, p.paid && styles.paidPillOn]}
+                      hitSlop={6}>
+                      <Txt variant="caption" color={p.paid ? Colors.onPrimary : 'text2'}>
+                        {p.paid ? 'Reçu ✓' : 'Marquer reçu'}
+                      </Txt>
+                    </Pressable>
+                  ) : (
+                    p.paid != null && (
+                      <Txt variant="caption" color={p.paid ? 'text' : 'text3'}>
+                        {p.paid ? 'Payé ✓' : 'En attente'}
+                      </Txt>
+                    )
+                  )}
+                </View>
               ))}
             </View>
           )}
-          {pool.me && !pool.isOrganizer && (
-            <Pressable onPress={() => void run(() => api<PoolData>(`${base}/pledge`, { method: 'DELETE' }), 'Vous ne participez plus')} hitSlop={8}>
-              <Txt variant="footnote" color="text2">
-                Ne plus participer
-              </Txt>
-            </Pressable>
+        </View>
+
+        <View style={{ gap: Space.sm }}>
+          {pool.isOrganizer && !closed && (
+            <View style={styles.organizerLinks}>
+              <Pressable
+                hitSlop={8}
+                onPress={async () => {
+                  if (await confirm('Clôturer la cagnotte ?', 'Les participations seront figées et votre IBAN effacé.', 'Clôturer', false))
+                    void run(() => api<PoolData>(base, { method: 'PATCH', body: { close: true } }), 'Cagnotte clôturée');
+                }}>
+                <Txt variant="subhead" color="text2">
+                  Clôturer
+                </Txt>
+              </Pressable>
+              <Pressable
+                hitSlop={8}
+                onPress={async () => {
+                  if (await confirm('Annuler le cadeau commun ?', 'Le souhait redeviendra disponible.', 'Annuler la cagnotte', true, 'Garder'))
+                    void run(() => api<PoolData>(base, { method: 'DELETE' }), 'Cadeau commun annulé');
+                }}>
+                <Txt variant="subhead" color={Colors.danger}>
+                  Annuler la cagnotte
+                </Txt>
+              </Pressable>
+            </View>
           )}
         </View>
-      )}
 
-      {pool.payment && !closed && (pool.payment.payLink || pool.payment.iban) && <PaySection data={data} pool={pool} />}
-
-      <View style={{ gap: Space.sm }}>
-        <Txt variant="bodyMedium">Participants</Txt>
-        {pool.participants.length === 0 ? (
-          <Txt variant="subhead" color="text2">
-            Personne pour l’instant. Invitez vos proches !
+        <View style={[styles.inline, { justifyContent: 'center' }]}>
+          <Icon name={Icons.lock} size={13} color={Colors.text3} />
+          <Txt variant="footnote" color="text3">
+            {data.recipientName ?? 'La personne'} ne voit pas cette cagnotte.
           </Txt>
-        ) : (
-          <View style={styles.list}>
-            {pool.participants.map((p, i) => (
-              <View key={p.user.id} style={[styles.person, i > 0 && styles.personBorder]}>
-                <Avatar uri={p.user.image} name={p.user.name} size={36} />
-                <Txt style={{ flex: 1 }} numberOfLines={1}>
-                  {p.user.name ?? 'Un ami'}
-                </Txt>
-                {p.amount != null && <Txt variant="subhead">{eur(p.amount)}</Txt>}
-                {p.isOrganizer ? (
-                  <Txt variant="caption" color="text3">
-                    Organisateur
-                  </Txt>
-                ) : pool.isOrganizer ? (
-                  <Pressable
-                    disabled={busy}
-                    onPress={() => void run(() => api<PoolData>(base, { method: 'PATCH', body: { paid: { userId: p.user.id, paid: !p.paid } } }))}
-                    style={[styles.paidPill, p.paid && styles.paidPillOn]}
-                    hitSlop={6}>
-                    <Txt variant="caption" color={p.paid ? Colors.onPrimary : 'text2'}>
-                      {p.paid ? 'Reçu ✓' : 'Marquer reçu'}
-                    </Txt>
-                  </Pressable>
-                ) : (
-                  p.paid != null && (
-                    <Txt variant="caption" color={p.paid ? 'text' : 'text3'}>
-                      {p.paid ? 'Payé ✓' : 'En attente'}
-                    </Txt>
-                  )
-                )}
-              </View>
-            ))}
+        </View>
+      </SheetScrollView>
+      {(!closed || (pool.isOrganizer && data.wish.url)) && (
+        <SheetFooter>
+          <View style={{ flexDirection: 'row', gap: Space.sm }}>
+            {!closed && <Button title="Inviter" icon={Icons.share} variant="outline" onPress={invite} style={{ flex: 1 }} />}
+            {pool.isOrganizer && data.wish.url && (
+              <Button title="Acheter" iconRight={Icons.arrowUpRight} onPress={() => openProduct(data.wish.url!)} style={{ flex: 1 }} />
+            )}
           </View>
-        )}
-      </View>
-
-      <View style={{ gap: Space.sm }}>
-        {!closed && <Button title="Inviter des proches" icon={Icons.share} variant="outline" onPress={invite} />}
-        {pool.isOrganizer && data.wish.url && (
-          <Button title="Acheter le cadeau" iconRight={Icons.arrowUpRight} onPress={() => openProduct(data.wish.url!)} />
-        )}
-        {pool.isOrganizer && !closed && (
-          <View style={styles.organizerLinks}>
-            <Pressable
-              hitSlop={8}
-              onPress={async () => {
-                if (await confirm('Clôturer la cagnotte ?', 'Les participations seront figées et votre IBAN effacé.', 'Clôturer', false))
-                  void run(() => api<PoolData>(base, { method: 'PATCH', body: { close: true } }), 'Cagnotte clôturée');
-              }}>
-              <Txt variant="subhead" color="text2">
-                Clôturer
-              </Txt>
-            </Pressable>
-            <Pressable
-              hitSlop={8}
-              onPress={async () => {
-                if (await confirm('Annuler le cadeau commun ?', 'Le souhait redeviendra disponible.', 'Annuler la cagnotte', true, 'Garder'))
-                  void run(() => api<PoolData>(base, { method: 'DELETE' }), 'Cadeau commun annulé');
-              }}>
-              <Txt variant="subhead" color={Colors.danger}>
-                Annuler la cagnotte
-              </Txt>
-            </Pressable>
-          </View>
-        )}
-      </View>
-
-      <View style={[styles.inline, { justifyContent: 'center' }]}>
-        <Icon name={Icons.lock} size={13} color={Colors.text3} />
-        <Txt variant="footnote" color="text3">
-          {data.recipientName ?? 'La personne'} ne voit pas cette cagnotte.
-        </Txt>
-      </View>
-    </View>
+        </SheetFooter>
+      )}
+    </>
   );
 }
 

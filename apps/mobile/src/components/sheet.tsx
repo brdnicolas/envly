@@ -1,14 +1,45 @@
 import { router } from 'expo-router';
-import { createContext, use, useEffect, useMemo, type ReactNode } from 'react';
-import { PanResponder, Pressable, type PanResponderGestureState, StyleSheet, useWindowDimensions, View, type DimensionValue } from 'react-native';
-import Animated, { Easing, runOnJS, useAnimatedKeyboard, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { createContext, use, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  PanResponder,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type DimensionValue,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type PanResponderGestureState,
+  type ScrollViewProps,
+} from 'react-native';
+import Animated, {
+  Easing,
+  makeMutable,
+  runOnJS,
+  type SharedValue,
+  useAnimatedKeyboard,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { Icon, Icons } from '@/components/icon';
 import { Txt } from '@/components/primitives';
 import { Colors, Space } from '@/constants/theme';
 import { useModalInsets } from '@/hooks/use-modal-top';
 
-const SheetContext = createContext<{ close: (after?: () => void) => void }>({ close: () => router.back() });
+type SheetCtx = {
+  close: (after?: () => void) => void;
+  /** Scroll position of the sheet's content (0 = at the top), reported by SheetScrollView / useSheetScroll. */
+  scrollY: SharedValue<number>;
+  /** Content runs under the footer: the footer shows its top edge. */
+  setCovered: (covered: boolean) => void;
+  covered: boolean;
+};
+
+const SheetContext = createContext<SheetCtx>({ close: () => router.back(), scrollY: makeMutable(0), setCovered: () => {}, covered: false });
 
 /** Close the surrounding sheet with its slide-out animation. */
 export const useSheet = () => use(SheetContext);
@@ -29,6 +60,8 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
   const backdrop = useSharedValue(0);
   const keyboard = useAnimatedKeyboard();
   const closing = useSharedValue(false);
+  const scrollY = useSharedValue(0);
+  const [covered, setCovered] = useState(false);
 
   useEffect(() => {
     offset.set(withTiming(0, OPEN));
@@ -50,8 +83,8 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
         })
       );
     };
-    return { close };
-  }, [backdrop, offset, screen, closing]);
+    return { close, scrollY, setCovered, covered };
+  }, [backdrop, offset, screen, closing, covered, scrollY]);
 
   // Content-sized up to `maxHeight`; with the keyboard open the panel rides on it, so it gets that much shorter.
   const maxPx =
@@ -66,9 +99,9 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
   const natural = useSharedValue(0); // panel height when not expanded
 
   /**
-   * Native-like drags: down closes; up on the grabber pulls the sheet to full screen,
-   * and down from there brings it back first. Moves inside the content only claim downward drags,
-   * so lists and inputs keep working.
+   * Native-like drags. The grabber: down closes, up pulls the sheet to full screen (and down from there brings
+   * it back first). The content: scrolling comes first; only once it's back at the top does a downward drag
+   * move the sheet, as in iOS sheets. Sideways moves and inputs are left alone.
    */
   const pan = useMemo(() => {
     const drag = { start: 0 };
@@ -105,11 +138,11 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
     return {
       grabber: PanResponder.create({ onStartShouldSetPanResponder: () => true, onMoveShouldSetPanResponder: (_, g) => vertical(g), ...handlers }),
       content: PanResponder.create({
-        onMoveShouldSetPanResponder: (_, g) => vertical(g) && g.dy > 0,
+        onMoveShouldSetPanResponder: (_, g) => vertical(g) && g.dy > 0 && scrollY.get() <= 0,
         ...handlers,
       }),
     };
-  }, [ctx, offset, backdrop, expand, natural, fullH]);
+  }, [ctx, offset, backdrop, expand, natural, fullH, scrollY]);
 
   const panelStyle = useAnimatedStyle(() => {
     const lift = Math.max(0, keyboard.height.get() - insets.bottom);
@@ -148,6 +181,69 @@ export function Sheet({ children, maxHeight = '92%' }: { children: ReactNode; ma
       </View>
     </SheetContext>
   );
+}
+
+/**
+ * The sheet's scrolling content. Reports its position (a downward drag scrolls back up before it moves the
+ * sheet) and whether something sits under the footer. No bounce at the top: past it, the drag is the sheet's.
+ */
+export function SheetScrollView({ onScroll, onLayout, onContentSizeChange, ...props }: ScrollViewProps) {
+  const scroll = useSheetScroll();
+  return (
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      alwaysBounceVertical={false}
+      {...props}
+      {...scroll}
+      onScroll={(e) => {
+        scroll.onScroll(e);
+        onScroll?.(e);
+      }}
+      onLayout={(e) => {
+        scroll.onLayout(e);
+        onLayout?.(e);
+      }}
+      onContentSizeChange={(w, h) => {
+        scroll.onContentSizeChange(w, h);
+        onContentSizeChange?.(w, h);
+      }}
+    />
+  );
+}
+
+/** Same as SheetScrollView, to spread on a FlatList / SectionList inside a sheet. */
+export function useSheetScroll() {
+  const { scrollY, setCovered } = useSheet();
+  const box = useRef({ view: 0, content: 0 });
+  const update = () => {
+    const { view, content } = box.current;
+    setCovered(content - view - scrollY.get() > 1);
+  };
+  return {
+    scrollEventThrottle: 16,
+    bounces: false,
+    onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      scrollY.set(e.nativeEvent.contentOffset.y);
+      update();
+    },
+    onLayout: (e: { nativeEvent: { layout: { height: number } } }) => {
+      box.current.view = e.nativeEvent.layout.height;
+      update();
+    },
+    onContentSizeChange: (_w: number, h: number) => {
+      box.current.content = h;
+      update();
+    },
+  };
+}
+
+/**
+ * The sheet's main action(s), pinned at the bottom whatever the length of the content. A hairline appears
+ * on top only while content runs under it. Put it after the SheetScrollView, at the root of the sheet.
+ */
+export function SheetFooter({ children }: { children: ReactNode }) {
+  const { covered } = useSheet();
+  return <View style={[styles.footer, covered && styles.footerCovered]}>{children}</View>;
 }
 
 /** Sheet title row: title on the left, a round close button on the right. */
@@ -193,6 +289,14 @@ const styles = StyleSheet.create({
     // No overflow: 'hidden' here: on Android a WebView inside a clipped, rounded view crashes the app
     // (the add sheet reads shared pages in a hidden WebView).
   },
+  footer: {
+    gap: Space.sm,
+    paddingHorizontal: Space.lg,
+    paddingTop: Space.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: 'transparent',
+  },
+  footerCovered: { borderTopColor: Colors.border },
   grabberZone: { alignItems: 'center', paddingTop: 10, paddingBottom: 10 },
   grabber: { width: 36, height: 5, borderRadius: 3, backgroundColor: Colors.borderStrong },
 });

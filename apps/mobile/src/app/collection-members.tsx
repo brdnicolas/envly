@@ -1,10 +1,10 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, Icons } from '@/components/icon';
 import { Avatar, Field, Segmented, Txt } from '@/components/primitives';
-import { Sheet } from '@/components/sheet';
+import { Sheet, SheetScrollView } from '@/components/sheet';
 import { Colors, Fonts, Radius, Space } from '@/constants/theme';
 import { invalidate, useApi } from '@/hooks/use-api';
 import { api, errorMessage } from '@/lib/api';
@@ -75,7 +75,7 @@ function MembersContent() {
   const owner = collection?.user ?? user;
 
   return (
-    <ScrollView
+    <SheetScrollView
       alwaysBounceVertical={false}
       style={{ maxHeight: 620 }}
       contentContainerStyle={{ paddingBottom: Space.lg }}
@@ -205,7 +205,7 @@ function MembersContent() {
           </View>
         ))
       )}
-    </ScrollView>
+    </SheetScrollView>
   );
 }
 

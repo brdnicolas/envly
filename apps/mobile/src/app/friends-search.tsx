@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, Icons } from '@/components/icon';
 import { Avatar, Button, Field, Txt } from '@/components/primitives';
-import { Sheet, useSheet } from '@/components/sheet';
+import { Sheet, useSheet, SheetScrollView } from '@/components/sheet';
 import { Colors, Radius, Space } from '@/constants/theme';
 import { api, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -79,7 +79,7 @@ function SearchContent() {
         />
       </View>
 
-      <ScrollView
+      <SheetScrollView
         alwaysBounceVertical={false}
         style={{ maxHeight: 380 }}
         keyboardShouldPersistTaps="handled"
@@ -103,7 +103,7 @@ function SearchContent() {
             Personne ne correspond à « {q.trim()} ».
           </Txt>
         )}
-      </ScrollView>
+      </SheetScrollView>
 
       {/* Invite: friends who aren't on Envly yet */}
       <Pressable onPress={invite} style={({ pressed }) => [styles.invite, pressed && { opacity: 0.7 }]}>

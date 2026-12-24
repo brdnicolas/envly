@@ -1,11 +1,11 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { CollectionPicker } from '@/components/collection-picker';
 import { ImageChooser } from '@/components/image-chooser';
 import { Button, ErrorText, Field, KeyboardDoneBar, Txt } from '@/components/primitives';
-import { Sheet, useSheet } from '@/components/sheet';
+import { Sheet, SheetFooter, SheetScrollView, useSheet } from '@/components/sheet';
 import { useToast } from '@/components/toast';
 import { WishOptionsEditor } from '@/components/wish-options';
 import { Colors, Space } from '@/constants/theme';
@@ -97,7 +97,7 @@ function EditForm({ wish, collectionId, canMove }: { wish: Wish; collectionId: s
     // Fields scroll, Annuler / Enregistrer stay pinned at the bottom of the sheet (above the keyboard too).
     <View style={{ flexShrink: 1, flexGrow: 1, justifyContent: 'space-between' }}>
       <KeyboardDoneBar />
-      <ScrollView
+      <SheetScrollView
         alwaysBounceVertical={false}
         style={{ flexShrink: 1 }}
         contentContainerStyle={styles.container}
@@ -123,23 +123,19 @@ function EditForm({ wish, collectionId, canMove }: { wish: Wish; collectionId: s
         <Field label="Note" value={note} onChangeText={setNote} placeholder="Un détail en plus…" multiline />
         {canMove && <CollectionPicker collections={collections} value={target} onChange={setTarget} />}
         <ErrorText message={error} />
-      </ScrollView>
-      <View style={styles.footer}>
-        <Button title="Annuler" variant="outline" onPress={() => close()} style={{ flex: 1 }} />
-        <Button title="Enregistrer" onPress={() => void save()} loading={saving} style={{ flex: 1 }} />
-      </View>
+      </SheetScrollView>
+      <SheetFooter>
+        <View style={{ flexDirection: 'row', gap: Space.sm }}>
+          <Button title="Annuler" variant="outline" onPress={() => close()} style={{ flex: 1 }} />
+          <Button title="Enregistrer" onPress={() => void save()} loading={saving} style={{ flex: 1 }} />
+        </View>
+      </SheetFooter>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { paddingHorizontal: Space.xl, paddingTop: Space.md, paddingBottom: Space.xl, gap: Space.lg },
-  footer: {
-    flexDirection: 'row',
-    gap: Space.sm,
-    paddingHorizontal: Space.xl,
-    paddingTop: Space.md,
-  },
 });
 
 export default function WishEditScreen() {

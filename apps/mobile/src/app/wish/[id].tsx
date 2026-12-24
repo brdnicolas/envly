@@ -1,14 +1,14 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, AppState, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, AppState, Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { PoolCard, poolAction } from '@/components/gift-pool-summary';
 import { OfferButtons } from '@/components/offer-buttons';
 import { Icon, Icons } from '@/components/icon';
 import { Button, Divider, IconButton, Skeleton, Txt } from '@/components/primitives';
-import { Sheet, useSheet } from '@/components/sheet';
+import { Sheet, SheetFooter, SheetScrollView, useSheet } from '@/components/sheet';
 import { useToast } from '@/components/toast';
 import { WishOptionsList } from '@/components/wish-options';
 import { Colors, Fonts, Radius, Space, Type } from '@/constants/theme';
@@ -196,7 +196,7 @@ function WishDetail() {
   return (
     // Fills an expanded sheet with the buttons kept at the bottom.
     <View style={{ flexShrink: 1, flexGrow: 1, justifyContent: 'space-between' }}>
-      <ScrollView
+      <SheetScrollView
         alwaysBounceVertical={false}
         style={{ flexShrink: 1 }}
         contentContainerStyle={styles.content}
@@ -280,11 +280,11 @@ function WishDetail() {
             <Row icon={Icons.trash} iconColor={Colors.danger} label="Supprimer" danger onPress={() => void remove()} />
           </View>
         )}
-      </ScrollView>
+      </SheetScrollView>
 
       {/* Pinned actions: always in reach, whatever the length of the details / note. */}
       {(reservation || w.url || takenForOwner) && (
-        <View style={styles.footer}>
+        <SheetFooter>
           {takenForOwner && (
             <View style={styles.reservedNote}>
               <Icon name={Icons.gift} size={16} color={Colors.success} />
@@ -342,7 +342,7 @@ function WishDetail() {
           ) : (
             w.url && <Button title="Voir le produit" iconRight={Icons.arrowUpRight} onPress={visitProduct} />
           )}
-        </View>
+        </SheetFooter>
       )}
     </View>
   );
@@ -421,11 +421,6 @@ const styles = StyleSheet.create({
   burstInner: { width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(10,10,10,0.55)', alignItems: 'center', justifyContent: 'center' },
   list: { backgroundColor: Colors.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: Space.lg, paddingHorizontal: Space.lg, height: 52 },
-  footer: {
-    gap: Space.sm,
-    paddingHorizontal: Space.lg,
-    paddingTop: Space.md,
-  },
   shopButton: {
     width: 50,
     height: 50,

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Icon, Icons } from '@/components/icon';
 import { Button, ErrorText, Field, KeyboardDoneBar, Txt } from '@/components/primitives';
-import { Sheet, useSheet } from '@/components/sheet';
+import { Sheet, SheetFooter, SheetScrollView, useSheet } from '@/components/sheet';
 import { useToast } from '@/components/toast';
 import { Colors, Space } from '@/constants/theme';
 import { invalidate, useApi } from '@/hooks/use-api';
@@ -93,7 +93,7 @@ function AccountSettingsContent() {
   return (
     <>
       <KeyboardDoneBar />
-      <ScrollView alwaysBounceVertical={false} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <SheetScrollView alwaysBounceVertical={false} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={{ gap: Space.xs }}>
           <Txt variant="title2">Paramètres du compte</Txt>
           <Txt variant="subhead" color="text2">
@@ -123,10 +123,11 @@ function AccountSettingsContent() {
         </View>
 
         <Field label="Bio" value={bio} onChangeText={setBio} placeholder="Une courte bio" multiline maxLength={300} />
-
+      </SheetScrollView>
+      <SheetFooter>
         <ErrorText message={error} />
         <Button title="Enregistrer" onPress={() => void save()} loading={saving} disabled={!changed || slugInvalid || slugState === 'checking'} />
-      </ScrollView>
+      </SheetFooter>
     </>
   );
 }

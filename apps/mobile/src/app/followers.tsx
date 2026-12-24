@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar, Button, Segmented, Txt } from '@/components/primitives';
-import { Sheet, useSheet } from '@/components/sheet';
+import { Sheet, useSheet, SheetScrollView } from '@/components/sheet';
 import { Colors, Space } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
 import { errorMessage } from '@/lib/api';
@@ -67,7 +67,7 @@ function FollowersContent() {
           ]}
         />
       </View>
-      <ScrollView alwaysBounceVertical={false} style={{ maxHeight: 480 }}>
+      <SheetScrollView alwaysBounceVertical={false} style={{ maxHeight: 480 }}>
         {data?.length === 0 && (
           <Txt variant="subhead" color="text3" center style={{ padding: Space.xl }}>
             {tab === 'followers' ? 'Personne ne vous suit encore.' : 'Vous ne suivez personne pour le moment.'}
@@ -98,7 +98,7 @@ function FollowersContent() {
             )}
           </View>
         ))}
-      </ScrollView>
+      </SheetScrollView>
     </View>
   );
 }

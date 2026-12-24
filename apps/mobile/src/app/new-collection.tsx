@@ -1,11 +1,11 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
 import { EventDatePicker, fromIsoDay, toIsoDay } from '@/components/event-date-picker';
 import { Button, ErrorText, Field, Txt } from '@/components/primitives';
 import { useToast } from '@/components/toast';
-import { Sheet, useSheet } from '@/components/sheet';
+import { Sheet, SheetFooter, SheetScrollView, useSheet } from '@/components/sheet';
 import { Colors, Radius, Space } from '@/constants/theme';
 import { invalidate } from '@/hooks/use-api';
 import { api, errorMessage } from '@/lib/api';
@@ -53,46 +53,56 @@ function CollectionFormScreenContent() {
   }
 
   return (
-    <ScrollView alwaysBounceVertical={false} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Txt variant="title2">{editing ? 'Modifier la collection' : 'Nouvelle collection'}</Txt>
-      <Field
-        label="Nom"
-        value={name}
-        onChangeText={(v) => {
-          setName(v);
-          setError(null);
-        }}
-        placeholder="🎂 Anniversaire"
-        autoFocus={!editing}
-        returnKeyType="done"
-        onSubmitEditing={create}
-      />
-      {editing && (
-        <Field label="Description" value={description} onChangeText={setDescription} placeholder="Une note pour vos proches (facultatif)" multiline />
-      )}
-      <EventDatePicker value={eventDate} onChange={setEventDate} />
-      <View style={styles.row}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Txt variant="bodyMedium">Collection publique</Txt>
-          <Txt variant="footnote" color="text2">
-            Vos proches peuvent la voir avec le lien et réserver des cadeaux.
-          </Txt>
+    <>
+      <SheetScrollView alwaysBounceVertical={false} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <Txt variant="title2">{editing ? 'Modifier la collection' : 'Nouvelle collection'}</Txt>
+        <Field
+          label="Nom"
+          value={name}
+          onChangeText={(v) => {
+            setName(v);
+            setError(null);
+          }}
+          placeholder="🎂 Anniversaire"
+          autoFocus={!editing}
+          returnKeyType="done"
+          onSubmitEditing={create}
+        />
+        {editing && (
+          <Field
+            label="Description"
+            value={description}
+            onChangeText={setDescription}
+            placeholder="Une note pour vos proches (facultatif)"
+            multiline
+          />
+        )}
+        <EventDatePicker value={eventDate} onChange={setEventDate} />
+        <View style={styles.row}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt variant="bodyMedium">Collection publique</Txt>
+            <Txt variant="footnote" color="text2">
+              Vos proches peuvent la voir avec le lien et réserver des cadeaux.
+            </Txt>
+          </View>
+          <Switch value={isPublic} onValueChange={setIsPublic} />
         </View>
-        <Switch value={isPublic} onValueChange={setIsPublic} />
-      </View>
-      <View style={styles.row}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Txt variant="bodyMedium">Voir les cadeaux déjà réservés</Txt>
-          <Txt variant="footnote" color="text2">
-            Une pastille « Réservé » s’affiche sur les souhaits pris, pour éviter de vous les acheter vous-même. Vous ne saurez jamais qui offre quoi
-            : la surprise reste entière.
-          </Txt>
+        <View style={styles.row}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt variant="bodyMedium">Voir les cadeaux déjà réservés</Txt>
+            <Txt variant="footnote" color="text2">
+              Une pastille « Réservé » s’affiche sur les souhaits pris, pour éviter de vous les acheter vous-même. Vous ne saurez jamais qui offre
+              quoi : la surprise reste entière.
+            </Txt>
+          </View>
+          <Switch value={showReserved} onValueChange={setShowReserved} />
         </View>
-        <Switch value={showReserved} onValueChange={setShowReserved} />
-      </View>
-      <ErrorText message={error} />
-      <Button title={editing ? 'Enregistrer' : 'Créer la collection'} onPress={create} loading={saving} disabled={!name.trim()} />
-    </ScrollView>
+      </SheetScrollView>
+      <SheetFooter>
+        <ErrorText message={error} />
+        <Button title={editing ? 'Enregistrer' : 'Créer la collection'} onPress={create} loading={saving} disabled={!name.trim()} />
+      </SheetFooter>
+    </>
   );
 }
 

@@ -1,11 +1,11 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, Icons } from '@/components/icon';
 import { Button, Txt } from '@/components/primitives';
-import { Sheet, useSheet } from '@/components/sheet';
+import { Sheet, useSheet, SheetScrollView } from '@/components/sheet';
 import { useToast } from '@/components/toast';
 import { Colors, Radius, Space } from '@/constants/theme';
 import { invalidate, useApi } from '@/hooks/use-api';
@@ -62,7 +62,7 @@ function DiscoverAddContent() {
       {!!p.url && <Button title="Voir le produit" variant="outline" iconRight={Icons.arrowUpRight} onPress={() => openProduct(p.url!)} />}
 
       <Txt variant="headline">Ajouter à une liste</Txt>
-      <ScrollView alwaysBounceVertical={false} style={{ maxHeight: 340 }} contentContainerStyle={{ gap: Space.sm }}>
+      <SheetScrollView alwaysBounceVertical={false} style={{ maxHeight: 340 }} contentContainerStyle={{ gap: Space.sm }}>
         {mine.map((c) => {
           const { emoji, label } = splitEmoji(c.name);
           return (
@@ -91,7 +91,7 @@ function DiscoverAddContent() {
             Créez d’abord une liste depuis l’accueil.
           </Txt>
         )}
-      </ScrollView>
+      </SheetScrollView>
     </View>
   );
 }

@@ -5,7 +5,7 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { Icon, Icons } from '@/components/icon';
 import { Avatar, Button, EmptyState, Skeleton, Txt } from '@/components/primitives';
 import { useToast } from '@/components/toast';
-import { Sheet, useSheet } from '@/components/sheet';
+import { Sheet, SheetFooter, useSheet, useSheetScroll } from '@/components/sheet';
 import { Colors, Radius, Space } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
 import { errorMessage } from '@/lib/api';
@@ -17,6 +17,7 @@ import type { Person, Santa } from '@/lib/types';
 function InviteSheetContent() {
   const toast = useToast();
   const { close } = useSheet();
+  const sheetScroll = useSheetScroll();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: santa } = useApi<Santa>(`/api/santas/${id}`);
   const { data: following } = useApi<Person[]>('/api/follows/me?tab=following');
@@ -65,6 +66,7 @@ function InviteSheetContent() {
         </Txt>
       </View>
       <FlatList
+        {...sheetScroll}
         alwaysBounceVertical={false}
         style={{ flexGrow: 0 }}
         data={people}
@@ -103,7 +105,7 @@ function InviteSheetContent() {
           );
         }}
       />
-      <View style={styles.footer}>
+      <SheetFooter>
         {!!error && (
           <Txt variant="footnote" color="danger" center>
             {error}
@@ -115,7 +117,7 @@ function InviteSheetContent() {
           loading={saving}
           onPress={send}
         />
-      </View>
+      </SheetFooter>
     </View>
   );
 }
@@ -133,13 +135,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkOn: { backgroundColor: Colors.text, borderColor: Colors.text },
-  footer: {
-    paddingHorizontal: Space.xl,
-    paddingTop: Space.md,
-    gap: Space.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Colors.border,
-  },
 });
 
 export default function InviteSheet() {

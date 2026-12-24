@@ -1,11 +1,11 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Icon, Icons } from '@/components/icon';
 import { Button, Skeleton, Txt } from '@/components/primitives';
-import { Sheet, useSheet } from '@/components/sheet';
+import { Sheet, SheetFooter, SheetScrollView, useSheet } from '@/components/sheet';
 import { useToast } from '@/components/toast';
 import { Colors, Fonts, Radius, Space } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
@@ -94,7 +94,7 @@ function ImportContent() {
           {budget ? `Vos idées à moins de ${budget} € d’abord.` : 'Piochez dans vos autres listes.'}
         </Txt>
       </View>
-      <ScrollView
+      <SheetScrollView
         alwaysBounceVertical={false}
         style={{ flexGrow: 0 }}
         contentContainerStyle={{ paddingHorizontal: Space.lg, paddingBottom: Space.lg, gap: Space.md }}>
@@ -120,15 +120,15 @@ function ImportContent() {
             {over.length > 0 && grid(over, true)}
           </>
         )}
-      </ScrollView>
-      <View style={styles.footer}>
+      </SheetScrollView>
+      <SheetFooter>
         <Button
           title={picked.size ? `Ajouter ${picked.size} vœu${picked.size > 1 ? 'x' : ''}` : 'Plus tard'}
           variant={picked.size ? 'primary' : 'secondary'}
           onPress={add}
           loading={saving}
         />
-      </View>
+      </SheetFooter>
     </View>
   );
 }
@@ -168,5 +168,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkOn: { backgroundColor: GOLD, borderColor: GOLD },
-  footer: { paddingHorizontal: Space.lg, paddingTop: Space.md },
 });

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { Avatar, Button, Txt } from '@/components/primitives';
-import { Sheet } from '@/components/sheet';
+import { Sheet, SheetScrollView } from '@/components/sheet';
 import { Colors, Space } from '@/constants/theme';
 import { useApi } from '@/hooks/use-api';
 import { errorMessage } from '@/lib/api';
@@ -36,7 +36,7 @@ function BlockedContent() {
           Ils ne voient plus votre profil ni vos listes dans l’app, et ne peuvent plus vous suivre.
         </Txt>
       </View>
-      <ScrollView alwaysBounceVertical={false} style={{ maxHeight: 420 }}>
+      <SheetScrollView alwaysBounceVertical={false} style={{ maxHeight: 420 }}>
         {data?.length === 0 && (
           <Txt variant="subhead" color="text3" center style={{ padding: Space.xl }}>
             Vous n’avez bloqué personne.
@@ -51,7 +51,7 @@ function BlockedContent() {
             <Button title="Débloquer" size="sm" variant="secondary" loading={busy === u.id} onPress={() => void unblock(u)} />
           </View>
         ))}
-      </ScrollView>
+      </SheetScrollView>
     </View>
   );
 }

@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Icon, Icons } from '@/components/icon';
@@ -9,7 +9,7 @@ import { CollectionPicker } from '@/components/collection-picker';
 import { ImageChooser } from '@/components/image-chooser';
 import { usePageReader } from '@/components/page-reader';
 import { Button, ErrorText, Field, KeyboardDoneBar, Skeleton, Txt } from '@/components/primitives';
-import { Sheet, SheetHeader, useSheet } from '@/components/sheet';
+import { Sheet, SheetFooter, SheetHeader, SheetScrollView, useSheet } from '@/components/sheet';
 import { useToast } from '@/components/toast';
 import { WishOptionsEditor } from '@/components/wish-options';
 import { Colors, Fonts, Radius, Space } from '@/constants/theme';
@@ -189,7 +189,7 @@ function AddWishContent() {
       {reader.element}
       <KeyboardDoneBar />
       <SheetHeader title="Nouveau souhait" />
-      <ScrollView
+      <SheetScrollView
         alwaysBounceVertical={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
@@ -319,12 +319,12 @@ function AddWishContent() {
           </Animated.View>
         )}
         <ErrorText message={error} />
-      </ScrollView>
+      </SheetScrollView>
 
       {showForm && !scraping && (
-        <View style={styles.footer}>
+        <SheetFooter>
           <Button title="Ajouter le souhait" onPress={save} loading={saving} />
-        </View>
+        </SheetFooter>
       )}
     </>
   );
@@ -367,10 +367,6 @@ const styles = StyleSheet.create({
   },
   notice: { padding: Space.md, borderRadius: Radius.md, backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.border },
   noLink: { flexDirection: 'row', justifyContent: 'center', gap: 4, paddingVertical: Space.sm },
-  footer: {
-    paddingHorizontal: Space.lg,
-    paddingTop: Space.sm,
-  },
 });
 
 /** One tap of the share flow: a small pill with an icon. */
