@@ -241,10 +241,39 @@ function PoolView({ data, pool, onChange }: { data: PoolData; pool: Pool; onChan
     }
   }
 
+  const pledge = () =>
+    void run(
+      () => api<PoolData>(`${base}/pledge`, { method: 'PUT', body: { amount } }),
+      pool.me ? 'Participation modifiée' : 'Merci ! Envoyez maintenant votre part.'
+    );
+  const edited = !!pool.me && amount !== String(pool.me.amount);
+  const payLink = pool.payment?.payLink;
+  const payHost = payLink ? payLink.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : null;
+
   const invite = () =>
     void Share.share({
       message: `On se cotise pour offrir « ${data.wish.title} »${data.recipientName ? ` à ${data.recipientName}` : ''} 🎁 Tu participes ? ${API_URL}/gift-pool/${data.wish.id}`,
     });
+
+  /**
+   * The footer holds only this person's next step, so it's never a row of equal buttons:
+   * organizer → invite (and buy); not in yet → participate; in → pay, or save a changed amount.
+   */
+  const next = closed ? null : pool.isOrganizer ? (
+    <View style={{ flexDirection: 'row', gap: Space.sm }}>
+      <Button title="Inviter des proches" icon={Icons.share} onPress={invite} style={{ flex: 1 }} />
+      {data.wish.url && <Button title="Acheter" variant="outline" iconRight={Icons.arrowUpRight} onPress={() => openProduct(data.wish.url!)} />}
+    </View>
+  ) : !pool.me || edited ? (
+    <Button
+      title={pool.me ? 'Modifier ma participation' : amount ? `Participer · ${eur(Number(amount.replace(',', '.')) || 0)}` : 'Participer'}
+      disabled={busy || !amount}
+      loading={busy}
+      onPress={pledge}
+    />
+  ) : payLink && !pool.me.paid ? (
+    <Button title={`Payer ${eur(pool.me.amount)} avec ${payHost}`} iconRight={Icons.arrowUpRight} onPress={() => void Linking.openURL(payLink)} />
+  ) : null;
 
   return (
     <>
@@ -284,29 +313,14 @@ function PoolView({ data, pool, onChange }: { data: PoolData; pool: Pool; onChan
 
         {!closed && (
           <View style={{ gap: Space.md }}>
-            <View style={{ flexDirection: 'row', gap: Space.sm, alignItems: 'flex-end' }}>
-              <Field
-                label={pool.me ? 'Votre participation' : 'Je participe'}
-                value={amount}
-                onChangeText={setAmount}
-                keyboardType="decimal-pad"
-                placeholder="30"
-                right={<Txt color="text3">€</Txt>}
-                containerStyle={{ flex: 1 }}
-              />
-              <Button
-                title={pool.me ? 'Modifier' : 'Participer'}
-                size="md"
-                disabled={busy || !amount}
-                onPress={() =>
-                  void run(
-                    () => api<PoolData>(`${base}/pledge`, { method: 'PUT', body: { amount } }),
-                    pool.me ? 'Participation modifiée' : 'Merci ! Envoyez maintenant votre part.'
-                  )
-                }
-                style={{ height: 50 }}
-              />
-            </View>
+            <Field
+              label={pool.me ? 'Votre participation' : 'Combien mettez-vous ?'}
+              value={amount}
+              onChangeText={setAmount}
+              keyboardType="decimal-pad"
+              placeholder="30"
+              right={<Txt color="text3">€</Txt>}
+            />
             {!pool.me && (
               <View style={{ flexDirection: 'row', gap: Space.sm }}>
                 {[10, 20, 30, 50].map((n) => (
@@ -327,7 +341,16 @@ function PoolView({ data, pool, onChange }: { data: PoolData; pool: Pool; onChan
         {pool.payment && !closed && (pool.payment.payLink || pool.payment.iban) && <PaySection data={data} pool={pool} />}
 
         <View style={{ gap: Space.sm }}>
-          <Txt variant="bodyMedium">Participants</Txt>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Txt variant="bodyMedium">Participants</Txt>
+            {!closed && !pool.isOrganizer && (
+              <Pressable onPress={invite} hitSlop={8} accessibilityRole="button">
+                <Txt variant="subhead" color="text2">
+                  Inviter
+                </Txt>
+              </Pressable>
+            )}
+          </View>
           {pool.participants.length === 0 ? (
             <Txt variant="subhead" color="text2">
               Personne pour l’instant. Invitez vos proches !
@@ -402,16 +425,7 @@ function PoolView({ data, pool, onChange }: { data: PoolData; pool: Pool; onChan
           </Txt>
         </View>
       </SheetScrollView>
-      {(!closed || (pool.isOrganizer && data.wish.url)) && (
-        <SheetFooter>
-          <View style={{ flexDirection: 'row', gap: Space.sm }}>
-            {!closed && <Button title="Inviter" icon={Icons.share} variant="outline" onPress={invite} style={{ flex: 1 }} />}
-            {pool.isOrganizer && data.wish.url && (
-              <Button title="Acheter" iconRight={Icons.arrowUpRight} onPress={() => openProduct(data.wish.url!)} style={{ flex: 1 }} />
-            )}
-          </View>
-        </SheetFooter>
-      )}
+      {next && <SheetFooter>{next}</SheetFooter>}
     </>
   );
 }
@@ -435,8 +449,10 @@ function PaySection({ data, pool }: { data: PoolData; pool: Pool }) {
           Indiquez d’abord votre participation.
         </Txt>
       )}
-      {pay.payLink && (
-        <Button title={`Payer avec ${host}`} iconRight={Icons.arrowUpRight} size="md" onPress={() => void Linking.openURL(pay.payLink!)} />
+      {pay.payLink && (pool.isOrganizer || pool.me?.paid) && (
+        <Txt variant="subhead" color="text2">
+          Lien de paiement : {host}
+        </Txt>
       )}
       {pay.iban && (
         <View style={{ flexDirection: 'row', gap: Space.lg, alignItems: 'flex-start' }}>
