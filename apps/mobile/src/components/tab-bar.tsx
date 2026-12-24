@@ -24,7 +24,7 @@ const TABS: Record<string, { label: string; icon: IconName; active: IconName }> 
     icon: Icons.sparkles,
     active: Icons.sparkles,
   },
-  friends: { label: 'Recherche', icon: Icons.search, active: Icons.search },
+  friends: { label: 'Amis', icon: Icons.people, active: Icons.peopleFill },
   profile: { label: 'Profil', icon: Icons.person, active: Icons.person },
 };
 /** The "+" sits in the capsule, after this many tabs (the middle). */
